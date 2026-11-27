@@ -9,8 +9,9 @@ import 'cuco_logo.dart';
 
 /// Navy stage for the login scene: flying mascot on top, light sheet below.
 ///
-/// The mascot is the one expressive moment; the form inside [child] stays
-/// quiet and scannable.
+/// Both areas are [Flexible], so the stage shrinks (and the mascot scales down
+/// via [FittedBox]) when the keyboard opens or the viewport is short. This is
+/// what keeps the Column from overflowing on small phones and web windows.
 class AuthBackdrop extends StatelessWidget {
   const AuthBackdrop({
     required this.child,
@@ -35,50 +36,67 @@ class AuthBackdrop extends StatelessWidget {
     return ColoredBox(
       color: AppColors.light.primary,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 208,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CucoFlyingBird(
-                    key: birdKey,
-                    size: 150,
-                    isFlying: isFlying,
-                    onDark: true,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    child: CucoLogo(
-                      key: logoKey,
-                      size: 46,
-                      showWordmark: false,
-                      onDark: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final stageWidth =
+                constraints.maxWidth.isFinite ? constraints.maxWidth : 320.0;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  flex: 3,
+                  fit: FlexFit.loose,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: stageWidth,
+                      height: 208,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CucoFlyingBird(
+                            key: birdKey,
+                            size: 150,
+                            isFlying: isFlying,
+                            onDark: true,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            child: CucoLogo(
+                              key: logoKey,
+                              size: 46,
+                              showWordmark: false,
+                              onDark: true,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Material(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadius.xl),
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.xl,
-                    AppSpacing.lg,
-                    AppSpacing.xl,
+                Flexible(
+                  flex: 7,
+                  fit: FlexFit.tight,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(AppRadius.xl),
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.xl,
+                        AppSpacing.lg,
+                        AppSpacing.xl,
+                      ),
+                      child: child,
+                    ),
                   ),
-                  child: child,
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

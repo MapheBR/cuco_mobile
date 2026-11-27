@@ -50,7 +50,8 @@ class _ShiftDetailViewState extends State<ShiftDetailView> {
             tooltip: 'Voltar',
             onPressed: vm.back,
           ),
-          body: Column(
+          body: SingleChildScrollView(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Gap.lg(),
@@ -134,6 +135,7 @@ class _ShiftDetailViewState extends State<ShiftDetailView> {
                   ),
                 ),
             ],
+            ),
           ),
         );
       },
@@ -165,13 +167,16 @@ class _TimeRail extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            start,
-            style: AppTypography.titleLarge.copyWith(
-              fontFeatures: AppTypography.tabularFigures,
+          Flexible(
+            child: Text(
+              start,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.titleMedium.copyWith(
+                fontFeatures: AppTypography.tabularFigures,
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Container(
               height: 4,
@@ -191,11 +196,15 @@ class _TimeRail extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Text(
-            end,
-            style: AppTypography.titleLarge.copyWith(
-              fontFeatures: AppTypography.tabularFigures,
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              end,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.titleMedium.copyWith(
+                fontFeatures: AppTypography.tabularFigures,
+              ),
             ),
           ),
         ],
@@ -218,13 +227,24 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.semanticColors.muted,
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.semanticColors.muted,
+              ),
             ),
           ),
-          Text(value, style: theme.textTheme.titleSmall),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
         ],
       ),
     );

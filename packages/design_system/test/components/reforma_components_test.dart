@@ -75,6 +75,24 @@ void main() {
       expect(find.text('Seu turno começa aqui.'), findsOneWidget);
     });
 
+    testWidgets('AuthBackdrop survives a 1x1 constraint without overflow', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const SizedBox(
+            width: 1,
+            height: 1,
+            child: AuthBackdrop(child: AuthHeadline()),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 32));
+
+      expect(tester.takeException(), isNull);
+    });
+
     test('CucoMarkPainter onDark variant repaints', () {
       expect(
         const CucoMarkPainter(onDark: true).shouldRepaint(

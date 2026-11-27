@@ -155,7 +155,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **55 testes do app + 46 testes do Design System passando**.
+Estado atual: **`flutter analyze` sem issues** e **59 testes do app + 47 testes do Design System passando**, incluindo testes de viewport pequeno (320×480) e de constraint 1×1 para o backdrop de login.
 
 ---
 

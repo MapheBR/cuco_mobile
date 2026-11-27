@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
 
 /// Animated CUCO mascot for the login scene.
 ///
-/// The bird floats, tilts and flaps its wings while three speed lines fade in
-/// sequence. [onDark] renders the light variant on navy backgrounds. Setting
-/// [isFlying] to false stops the loop for reduced-motion/preview states.
+/// The loop uses a continuous sine phase instead of `repeat(reverse: true)`:
+/// flapping, floating, tilt and speed lines stay smooth at the loop boundary.
+/// [onDark] renders the light variant on navy backgrounds. Setting [isFlying]
+/// to false stops the controller for reduced-motion/preview states.
 class CucoFlyingBird extends StatefulWidget {
   const CucoFlyingBird({
     super.key,
@@ -27,27 +30,20 @@ class CucoFlyingBird extends StatefulWidget {
 class _CucoFlyingBirdState extends State<CucoFlyingBird>
     with TickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _float;
-  late final Animation<double> _wing;
-  late final Animation<double> _tilt;
+  late final Animation<double> _phase;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1700),
+      duration: const Duration(milliseconds: 2400),
     );
-    _float = Tween<double>(begin: 7, end: -7).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
-    );
-    _wing = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
-    );
-    _tilt = Tween<double>(begin: -0.05, end: 0.05).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
-    );
-    if (widget.isFlying) _controller.repeat(reverse: true);
+    _phase = Tween<double>(
+      begin: 0,
+      end: math.pi * 2,
+    ).animate(_controller);
+    if (widget.isFlying) _controller.repeat();
   }
 
   @override
@@ -55,7 +51,7 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
     super.didUpdateWidget(oldWidget);
     if (widget.isFlying == oldWidget.isFlying) return;
     if (widget.isFlying) {
-      _controller.repeat(reverse: true);
+      _controller.repeat();
     } else {
       _controller.stop();
       _controller.value = 0;
@@ -76,6 +72,11 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
+          final t = _phase.value;
+          final float = math.sin(t) * 6;
+          final wing = (math.sin(t * 3) + 1) / 2;
+          final tilt = math.sin(t) * 0.045;
+
           return SizedBox(
             width: widget.size,
             height: widget.size,
@@ -83,19 +84,19 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
               alignment: Alignment.center,
               children: [
                 _SpeedLines(
-                  progress: _wing.value,
+                  phase: t,
                   width: widget.size * 0.62,
                   onDark: widget.onDark,
                 ),
                 Transform.translate(
-                  offset: Offset(0, _float.value),
+                  offset: Offset(0, float),
                   child: Transform.rotate(
-                    angle: _tilt.value,
+                    angle: tilt,
                     child: SizedBox.square(
                       dimension: widget.size,
                       child: CustomPaint(
                         painter: CucoBirdPainter(
-                          wingPhase: _wing.value,
+                          wingPhase: wing,
                           onDark: widget.onDark,
                         ),
                       ),
@@ -113,12 +114,12 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
 
 class _SpeedLines extends StatelessWidget {
   const _SpeedLines({
-    required this.progress,
+    required this.phase,
     required this.width,
     required this.onDark,
   });
 
-  final double progress;
+  final double phase;
   final double width;
   final bool onDark;
 
@@ -130,18 +131,17 @@ class _SpeedLines extends StatelessWidget {
       children: [
         _line(0, primary),
         SizedBox(height: width * 0.1),
-        _line(0.33, AppColors.light.accent),
+        _line(math.pi * 2 / 3, AppColors.light.accent),
         SizedBox(height: width * 0.1),
-        _line(0.66, primary),
+        _line(4 * math.pi / 3, primary),
       ],
     );
   }
 
   Widget _line(double offset, Color color) {
-    final phase = ((progress + offset) % 1).clamp(0.0, 1.0);
-    final opacity = 0.25 + 0.65 * (1 - (phase - 0.5).abs() * 2);
+    final wave = (math.sin(phase * 3 + offset) + 1) / 2;
     return Opacity(
-      opacity: opacity.clamp(0.0, 1.0).toDouble(),
+      opacity: (0.2 + 0.7 * wave).clamp(0.0, 1.0).toDouble(),
       child: Container(
         width: width,
         height: 6,
@@ -173,7 +173,7 @@ class CucoBirdPainter extends CustomPainter {
     final navy = Paint()..color = primaryColor;
     final orange = Paint()..color = AppColors.light.accent;
     final white = Paint()..color = faceColor;
-    final lift = 18 * wingPhase;
+    final lift = 16 * wingPhase;
 
     // Upper wing.
     final upperWing = Path()

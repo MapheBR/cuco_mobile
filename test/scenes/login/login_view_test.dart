@@ -74,7 +74,7 @@ void main() {
     expect(find.byType(LoginView), findsOneWidget);
   });
 
-  testWidgets('renders mascot, logo, e-mail, password and primary button', (
+  testWidgets('renders logo, e-mail, password and primary button', (
     tester,
   ) async {
     final viewModel = LoginViewModel(
@@ -84,8 +84,8 @@ void main() {
     await tester.pumpWidget(_app(LoginView(viewModel: viewModel)));
     await _pump(tester, 2);
 
-    expect(find.byKey(const Key('login_bird')), findsOneWidget);
     expect(find.byKey(const Key('login_logo')), findsOneWidget);
+    expect(find.byType(CucoFlyingBird), findsNothing);
     expect(find.byType(AppTextField), findsNWidgets(2));
     expect(find.byType(PasswordField), findsOneWidget);
 

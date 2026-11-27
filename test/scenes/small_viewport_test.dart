@@ -6,6 +6,9 @@ import 'package:cuco_mobile/scenes/login/login_view.dart';
 import 'package:cuco_mobile/scenes/login/login_view_model.dart';
 import 'package:cuco_mobile/scenes/profile/profile_view.dart';
 import 'package:cuco_mobile/scenes/profile/profile_view_model.dart';
+import 'package:cuco_mobile/scenes/splash/splash_coordinator.dart';
+import 'package:cuco_mobile/scenes/splash/splash_view.dart';
+import 'package:cuco_mobile/scenes/splash/splash_view_model.dart';
 import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view.dart';
 import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view_model.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +24,11 @@ Future<void> _pump(WidgetTester tester, [int times = 6]) async {
   }
 }
 
+class _FakeSplashCoordinator implements SplashCoordinator {
+  @override
+  void goToLogin() {}
+}
+
 void _smallViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(320, 480);
   tester.view.devicePixelRatio = 1;
@@ -28,6 +36,20 @@ void _smallViewport(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('splash does not overflow on a small viewport', (tester) async {
+    _smallViewport(tester);
+    final vm = SplashViewModel(
+      coordinator: _FakeSplashCoordinator(),
+      duration: const Duration(seconds: 5),
+    );
+    await tester.pumpWidget(
+      _app(SplashView(viewModel: vm)),
+    );
+    await _pump(tester);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('login does not overflow on a small viewport', (tester) async {
     _smallViewport(tester);
     final vm = LoginViewModel(

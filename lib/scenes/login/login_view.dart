@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'login_view_model.dart';
 
-/// Login screen: the mascot owns the stage, the form stays quiet and
-/// scannable. Only renders state and forwards events to the ViewModel.
+/// Login screen: a quiet wordmark above the sheet, form first. The flying
+/// mascot now belongs to the splash. Only renders state and forwards events.
 class LoginView extends StatefulWidget {
   const LoginView({required this.viewModel, super.key});
 
@@ -30,7 +30,6 @@ class _LoginViewState extends State<LoginView> {
         final semantic = context.semanticColors;
 
         return AuthBackdrop(
-          birdKey: const Key('login_bird'),
           logoKey: const Key('login_logo'),
           child: AutofillGroup(
             child: Column(

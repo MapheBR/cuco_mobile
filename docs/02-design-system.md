@@ -73,7 +73,8 @@ MaterialApp(
 | `NextShiftHero` | `shift`, `dayLabel`, `dateLabel`, `onTap` | Única superfície elevada da Home; dia grande com numerais tabulares, sem card aninhado |
 | `ShiftTimelineTile` | `shift`, `onTap`, `isLast` | Escala como linha de timeline: hora à esquerda, marcador colorido por status |
 | `StatStrip` | `total`, `confirmed`, `hours` | Três métricas em linha com divisórias — sem card |
-| `AuthBackdrop` | `child`, `isFlying`, `birdKey`, `logoKey` | Palco navy do login com sheet inferior e keys estáveis para testes |
+| `CucoSplash` | `progress`, `isFlying`, `message` | Cuco voando em branco + wordmark + barra laranja; única tela com o cuco animado |
+| `AuthBackdrop` | `child`, `logoKey` | Palco navy do login com wordmark estático e sheet inferior — sem cuco |
 | `AuthHeadline` | — | "Seu turno começa aqui." + apoio, em sentence case |
 
 Tokens acrescentados: `AppShadow.soft` (sombra única e sutil) e `AppRadius.xl = 28` (raio do sheet, maior que o dos cards para manter raio concêntrico). `SectionHeader` agora usa **sentence case** — caixa alta foi removida por ser chrome genérico. A direção completa está em [`05-direcao-visual.md`](05-direcao-visual.md).
@@ -105,7 +106,7 @@ cd packages/design_system/example
 flutter run
 ```
 
-A galeria possui as páginas: **Tokens, Botões, Campos, Listas, Estados, Marca, Escalas e Reforma** (hero, stat strip, timeline e backdrop de login). Cada página mostra as variações e permite alternar tema claro/escuro.
+A galeria possui as páginas: **Tokens, Botões, Campos, Listas, Estados, Marca, Escalas e Reforma** (hero, stat strip, timeline, splash e backdrop de login). Cada página mostra as variações e permite alternar tema claro/escuro.
 
 ## Testes
 

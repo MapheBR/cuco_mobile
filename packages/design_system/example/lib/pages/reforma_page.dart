@@ -53,11 +53,16 @@ class ReformaPage extends StatelessWidget {
             onTap: () {},
           ),
         const Gap.xl(),
+        const SectionHeader(title: 'Splash'),
+        SizedBox(
+          height: 360,
+          child: CucoSplash(progress: 0.6, isFlying: false),
+        ),
+        const Gap.xl(),
         const SectionHeader(title: 'Backdrop de autenticação'),
         SizedBox(
           height: 420,
           child: AuthBackdrop(
-            isFlying: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: const [

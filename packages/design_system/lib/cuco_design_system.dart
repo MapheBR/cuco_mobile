@@ -10,6 +10,7 @@ export 'src/components/balance_card.dart';
 export 'src/components/category_bar.dart';
 export 'src/components/cuco_flying_bird.dart';
 export 'src/components/cuco_logo.dart';
+export 'src/components/cuco_splash.dart';
 export 'src/components/gap.dart';
 export 'src/components/money_text.dart';
 export 'src/components/next_shift_hero.dart';

@@ -62,16 +62,14 @@ void main() {
       await tester.pumpWidget(
         wrap(
           AuthBackdrop(
-            isFlying: false,
-            birdKey: const Key('login_bird'),
             logoKey: const Key('login_logo'),
             child: const AuthHeadline(),
           ),
         ),
       );
 
-      expect(find.byKey(const Key('login_bird')), findsOneWidget);
       expect(find.byKey(const Key('login_logo')), findsOneWidget);
+      expect(find.byType(CucoFlyingBird), findsNothing);
       expect(find.text('Seu turno começa aqui.'), findsOneWidget);
     });
 

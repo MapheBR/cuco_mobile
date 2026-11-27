@@ -40,7 +40,8 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 
 | Cena | Arquivos | O que faz |
 |---|---|---|
-| Login | `lib/scenes/login/` | Cuco voando animado, logo, validação e autenticação |
+| Splash | `lib/scenes/splash/` | Cuco voando + wordmark CUCO, barra de progresso e timer de 2,2s |
+| Login | `lib/scenes/login/` | Logo estático, validação e autenticação |
 | Home | `lib/scenes/home/` | Resumo, filtros e lista de escalas |
 | Detalhe | `lib/scenes/shift_detail/` | Detalhes e confirmação da escala |
 | Perfil | `lib/scenes/profile/` | Dados do colaborador e logout |
@@ -67,7 +68,7 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 │   ├── core/network/            # ApiClient + ApiException
 │   ├── data/models/             # User, AuthResponse, Shift, ShiftPage, ShiftSummary
 │   ├── data/services/           # AuthService, ShiftService
-│   ├── scenes/                  # login, home, shift_detail, profile (MVVM)
+│   ├── scenes/                  # splash, login, home, shift_detail, profile (MVVM)
 │   └── shared/                  # sessão, navigator, formatadores
 ├── test/                        # ViewModels, models, services e testes de widget
 ├── mock_server/                 # servidor Node sem dependências
@@ -136,7 +137,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 
 > Antes: o padrão era sempre `10.0.2.2`, que é inalcançável no navegador — era essa a causa do `ERR_CONNECTION_TIMED_OUT`. Agora o Web usa `localhost`.
 
-**Fluxo de demonstração:** entre → veja o resumo → filtre "Pendentes" → toque em um card → confirme a escala → abra o Perfil → saia.
+**Fluxo de demonstração:** splash (cuco voando) → login → próximo turno → filtre "Pendentes" → toque em um item da timeline → confirme a escala → Perfil → saia.
 
 ---
 
@@ -166,7 +167,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **59 testes do app + 47 testes do Design System passando**, incluindo testes de viewport pequeno (320×480) e de constraint 1×1 para o backdrop de login.
+Estado atual: **`flutter analyze` sem issues** e **65 testes do app + 47 testes do Design System passando**, incluindo testes da splash, de viewport pequeno (320×480) e de constraint 1×1 para o backdrop de login.
 
 ---
 
@@ -174,7 +175,8 @@ Estado atual: **`flutter analyze` sem issues** e **59 testes do app + 47 testes 
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`docs/01-tema-e-prototipo.md`](docs/01-tema-e-prototipo.md) | Tema CUCO, paleta, tipografia, fluxo de telas |
+| [`docs/01-tema-e-prototipo.md`](docs/01-tema-e-prototipo.md) | Tema CUCO, paleta, tipografia e wireframes de todas as telas |
+| [`docs/wireframes.html`](docs/wireframes.html) | Wireframes visuais navegáveis — abra no navegador |
 | [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
 | [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
 | [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |

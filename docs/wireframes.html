@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUCO — Wireframes de alta qualidade</title>
+<style>
+  :root{
+    --navy:#0B1B3D; --orange:#F58220; --ink:#141B2E; --paper:#F5F7FA;
+    --surface:#fff; --muted:#667085; --line:#DCE1E8;
+    --green:#2E9E6B; --red:#D64545;
+    --r-card:16px; --r-sheet:28px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{background:var(--navy);color:#fff;padding:34px 28px 30px}
+  header .wrap{max-width:1400px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:32px;letter-spacing:-.5px}
+  header p{margin:0;color:#C9D2E6;font-size:15px;max-width:680px;line-height:1.5}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    padding:5px 12px;font-size:12px;color:#E7ECF8}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:12px 28px;
+    position:sticky;top:0;z-index:10}
+  nav .wrap{max-width:1400px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--navy);text-decoration:none;font-size:13px;font-weight:600}
+  main{max-width:1400px;margin:0 auto;padding:32px 28px 60px}
+  h2{font-size:20px;margin:38px 0 6px;letter-spacing:-.2px}
+  h2:first-child{margin-top:0}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .gallery{display:flex;gap:28px;overflow-x:auto;padding:8px 4px 22px;scroll-snap-type:x mandatory}
+  .phone{flex:0 0 328px;scroll-snap-align:start}
+  .caption{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--navy)}
+  .caption span{font-weight:400;color:var(--muted)}
+  .frame{width:328px;height:668px;background:var(--surface);border-radius:34px;
+    border:8px solid var(--navy);box-shadow:0 14px 30px rgba(11,27,61,.16);
+    overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:96px;height:18px;background:var(--navy);border-radius:0 0 14px 14px;z-index:3}
+  .screen{flex:1;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;font-size:10px;font-weight:700;color:var(--muted)}
+  .navy{background:var(--navy);color:#fff}
+  .navy .status{color:#D8E0F2}
+  .appbar{height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;
+    border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+  .body{flex:1;overflow:hidden;padding:16px}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .small{font-size:11px}
+  .label{font-size:11px;font-weight:700;color:var(--muted)}
+  .h1s{font-size:26px;font-weight:700;letter-spacing:-.4px;margin:0}
+  .h2s{font-size:17px;font-weight:700;margin:0}
+  .h3s{font-size:14px;font-weight:700;margin:0}
+  .tabs{font-variant-numeric:tabular-nums}
+  .chip{border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700}
+  .chip.ok{background:rgba(46,158,107,.14);color:var(--green)}
+  .chip.wait{background:rgba(245,130,32,.16);color:#B85C0B}
+  .chip.bad{background:rgba(214,69,69,.14);color:var(--red)}
+  .chip.sel{background:var(--navy);color:#fff}
+  .field{height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--muted)}
+  .btn{height:46px;border-radius:10px;background:var(--navy);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:14px;font-weight:700;gap:8px}
+  .btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .hero{background:var(--navy);color:#fff;border-radius:var(--r-sheet);padding:18px;
+    box-shadow:0 8px 18px rgba(11,27,61,.14)}
+  .hero .day{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .hero .time{font-size:22px;font-weight:700;color:var(--orange);font-variant-numeric:tabular-nums}
+  .stat{flex:1;text-align:center}
+  .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .vline{width:2px;height:46px;background:rgba(46,158,107,.3);border-radius:2px;margin-top:4px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid #fff;
+    box-shadow:0 0 0 1px var(--green)}
+  .dot.wait{background:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+  .bottom{height:58px;flex:0 0 58px;border-top:1px solid var(--line);display:flex;
+    justify-content:space-around;align-items:center;font-size:10px;color:var(--muted)}
+  .bottom b{color:var(--navy)}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .sheet{background:#fff;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:20px 18px;flex:1}
+  .avatar{width:88px;height:88px;border-radius:50%;background:#E7EAF3;color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+  .rail{height:4px;border-radius:4px;background:rgba(46,158,107,.2);flex:1;position:relative}
+  .rail:after{content:"";position:absolute;inset:0 25% 0 0;background:var(--green);border-radius:4px}
+  .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.22);width:168px;overflow:hidden}
+  .bar i{display:block;height:100%;width:62%;background:var(--orange)}
+  .state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:8px;padding:20px}
+  .legend{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:18px 22px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .sw{width:120px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:10px}
+  .sw i{display:block;height:34px}
+  .sw span{display:block;padding:6px 8px}
+  svg{display:block}
+  @media (max-width:700px){header,main,nav{padding-left:16px;padding-right:16px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cuco" viewBox="0 0 120 120">
+    <circle cx="72" cy="72" r="34" fill="currentColor"/>
+    <path d="M62 104 L34 96 L58 78Z" fill="currentColor"/>
+    <circle cx="78" cy="36" r="24" fill="#fff"/>
+    <path d="M58 26 Q48 8 64 14 Q70 4 82 16 Q94 8 98 24 L88 30Z" fill="currentColor"/>
+    <path d="M94 28 L119 34 L94 46Z" fill="#F58220"/>
+    <circle cx="82" cy="30" r="6.5" fill="currentColor"/>
+    <circle cx="84" cy="28.5" r="2.4" fill="#fff"/>
+    <circle cx="62" cy="76" r="23" fill="#fff"/>
+    <circle cx="62" cy="76" r="23" fill="none" stroke="currentColor" stroke-width="4"/>
+    <path d="M62 76 L62 63 M62 76 L72 83" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <h1>CUCO — Wireframes</h1>
+    <p>Gestão de escalas · todas as telas e estados. Direção editorial-operacional: azul-marinho da marca, laranja de sinalização, timeline de turno como detalhe memorável.</p>
+    <div class="badges">
+      <span class="badge">Splash → Login → Home → Detalhe → Perfil</span>
+      <span class="badge">MVVM + Design System</span>
+      <span class="badge">360 × 800 dp</span>
+      <span class="badge">Acessibilidade AA</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#fluxo">Telas</a><a href="#estados">Estados</a><a href="#tokens">Tokens</a>
+</div></nav>
+
+<main id="fluxo">
+  <h2>Fluxo principal</h2>
+  <p class="hint">5 telas · o cuco voando aparece somente na Splash.</p>
+  <div class="gallery">
+
+    <!-- SPLASH -->
+    <div class="phone">
+      <p class="caption">01 · Splash <span>— cuco voando + nome CUCO</span></p>
+      <div class="frame navy">
+        <div class="notch"></div>
+        <div class="screen navy">
+          <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="body center" style="justify-content:center;gap:0">
+            <svg width="150" height="150" style="color:#fff;transform:translateY(-3px)">
+              <use href="#cuco"/>
+            </svg>
+            <div style="margin-top:2px;font-size:30px;font-weight:700;letter-spacing:3px">CUCO</div>
+            <div style="font-size:13px;color:#C9D2E6;margin-top:6px">Gestão de escalas</div>
+            <div class="bar" style="margin-top:52px"><i></i></div>
+            <div style="font-size:10px;color:#9FAAC4;margin-top:12px">Preparando sua próxima escala</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="phone">
+      <p class="caption">02 · Login <span>— marca quieto, formulário primeiro</span></p>
+      <div class="frame navy">
+        <div class="notch"></div>
+        <div class="screen navy">
+          <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+          <div style="height:118px;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:20px;font-weight:700;letter-spacing:2px">CUCO</span>
+          </div>
+          <div class="sheet">
+            <div class="h1s">Seu turno começa aqui.</div>
+            <div class="muted small" style="margin-top:6px;line-height:1.45">Entre para ver suas escalas e confirmar seu próximo turno.</div>
+            <div class="field" style="margin-top:24px">✉ &nbsp; E-mail</div>
+            <div class="field" style="margin-top:10px;justify-content:space-between">🔒 &nbsp; Senha <span>◉</span></div>
+            <div class="btn" style="margin-top:26px">Entrar &nbsp;→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="phone">
+      <p class="caption">03 · Home <span>— próximo turno, resumo e timeline</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="appbar">CUCO <span style="margin-left:auto">◔</span></div>
+          <div class="body" style="padding:14px">
+            <div class="h1s">Olá, Ana</div>
+            <div class="muted small" style="margin-top:3px">quinta, 27 de novembro</div>
+            <div class="hero" style="margin-top:16px">
+              <div class="row between small">Próximo turno <span style="font-size:16px">◔</span></div>
+              <div class="row" style="align-items:flex-end;margin-top:12px">
+                <div class="day">28</div>
+                <div style="margin-left:10px"><div class="small">quinta, novembro</div><div class="h2s">Recepção</div></div>
+              </div>
+              <div class="time" style="margin-top:10px">08:00 – 16:00</div>
+              <div class="small" style="color:#C9D2E6;margin-top:4px">Recepção — Turno da manhã</div>
+              <div class="chip ok" style="display:inline-block;margin-top:10px">Confirmada</div>
+            </div>
+            <div class="row" style="margin-top:16px">
+              <div class="stat"><b>6</b><span class="muted small">escalas</span></div>
+              <div class="divider" style="width:1px;height:34px;margin:0"></div>
+              <div class="stat"><b style="color:var(--green)">3</b><span class="muted small">confirmadas</span></div>
+              <div class="divider" style="width:1px;height:34px;margin:0"></div>
+              <div class="stat"><b>48h</b><span class="muted small">trabalhadas</span></div>
+            </div>
+            <div class="label" style="margin-top:16px">Suas escalas</div>
+            <div class="row" style="gap:6px;margin-top:8px">
+              <span class="chip sel">Todas</span><span class="chip">Confirmadas</span><span class="chip">Pendentes</span>
+            </div>
+            <div class="row" style="margin-top:14px">
+              <div class="tabs" style="font-size:14px;font-weight:700">08:00<br><span class="muted small">16:00</span></div>
+              <div style="margin-left:6px"><span class="dot"></span><div class="vline" style="margin-left:4px"></div></div>
+              <div><div class="h3s">Recepção</div><div class="muted small">Turno da manhã</div>
+                <span class="chip ok" style="display:inline-block;margin-top:5px">Confirmada</span></div>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <div class="tabs" style="font-size:14px;font-weight:700">13:00<br><span class="muted small">21:00</span></div>
+              <div style="margin-left:6px"><span class="dot wait"></span></div>
+              <div><div class="h3s">Suporte</div><div class="muted small">Turno da tarde</div>
+                <span class="chip wait" style="display:inline-block;margin-top:5px">Pendente</span></div>
+            </div>
+          </div>
+          <div class="bottom"><b>▣ Escalas</b><span>◯ Perfil</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETALHE -->
+    <div class="phone">
+      <p class="caption">04 · Detalhe <span>— ticket do turno</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="appbar">‹ &nbsp; Detalhe da escala</div>
+          <div class="body">
+            <div class="row between">
+              <div class="day" style="font-size:38px;font-weight:700">28</div>
+              <span class="chip ok">Confirmada</span>
+            </div>
+            <div class="muted small">sábado, 28 de novembro</div>
+            <div class="h1s" style="margin-top:20px">Recepção — Turno da manhã</div>
+            <div style="font-size:15px;margin-top:4px">Recepção</div>
+            <div class="row" style="margin-top:24px">
+              <b class="tabs">08:00</b><div class="rail"></div><b class="tabs">16:00</b>
+            </div>
+            <div class="divider" style="margin-top:24px"></div>
+            <div class="row between" style="margin-top:6px"><span class="muted small">Duração</span><b class="h3s">8h</b></div>
+            <div class="row between" style="margin-top:12px"><span class="muted small">Colaborador</span><b class="h3s">Ana Ribeiro</b></div>
+            <div class="divider"></div>
+            <div class="h3s" style="margin-top:10px">Observações</div>
+            <div class="small" style="margin-top:4px">Levar crachá.</div>
+            <div class="btn" style="margin-top:22px">✓ &nbsp; Confirmar escala</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="phone">
+      <p class="caption">05 · Perfil <span>— coluna editorial</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="appbar">‹ &nbsp; Perfil</div>
+          <div class="body center" style="padding-top:26px">
+            <div class="avatar">AR</div>
+            <div class="h1s" style="margin-top:14px">Ana Ribeiro</div>
+            <div class="muted small" style="margin-top:4px">ana@cuco.com.br</div>
+            <div class="divider" style="width:100%;margin-top:26px"></div>
+            <div class="row between" style="width:100%"><span class="muted small">ID</span><b class="h3s">user-1</b></div>
+            <div class="divider" style="width:100%"></div>
+            <div class="row between" style="width:100%"><span class="muted small">Perfil</span><b class="h3s">Colaborador</b></div>
+            <div class="divider" style="width:100%"></div>
+            <div class="btn sec" style="width:100%;margin-top:24px">⎋ &nbsp; Sair da conta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 id="estados">Estados</h2>
+  <p class="hint">Carregando, vazio e erro com retry — sempre com a mesma voz.</p>
+  <div class="gallery">
+    <div class="phone">
+      <p class="caption">Carregando</p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="appbar">CUCO</div>
+        <div class="state"><div style="font-size:30px">◌</div><div class="muted">Carregando escalas...</div></div>
+      </div></div>
+    </div>
+    <div class="phone">
+      <p class="caption">Vazio</p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="appbar">CUCO</div>
+        <div class="state"><div style="font-size:30px">▢</div>
+          <div class="muted">Nenhuma escala<br>para este filtro.</div></div>
+      </div></div>
+    </div>
+    <div class="phone">
+      <p class="caption">Erro</p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="appbar">CUCO</div>
+        <div class="state"><div style="font-size:30px;color:var(--red)">!</div>
+          <div class="muted">Falha na API.<br>Verifique sua conexão.</div>
+          <div class="btn sec" style="padding:0 14px">Tentar novamente</div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <h2 id="tokens">Tokens</h2>
+  <div class="legend">
+    <b style="font-size:14px">Paleta da marca</b>
+    <div class="swatches">
+      <div class="sw"><i style="background:#0B1B3D"></i><span>primary · #0B1B3D</span></div>
+      <div class="sw"><i style="background:#F58220"></i><span>accent · #F58220</span></div>
+      <div class="sw"><i style="background:#2E9E6B"></i><span>confirmed · #2E9E6B</span></div>
+      <div class="sw"><i style="background:#D64545"></i><span>cancelled · #D64545</span></div>
+      <div class="sw"><i style="background:#F5F7FA"></i><span>background · #F5F7FA</span></div>
+    </div>
+    <p class="muted small" style="line-height:1.6;margin-bottom:0">
+      Raios: card 16dp · sheet 28dp · chip 999. Espaçamento: grid 4pt. Números sempre tabulares.
+      Movimento: apenas o loop da splash (seno contínuo) e respostas a ações do usuário.
+    </p>
+  </div>
+</main>
+</body>
+</html>

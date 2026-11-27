@@ -2,11 +2,13 @@
 import 'package:flutter/material.dart';
 
 import 'scenes/login/login_factory.dart';
+import 'scenes/splash/splash_factory.dart';
 import 'shared/app_navigator.dart';
 
 void main() => runApp(const CucoApp());
 
-/// Root widget: CUCO branding and the shared navigator used by coordinators.
+/// Root widget: CUCO branding, splash-first flow and the shared navigator
+/// used by every scene coordinator.
 class CucoApp extends StatelessWidget {
   const CucoApp({super.key});
 
@@ -18,8 +20,9 @@ class CucoApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       navigatorKey: AppNavigator.key,
-      initialRoute: '/login',
+      initialRoute: '/splash',
       routes: <String, WidgetBuilder>{
+        '/splash': (_) => SplashFactory.make(),
         '/login': (_) => LoginFactory.make(),
       },
     );

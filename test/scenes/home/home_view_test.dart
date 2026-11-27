@@ -22,17 +22,34 @@ HomeViewModel _make(FakeShiftService service, FakeHomeCoordinator coordinator) {
   );
 }
 
+/// The dashboard is a lazy ListView: scroll until the target is mounted.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 5; i++) {
+    if (finder.evaluate().isNotEmpty) break;
+    await tester.drag(find.byType(ListView), const Offset(0, -380));
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('renders greeting, summary and shift cards', (tester) async {
+  testWidgets('renders greeting, next shift, stat strip and timeline', (
+    tester,
+  ) async {
     final vm = _make(FakeShiftService(), FakeHomeCoordinator());
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
 
     expect(find.text('Olá, Ana'), findsOneWidget);
-    expect(find.byType(ShiftSummaryCard), findsOneWidget);
-    expect(find.byType(ShiftCard), findsNWidgets(2));
-    expect(find.byKey(const Key('shift_card_shift-001')), findsOneWidget);
+    expect(find.byType(NextShiftHero), findsOneWidget);
+    expect(find.byType(StatStrip), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
+
+    await _scrollTo(tester, find.byKey(const Key('shift_tile_shift-001')));
+    expect(find.byKey(const Key('shift_tile_shift-001')), findsOneWidget);
+    await _scrollTo(tester, find.byKey(const Key('shift_tile_shift-002')));
+    expect(find.byKey(const Key('shift_tile_shift-002')), findsOneWidget);
   });
 
   testWidgets('tapping a filter changes the ViewModel filter', (tester) async {
@@ -40,6 +57,7 @@ void main() {
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
 
+    await _scrollTo(tester, find.byKey(const Key('shift_filter_pending')));
     await tester.tap(find.byKey(const Key('shift_filter_pending')));
     await tester.pumpAndSettle();
 
@@ -59,7 +77,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(StateView), findsOneWidget);
-    expect(find.text('Nenhuma escala encontrada para este filtro.'), findsOneWidget);
+    expect(
+      find.text('Nenhuma escala encontrada para este filtro.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows the error state with a retry action', (tester) async {
@@ -74,7 +95,7 @@ void main() {
     expect(find.text('Tentar novamente'), findsOneWidget);
   });
 
-  testWidgets('tapping a shift card delegates to the coordinator', (
+  testWidgets('tapping a timeline tile delegates to the coordinator', (
     tester,
   ) async {
     final coordinator = FakeHomeCoordinator();
@@ -82,9 +103,8 @@ void main() {
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('shift_card_shift-002')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shift_card_shift-002')));
+    await _scrollTo(tester, find.byKey(const Key('shift_tile_shift-002')));
+    await tester.tap(find.byKey(const Key('shift_tile_shift-002')));
     await tester.pumpAndSettle();
 
     expect(coordinator.detailCalls, 1);

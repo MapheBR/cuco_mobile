@@ -9,12 +9,13 @@ import '../tokens/app_typography.dart';
 /// CUCO wordmark: the mascot drawn as vector art plus the product name.
 ///
 /// No image asset or external package is needed — the mark is painted with
-/// the palette tokens, so it follows the brand colors exactly.
+/// the palette tokens. Set [onDark] to use the light variant on navy surfaces.
 class CucoLogo extends StatelessWidget {
   const CucoLogo({
     super.key,
     this.size = 120,
     this.showWordmark = true,
+    this.onDark = false,
   });
 
   /// Side of the square mascot mark.
@@ -23,6 +24,9 @@ class CucoLogo extends StatelessWidget {
   /// Whether to render the "CUCO" text below the mark.
   final bool showWordmark;
 
+  /// Light variant for dark/navy backgrounds.
+  final bool onDark;
+
   @override
   Widget build(BuildContext context) {
     final mark = Semantics(
@@ -30,7 +34,7 @@ class CucoLogo extends StatelessWidget {
       label: 'Logo CUCO',
       child: SizedBox.square(
         dimension: size,
-        child: CustomPaint(painter: const CucoMarkPainter()),
+        child: CustomPaint(painter: CucoMarkPainter(onDark: onDark)),
       ),
     );
 
@@ -45,7 +49,7 @@ class CucoLogo extends StatelessWidget {
           'CUCO',
           style: AppTypography.displayLarge.copyWith(
             fontSize: size * 0.34,
-            color: AppColors.light.primary,
+            color: onDark ? Colors.white : AppColors.light.primary,
             letterSpacing: size * 0.02,
           ),
         ),
@@ -56,7 +60,9 @@ class CucoLogo extends StatelessWidget {
 
 /// Paints the mascot in a 120x120 logical box.
 class CucoMarkPainter extends CustomPainter {
-  const CucoMarkPainter();
+  const CucoMarkPainter({this.onDark = false});
+
+  final bool onDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,15 +70,17 @@ class CucoMarkPainter extends CustomPainter {
     canvas.save();
     canvas.scale(scale, scale);
 
-    final navy = Paint()..color = AppColors.light.primary;
+    final primaryColor = onDark ? Colors.white : AppColors.light.primary;
+    final faceColor = onDark ? AppColors.light.primary : Colors.white;
+    final navy = Paint()..color = primaryColor;
     final orange = Paint()..color = AppColors.light.accent;
-    final white = Paint()..color = Colors.white;
+    final white = Paint()..color = faceColor;
     final outline = Paint()
-      ..color = AppColors.light.primary
+      ..color = primaryColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4;
     final hand = Paint()
-      ..color = AppColors.light.primary
+      ..color = primaryColor
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 4;
 
@@ -145,5 +153,6 @@ class CucoMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CucoMarkPainter oldDelegate) => false;
+  bool shouldRepaint(covariant CucoMarkPainter oldDelegate) =>
+      oldDelegate.onDark != onDark;
 }

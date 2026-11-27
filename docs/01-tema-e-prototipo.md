@@ -54,24 +54,29 @@ flowchart LR
     B -->|logout| A
 ```
 
-### Tela 1 — Login
-- Cuco **voando** no topo (animação contínua com batimento de asas e linhas de velocidade).
-- Logo CUCO com as cores da marca.
-- Campos de e-mail e senha + botão "Entrar" com estado de loading.
-- Erro de credenciais exibido em `StateView`/banner semântico.
+> A reforma visual de 27/11 está detalhada em [`05-direcao-visual.md`](05-direcao-visual.md), com a direção editorial-operacional, o plano de tokens e a revisão contra defaults.
 
-### Tela 2 — Home (Dashboard)
-- Saudação ao colaborador.
-- Card de resumo: total de escalas, confirmadas, horas da semana.
+### Tela 1 — Login (reformulada)
+- Palco **azul-marinho** com cuco **voando** em branco/laranja (animação contínua com batimento de asas e linhas de velocidade).
+- Logo CUCO em branco sobre o navy.
+- Sheet inferior claro com "Seu turno começa aqui.", campos de e-mail/senha e botão "Entrar".
+- Erro de credenciais exibido em texto semântico dentro do sheet.
+
+### Tela 2 — Home (Dashboard, reformulada)
+- Saudação ao colaborador + data atual em sentence case.
+- **Próximo turno** em destaque: dia grande, data, setor e horário (uma única superfície elevada).
+- Stat strip com total / confirmadas / horas — sem cards aninhados.
 - Filtro por status: **Todas | Confirmadas | Pendentes | Canceladas**.
-- Lista de escalas (card por dia) com navegação para o detalhe.
+- Lista em **timeline**: hora tabular à esquerda, marcador colorido por status e escala à direita.
 
-### Tela 3 — Detalhe da Escala
-- Status, setor, data, horário, colaborador e observações.
+### Tela 3 — Detalhe da Escala (reformulada)
+- Dia grande e chip de status no topo, como um "ticket".
+- Barra de horário entre início e fim com divisória fina.
+- Duração, colaborador e observações em linhas com divisórias.
 - Ação "Confirmar escala" disponível apenas quando `status == pending`.
 
-### Tela 4 — Perfil
-- Dados do colaborador e ação de logout.
+### Tela 4 — Perfil (reformulado)
+- Avatar em destaque, dados em linhas com divisórias finas e ação "Sair da conta".
 
 ## Referências de design
 - Paleta extraída da logo institucional CUCO.

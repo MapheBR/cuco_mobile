@@ -38,6 +38,18 @@ void main() {
       expect(vm.greeting, 'Olá, Ana');
     });
 
+    test('nextShift picks the earliest non-cancelled shift', () async {
+      final service = FakeShiftService();
+      final vm = _make(service: service);
+      await vm.load();
+
+      expect(vm.nextShift, isNotNull);
+      expect(vm.nextShift!.id, 'shift-001');
+      expect(vm.nextShiftDayLabel, '28');
+      expect(vm.nextShiftDateLabel, contains(','));
+      expect(vm.todayLabel, contains(' de '));
+    });
+
     test('setFilter sends the matching domain status to the service', () async {
       final service = FakeShiftService();
       final vm = _make(service: service);

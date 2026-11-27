@@ -5,6 +5,7 @@ import 'pages/brand_page.dart';
 import 'pages/buttons_page.dart';
 import 'pages/inputs_page.dart';
 import 'pages/lists_page.dart';
+import 'pages/reforma_page.dart';
 import 'pages/shifts_page.dart';
 import 'pages/states_page.dart';
 import 'pages/tokens_page.dart';
@@ -45,6 +46,7 @@ class GalleryHome extends StatelessWidget {
     (title: 'Estados', icon: Icons.hourglass_empty, page: const StatesPage()),
     (title: 'Marca', icon: Icons.flutter_dash, page: const BrandPage()),
     (title: 'Escalas', icon: Icons.schedule, page: const ShiftsPage()),
+    (title: 'Reforma', icon: Icons.auto_awesome, page: const ReformaPage()),
   ];
 
   @override

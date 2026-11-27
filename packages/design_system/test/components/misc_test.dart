@@ -25,7 +25,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('HOJE'), findsOneWidget);
+    expect(find.text('Hoje'), findsOneWidget);
     await tester.tap(find.text('Ver todos'));
     expect(taps, 1);
   });

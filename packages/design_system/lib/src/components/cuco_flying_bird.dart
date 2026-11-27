@@ -4,21 +4,21 @@ import '../tokens/app_colors.dart';
 
 /// Animated CUCO mascot for the login scene.
 ///
-/// The bird gently floats, tilts and flaps its wings while three speed lines
-/// fade in sequence. Setting [isFlying] to false stops the controller and
-/// leaves the mascot in a resting pose (useful for reduced-motion tests).
+/// The bird floats, tilts and flaps its wings while three speed lines fade in
+/// sequence. [onDark] renders the light variant on navy backgrounds. Setting
+/// [isFlying] to false stops the loop for reduced-motion/preview states.
 class CucoFlyingBird extends StatefulWidget {
   const CucoFlyingBird({
     super.key,
     this.size = 140,
     this.isFlying = true,
+    this.onDark = false,
   });
 
   /// Side of the square animation area.
   final double size;
-
-  /// Starts/stops the loop animation.
   final bool isFlying;
+  final bool onDark;
 
   @override
   State<CucoFlyingBird> createState() => _CucoFlyingBirdState();
@@ -82,7 +82,11 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                _SpeedLines(progress: _wing.value, width: widget.size * 0.62),
+                _SpeedLines(
+                  progress: _wing.value,
+                  width: widget.size * 0.62,
+                  onDark: widget.onDark,
+                ),
                 Transform.translate(
                   offset: Offset(0, _float.value),
                   child: Transform.rotate(
@@ -90,7 +94,10 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
                     child: SizedBox.square(
                       dimension: widget.size,
                       child: CustomPaint(
-                        painter: CucoBirdPainter(wingPhase: _wing.value),
+                        painter: CucoBirdPainter(
+                          wingPhase: _wing.value,
+                          onDark: widget.onDark,
+                        ),
                       ),
                     ),
                   ),
@@ -105,21 +112,27 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
 }
 
 class _SpeedLines extends StatelessWidget {
-  const _SpeedLines({required this.progress, required this.width});
+  const _SpeedLines({
+    required this.progress,
+    required this.width,
+    required this.onDark,
+  });
 
   final double progress;
   final double width;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
+    final primary = onDark ? Colors.white : AppColors.light.primary;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _line(0, AppColors.light.primary),
+        _line(0, primary),
         SizedBox(height: width * 0.1),
         _line(0.33, AppColors.light.accent),
         SizedBox(height: width * 0.1),
-        _line(0.66, AppColors.light.primary),
+        _line(0.66, primary),
       ],
     );
   }
@@ -143,10 +156,11 @@ class _SpeedLines extends StatelessWidget {
 
 /// Paints the bird with two flapping wings over a 120x120 logical box.
 class CucoBirdPainter extends CustomPainter {
-  const CucoBirdPainter({required this.wingPhase});
+  const CucoBirdPainter({required this.wingPhase, this.onDark = false});
 
   /// 0 = wings down, 1 = wings up.
   final double wingPhase;
+  final bool onDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -154,10 +168,11 @@ class CucoBirdPainter extends CustomPainter {
     canvas.save();
     canvas.scale(scale, scale);
 
-    final navy = Paint()..color = AppColors.light.primary;
+    final primaryColor = onDark ? Colors.white : AppColors.light.primary;
+    final faceColor = onDark ? AppColors.light.primary : Colors.white;
+    final navy = Paint()..color = primaryColor;
     final orange = Paint()..color = AppColors.light.accent;
-    final white = Paint()..color = Colors.white;
-
+    final white = Paint()..color = faceColor;
     final lift = 18 * wingPhase;
 
     // Upper wing.
@@ -174,9 +189,9 @@ class CucoBirdPainter extends CustomPainter {
       ..quadraticBezierTo(48, 92 + lift * 0.4, 32, 104 - lift)
       ..quadraticBezierTo(56, 100, 78, 94)
       ..close();
-    canvas.drawPath(lowerWing, Paint()..color = AppColors.light.accent);
+    canvas.drawPath(lowerWing, orange);
 
-    // Body, head and beak (smaller than the static mark to leave wing room).
+    // Body, head and beak.
     canvas.drawCircle(const Offset(74, 70), 28, navy);
     canvas.drawCircle(const Offset(78, 42), 20, white);
     final beak = Path()
@@ -194,12 +209,12 @@ class CucoBirdPainter extends CustomPainter {
       const Offset(66, 74),
       18,
       Paint()
-        ..color = AppColors.light.primary
+        ..color = primaryColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3,
     );
     final hand = Paint()
-      ..color = AppColors.light.primary
+      ..color = primaryColor
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 3;
     canvas.drawLine(const Offset(66, 74), const Offset(66, 63), hand);
@@ -210,5 +225,5 @@ class CucoBirdPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CucoBirdPainter oldDelegate) =>
-      oldDelegate.wingPhase != wingPhase;
+      oldDelegate.wingPhase != wingPhase || oldDelegate.onDark != onDark;
 }

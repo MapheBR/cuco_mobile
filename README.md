@@ -110,7 +110,7 @@ flutter pub get
 flutter run
 ```
 
-A galeria exibe: Tokens, Botões, Campos, Listas, Estados, **Marca** (logo + cuco voando) e **Escalas** (cards, chips e filtros), com alternância de tema claro/escuro.
+A galeria exibe: Tokens, Botões, Campos, Listas, Estados, Marca (logo + cuco voando), Escalas e **Reforma** (próximo turno, stat strip, timeline e backdrop de login), com alternância de tema claro/escuro.
 
 ### 3. App principal
 
@@ -155,7 +155,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **54 testes do app + 41 testes do Design System passando**.
+Estado atual: **`flutter analyze` sem issues** e **55 testes do app + 46 testes do Design System passando**.
 
 ---
 
@@ -167,6 +167,8 @@ Estado atual: **`flutter analyze` sem issues** e **54 testes do app + 41 testes 
 | [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
 | [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
 | [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |
+| [`docs/05-direcao-visual.md`](docs/05-direcao-visual.md) | Direção da reforma: paleta, tipografia, wireframes e revisão anti-default |
+| `.opencode/skills/frontend-design/SKILL.md` | Skill de design visual aplicada na reforma |
 
 ---
 
@@ -175,6 +177,7 @@ Estado atual: **`flutter analyze` sem issues** e **54 testes do app + 41 testes 
 - [x] Fase 1 — tema, protótipo, tokens, componentes, Sample App e contratos de API
 - [x] Fase 2 — MockServer funcional + telas MVVM (Login, Home, Detalhe, Perfil)
 - [x] Fase 3 — testes unitários e de widget, auditoria e documentação
+- [x] Reforma visual das 4 telas com `frontend-design`, mantendo MVVM e Design System
 - [x] `flutter analyze`: 0 erros e 0 warnings
 - [x] `flutter test`: 100% dos testes passando
 - [x] MockServer versionado no repositório

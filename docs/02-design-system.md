@@ -60,17 +60,30 @@ MaterialApp(
 
 | Componente | Props principais | Estados / observações |
 |---|---|---|
-| `CucoLogo` | `size`, `showWordmark`, `animate` | Logo vetorial desenhada com `CustomPainter`; sem dependência de imagem |
-| `CucoFlyingBird` | `size`, `isFlying`, `duration` | Cuco voando com asas batendo, flutuação senoidal e linhas de velocidade |
+| `CucoLogo` | `size`, `showWordmark`, `onDark` | Logo vetorial via `CustomPainter`; variante branca para fundos navy |
+| `CucoFlyingBird` | `size`, `isFlying`, `onDark` | Cuco voando com asas batendo, flutuação e linhas de velocidade |
 | `ShiftStatusChip` | `status`, `compact` | confirmada (verde), pendente (laranja), cancelada (vermelho) |
-| `ShiftCard` | `shift`, `onTap` | Card de escala com data, horário, setor e chip de status |
-| `ShiftSummaryCard` | `total`, `confirmed`, `hours`, `monthLabel` | Resumo do dashboard com números em destaque |
+| `ShiftCard` | `shift`, `onTap` | Card de escala legado (mantido para os testes da aula) |
+| `ShiftSummaryCard` | `total`, `confirmed`, `hours`, `monthLabel` | Resumo legado; a Home usa `StatStrip` |
+
+### Componentes da reforma visual
+
+| Componente | Props principais | Observações |
+|---|---|---|
+| `NextShiftHero` | `shift`, `dayLabel`, `dateLabel`, `onTap` | Única superfície elevada da Home; dia grande com numerais tabulares, sem card aninhado |
+| `ShiftTimelineTile` | `shift`, `onTap`, `isLast` | Escala como linha de timeline: hora à esquerda, marcador colorido por status |
+| `StatStrip` | `total`, `confirmed`, `hours` | Três métricas em linha com divisórias — sem card |
+| `AuthBackdrop` | `child`, `isFlying`, `birdKey`, `logoKey` | Palco navy do login com sheet inferior e keys estáveis para testes |
+| `AuthHeadline` | — | "Seu turno começa aqui." + apoio, em sentence case |
+
+Tokens acrescentados: `AppShadow.soft` (sombra única e sutil) e `AppRadius.xl = 28` (raio do sheet, maior que o dos cards para manter raio concêntrico). `SectionHeader` agora usa **sentence case** — caixa alta foi removida por ser chrome genérico. A direção completa está em [`05-direcao-visual.md`](05-direcao-visual.md).
 
 ### Exemplo de uso
 
 ```dart
-ShiftCard(
+ShiftTimelineTile(
   shift: ShiftViewData(
+    id: 'shift-001',
     title: 'Recepção — Turno da manhã',
     sector: 'Recepção',
     dateLabel: '28 nov',
@@ -78,7 +91,8 @@ ShiftCard(
     statusLabel: 'Confirmada',
     status: ShiftStatus.confirmed,
   ),
-  onTap: () => viewModel.openShift(id),
+  isLast: true,
+  onTap: () => viewModel.openShift('shift-001'),
 )
 ```
 
@@ -91,7 +105,7 @@ cd packages/design_system/example
 flutter run
 ```
 
-A galeria possui as páginas: **Tokens, Botões, Campos, Listas, Estados, Marca (logo + cuco voando) e Escalas**. Cada página mostra as variações e permite alternar tema claro/escuro.
+A galeria possui as páginas: **Tokens, Botões, Campos, Listas, Estados, Marca, Escalas e Reforma** (hero, stat strip, timeline e backdrop de login). Cada página mostra as variações e permite alternar tema claro/escuro.
 
 ## Testes
 

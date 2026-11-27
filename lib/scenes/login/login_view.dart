@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'login_view_model.dart';
 
-/// Login screen: only renders state and forwards user events to the ViewModel.
+/// Login screen: the mascot owns the stage, the form stays quiet and
+/// scannable. Only renders state and forwards events to the ViewModel.
 class LoginView extends StatefulWidget {
   const LoginView({required this.viewModel, super.key});
 
@@ -26,74 +27,58 @@ class _LoginViewState extends State<LoginView> {
       animation: widget.viewModel,
       builder: (context, _) {
         final vm = widget.viewModel;
-        final theme = Theme.of(context);
         final semantic = context.semanticColors;
 
-        return AppScaffold(
-          showAppBar: false,
-          body: Center(
-            child: SingleChildScrollView(
-              child: AutofillGroup(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const CucoFlyingBird(
-                      key: Key('login_bird'),
-                      size: 140,
-                    ),
-                    const CucoLogo(key: Key('login_logo'), size: 92),
-                    const Gap.xl(),
-                    Text('Bem-vindo de volta', style: theme.textTheme.headlineMedium),
-                    const Gap.xs(),
-                    Text(
-                      'Acesse suas escalas CUCO',
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: semantic.muted),
-                    ),
-                    const Gap.xl(),
-                    AppTextField(
-                      key: const Key('login_email'),
-                      label: 'E-mail',
-                      hint: 'voce@exemplo.com',
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      prefixIcon: Icons.mail_outline,
-                      autofillHints: const [AutofillHints.email],
-                      errorText: vm.emailError,
-                      onChanged: vm.onEmailChanged,
-                    ),
-                    const Gap.md(),
-                    PasswordField(
-                      key: const Key('login_password'),
-                      errorText: vm.passwordError,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      onChanged: vm.onPasswordChanged,
-                    ),
-                    if (vm.errorMessage != null) ...[
-                      const Gap.md(),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          vm.errorMessage!,
-                          key: const Key('login_error'),
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: semantic.cancelled),
-                        ),
-                      ),
-                    ],
-                    const Gap.xl(),
-                    AppButton(
-                      key: const Key('login_submit'),
-                      label: 'Entrar',
-                      icon: Icons.login,
-                      isLoading: vm.isLoading,
-                      onPressed: vm.canSubmit ? vm.submit : null,
-                    ),
-                  ],
+        return AuthBackdrop(
+          birdKey: const Key('login_bird'),
+          logoKey: const Key('login_logo'),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthHeadline(),
+                const Gap.xl(),
+                AppTextField(
+                  key: const Key('login_email'),
+                  label: 'E-mail',
+                  hint: 'voce@exemplo.com',
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  prefixIcon: Icons.mail_outline,
+                  autofillHints: const [AutofillHints.email],
+                  errorText: vm.emailError,
+                  onChanged: vm.onEmailChanged,
                 ),
-              ),
+                const Gap.md(),
+                PasswordField(
+                  key: const Key('login_password'),
+                  errorText: vm.passwordError,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onChanged: vm.onPasswordChanged,
+                ),
+                if (vm.errorMessage != null) ...[
+                  const Gap.md(),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      vm.errorMessage!,
+                      key: const Key('login_error'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: semantic.cancelled,
+                          ),
+                    ),
+                  ),
+                ],
+                const Gap.xl(),
+                AppButton(
+                  key: const Key('login_submit'),
+                  label: 'Entrar',
+                  icon: Icons.login,
+                  isLoading: vm.isLoading,
+                  onPressed: vm.canSubmit ? vm.submit : null,
+                ),
+              ],
             ),
           ),
         );

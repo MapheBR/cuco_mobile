@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_semantic_colors.dart';
 import '../tokens/app_spacing.dart';
 
-/// Small uppercase label that opens a group of items, with an optional
-/// action on the right ("Ver todos").
+/// Small sentence-case label that opens a group of items, with an optional
+/// action on the right ("Ver todos"). All caps were dropped: they read as
+/// generated chrome and hurt scanability in a daily-use tool.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     required this.title,
@@ -27,7 +28,7 @@ class SectionHeader extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              title.toUpperCase(),
+              title,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: context.semanticColors.muted,

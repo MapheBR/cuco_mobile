@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'profile_view_model.dart';
 
-/// Profile screen with collaborator data and sign-out action.
+/// Profile screen: a quiet editorial column with rules instead of cards.
 class ProfileView extends StatefulWidget {
   const ProfileView({required this.viewModel, super.key});
 
@@ -39,20 +39,21 @@ class _ProfileViewState extends State<ProfileView> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Gap.lg(),
+              const Gap.xl(),
               Center(
                 child: AppAvatar(
                   key: const Key('profile_avatar'),
                   name: vm.user.name,
-                  size: 88,
+                  size: 96,
                 ),
               ),
               const Gap.md(),
               Text(
                 vm.user.name,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.headlineMedium,
               ),
+              const Gap.xxs(),
               Text(
                 vm.user.email,
                 textAlign: TextAlign.center,
@@ -61,21 +62,17 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
               const Gap.xl(),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    children: [
-                      _InfoRow(label: 'ID', value: vm.user.id),
-                      const EmptyDivider(),
-                      _InfoRow(
-                        label: 'Perfil',
-                        value: vm.user.isManager ? 'Gestor' : 'Colaborador',
-                      ),
-                    ],
-                  ),
-                ),
+              const Divider(),
+              const Gap.md(),
+              _InfoRow(label: 'ID', value: vm.user.id),
+              const Gap.md(),
+              const Divider(),
+              const Gap.md(),
+              _InfoRow(
+                label: 'Perfil',
+                value: vm.user.isManager ? 'Gestor' : 'Colaborador',
               ),
+              const Divider(),
               const Gap.xl(),
               AppButton.secondary(
                 key: const Key('profile_sign_out'),

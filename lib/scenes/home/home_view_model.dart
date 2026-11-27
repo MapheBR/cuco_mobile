@@ -47,6 +47,43 @@ class HomeViewModel extends ChangeNotifier {
   String get monthLabel => ShiftFormatter.monthLabel();
   bool get isEmpty => _page.isEmpty;
 
+  /// "quinta, 27 de novembro" — shown under the greeting.
+  String get todayLabel => ShiftFormatter.fullDayLabel(DateTime.now());
+
+  /// Closest non-cancelled shift, sorted by date and start time.
+  Shift? get _nextShiftModel {
+    final candidates = _page.items
+        .where((shift) => shift.status != ShiftStatus.cancelled)
+        .toList();
+    if (candidates.isEmpty) return null;
+    candidates.sort(
+      (a, b) =>
+          '${a.date}${a.startTime}'.compareTo('${b.date}${b.startTime}'),
+    );
+    return candidates.first;
+  }
+
+  ds.ShiftViewData? get nextShift {
+    final shift = _nextShiftModel;
+    return shift == null ? null : _toViewData(shift);
+  }
+
+  /// Big day number of the next shift, e.g. "28".
+  String get nextShiftDayLabel {
+    final shift = _nextShiftModel;
+    if (shift == null) return '';
+    final date = ShiftFormatter.parseDate(shift.date);
+    return date == null ? shift.date : '${date.day}';
+  }
+
+  /// "quinta, novembro".
+  String get nextShiftDateLabel {
+    final shift = _nextShiftModel;
+    if (shift == null) return '';
+    final date = ShiftFormatter.parseDate(shift.date);
+    return date == null ? '' : ShiftFormatter.weekdayAndMonth(date);
+  }
+
   String get totalLabel => '${_page.total}';
   String get confirmedLabel => '${_summary?.confirmed ?? 0}';
   String get hoursLabel =>

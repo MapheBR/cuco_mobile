@@ -34,7 +34,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Recepção — Turno da manhã'), findsOneWidget);
-    expect(find.text('08:00 – 16:00'), findsOneWidget);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('16:00'), findsOneWidget);
     expect(find.text('8h'), findsOneWidget);
     expect(find.byType(ShiftStatusChip), findsOneWidget);
     expect(find.text('Escala confirmada'), findsOneWidget);

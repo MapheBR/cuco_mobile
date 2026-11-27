@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'home_view_model.dart';
 
-/// Dashboard screen: renders the ViewModel state with Design System widgets.
+/// Dashboard screen: next shift first, then a quiet stat strip and a
+/// scannable timeline. All data comes from the ViewModel.
 class HomeView extends StatefulWidget {
   const HomeView({required this.viewModel, super.key});
 
@@ -37,10 +38,10 @@ class _HomeViewState extends State<HomeView> {
         return AppScaffold(
           title: 'CUCO',
           padded: false,
-          actions: [
+          actions: const [
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: CucoLogo(size: 34, showWordmark: false),
+              padding: EdgeInsets.only(right: AppSpacing.sm),
+              child: CucoLogo(size: 30, showWordmark: false),
             ),
           ],
           bottom: NavigationBar(
@@ -62,71 +63,71 @@ class _HomeViewState extends State<HomeView> {
               if (index == 1) vm.openProfile();
             },
           ),
-          body: _body(vm, theme),
-        );
-      },
-    );
-  }
-
-  Widget _body(HomeViewModel vm, ThemeData theme) {
-    if (vm.isLoading && vm.isEmpty) return const StateView.loading();
-
-    if (vm.errorMessage != null && vm.isEmpty) {
-      return StateView.error(
-        message: vm.errorMessage!,
-        onRetry: vm.refresh,
-      );
-    }
-
-    final shifts = vm.shifts;
-    return RefreshIndicator(
-      onRefresh: vm.refresh,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen,
-          AppSpacing.lg,
-          AppSpacing.screen,
-          AppSpacing.xxl,
-        ),
-        children: [
-          Text(vm.greeting, style: theme.textTheme.headlineMedium),
-          const Gap.xs(),
-          Text(
-            'Confira suas escalas de ${vm.monthLabel}',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.semanticColors.muted,
+          body: RefreshIndicator(
+            onRefresh: vm.refresh,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.lg,
+                AppSpacing.screen,
+                AppSpacing.xxl,
+              ),
+              children: [
+                Text(vm.greeting, style: theme.textTheme.headlineMedium),
+                const Gap.xs(),
+                Text(
+                  vm.todayLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: context.semanticColors.muted,
+                  ),
+                ),
+                const Gap.lg(),
+                if (vm.nextShift != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                    child: NextShiftHero(
+                      key: const Key('home_next_shift'),
+                      shift: vm.nextShift!,
+                      dayLabel: vm.nextShiftDayLabel,
+                      dateLabel: vm.nextShiftDateLabel,
+                      onTap: () => vm.openShift(vm.nextShift!.id),
+                    ),
+                  ),
+                StatStrip(
+                  key: const Key('home_stat_strip'),
+                  total: vm.totalLabel,
+                  confirmed: vm.confirmedLabel,
+                  hours: vm.hoursLabel,
+                ),
+                const Gap.xl(),
+                const SectionHeader(title: 'Suas escalas'),
+                ShiftFilterBar(selected: vm.filter, onChanged: vm.setFilter),
+                const Gap.md(),
+                if (vm.isLoading && vm.isEmpty)
+                  const StateView.loading()
+                else if (vm.errorMessage != null && vm.isEmpty)
+                  StateView.error(message: vm.errorMessage!, onRetry: vm.refresh)
+                else if (vm.shifts.isEmpty)
+                  const StateView.empty(
+                    message: 'Nenhuma escala encontrada para este filtro.',
+                  )
+                else
+                  Column(
+                    children: [
+                      for (var i = 0; i < vm.shifts.length; i++)
+                        ShiftTimelineTile(
+                          key: Key('shift_tile_${vm.shifts[i].id}'),
+                          shift: vm.shifts[i],
+                          isLast: i == vm.shifts.length - 1,
+                          onTap: () => vm.openShift(vm.shifts[i].id),
+                        ),
+                    ],
+                  ),
+              ],
             ),
           ),
-          const Gap.lg(),
-          ShiftSummaryCard(
-            total: vm.totalLabel,
-            confirmed: vm.confirmedLabel,
-            hours: vm.hoursLabel,
-            monthLabel: vm.monthLabel,
-          ),
-          const Gap.lg(),
-          const SectionHeader(title: 'Próximas escalas'),
-          ShiftFilterBar(
-            selected: vm.filter,
-            onChanged: vm.setFilter,
-          ),
-          const Gap.md(),
-          if (shifts.isEmpty)
-            const StateView.empty(
-              message: 'Nenhuma escala encontrada para este filtro.',
-            )
-          else
-            for (final shift in shifts)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: ShiftCard(
-                  key: Key('shift_card_${shift.id}'),
-                  shift: shift,
-                  onTap: () => vm.openShift(shift.id),
-                ),
-              ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

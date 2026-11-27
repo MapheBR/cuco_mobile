@@ -16,6 +16,16 @@ abstract final class ShiftFormatter {
     'dezembro',
   ];
 
+  static const List<String> _weekdays = <String>[
+    'segunda',
+    'terça',
+    'quarta',
+    'quinta',
+    'sexta',
+    'sábado',
+    'domingo',
+  ];
+
   static const List<String> _shortMonths = <String>[
     'jan',
     'fev',
@@ -49,6 +59,19 @@ abstract final class ShiftFormatter {
     final capitalized = name[0].toUpperCase() + name.substring(1);
     return '$capitalized ${date.year}';
   }
+
+  /// "2026-11-28" -> DateTime at local midnight, or null when invalid.
+  static DateTime? parseDate(String date) => DateTime.tryParse(date);
+
+  /// "quinta, 27 de novembro".
+  static String fullDayLabel(DateTime date) {
+    final month = _months[date.month - 1];
+    return '${_weekdays[date.weekday - 1]}, ${date.day} de $month';
+  }
+
+  /// "quinta, novembro" — compact label used by the next-shift hero.
+  static String weekdayAndMonth(DateTime date) =>
+      '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]}';
 
   /// "08:00" + "16:00" -> "08:00 – 16:00".
   static String timeRange(String start, String end) => '$start – $end';

@@ -6,7 +6,7 @@ import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import 'app_semantic_colors.dart';
 
-/// Builds the two [ThemeData] of the app from the tokens.
+/// Builds the two [ThemeData] of the CUCO app from the tokens.
 abstract final class AppTheme {
   static ThemeData light() => _build(AppColors.light, Brightness.light);
 
@@ -19,8 +19,8 @@ abstract final class AppTheme {
       onPrimary: p.onPrimary,
       primaryContainer: p.primaryContainer,
       onPrimaryContainer: p.onPrimaryContainer,
-      secondary: p.transfer,
-      onSecondary: p.onPrimary,
+      secondary: p.accent,
+      onSecondary: p.onAccent,
       surface: p.surface,
       onSurface: p.onSurface,
       surfaceContainerHighest: p.surfaceVariant,

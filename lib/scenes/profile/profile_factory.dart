@@ -1,0 +1,25 @@
+import 'package:flutter/widgets.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/network/api_client.dart';
+import '../../data/models/user.dart';
+import '../../data/services/auth_service.dart';
+import '../../shared/app_session.dart';
+import 'profile_coordinator.dart';
+import 'profile_view.dart';
+import 'profile_view_model.dart';
+
+/// Assembles the profile scene with its dependencies injected.
+abstract final class ProfileFactory {
+  static Widget make({required User user}) {
+    final session = appSession.value;
+    final viewModel = ProfileViewModel(
+      user: user,
+      authService: HttpAuthService(
+        ApiClient(baseUrl: AppConfig.baseUrl, token: session?.token),
+      ),
+      coordinator: const DefaultProfileCoordinator(),
+    );
+    return ProfileView(viewModel: viewModel);
+  }
+}

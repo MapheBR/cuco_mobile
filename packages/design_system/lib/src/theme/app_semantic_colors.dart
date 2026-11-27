@@ -2,50 +2,55 @@ import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
 
-/// Colors that carry meaning in a finance app and have no slot in
-/// [ColorScheme]: income, expense, transfer and warning.
+/// Colors that carry meaning in the shift-management app and have no slot in
+/// [ColorScheme]: confirmed, pending, cancelled and warning.
 ///
 /// Registered as a [ThemeExtension] so widgets read them with
 /// `context.semanticColors`.
 class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   const AppSemanticColors({
-    required this.income,
-    required this.expense,
-    required this.transfer,
+    required this.confirmed,
+    required this.pending,
+    required this.cancelled,
     required this.warning,
     required this.muted,
   });
 
   factory AppSemanticColors.fromPalette(AppColorPalette palette) {
     return AppSemanticColors(
-      income: palette.income,
-      expense: palette.expense,
-      transfer: palette.transfer,
+      confirmed: palette.confirmed,
+      pending: palette.pending,
+      cancelled: palette.cancelled,
       warning: palette.warning,
       muted: palette.onSurfaceMuted,
     );
   }
 
-  final Color income;
-  final Color expense;
-  final Color transfer;
+  final Color confirmed;
+  final Color pending;
+  final Color cancelled;
   final Color warning;
 
   /// Secondary text color.
   final Color muted;
 
+  /// Legacy aliases used by the components built in class.
+  Color get income => confirmed;
+  Color get expense => cancelled;
+  Color get transfer => pending;
+
   @override
   AppSemanticColors copyWith({
-    Color? income,
-    Color? expense,
-    Color? transfer,
+    Color? confirmed,
+    Color? pending,
+    Color? cancelled,
     Color? warning,
     Color? muted,
   }) {
     return AppSemanticColors(
-      income: income ?? this.income,
-      expense: expense ?? this.expense,
-      transfer: transfer ?? this.transfer,
+      confirmed: confirmed ?? this.confirmed,
+      pending: pending ?? this.pending,
+      cancelled: cancelled ?? this.cancelled,
       warning: warning ?? this.warning,
       muted: muted ?? this.muted,
     );
@@ -55,16 +60,16 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   AppSemanticColors lerp(AppSemanticColors? other, double t) {
     if (other == null) return this;
     return AppSemanticColors(
-      income: Color.lerp(income, other.income, t)!,
-      expense: Color.lerp(expense, other.expense, t)!,
-      transfer: Color.lerp(transfer, other.transfer, t)!,
+      confirmed: Color.lerp(confirmed, other.confirmed, t)!,
+      pending: Color.lerp(pending, other.pending, t)!,
+      cancelled: Color.lerp(cancelled, other.cancelled, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       muted: Color.lerp(muted, other.muted, t)!,
     );
   }
 }
 
-/// Shortcut: `context.semanticColors.income`.
+/// Shortcut: `context.semanticColors.confirmed`.
 extension SemanticColorsContext on BuildContext {
   AppSemanticColors get semanticColors {
     final colors = Theme.of(this).extension<AppSemanticColors>();

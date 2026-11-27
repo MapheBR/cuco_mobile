@@ -1,4 +1,4 @@
-import 'package:carteira_design_system/carteira_design_system.dart';
+﻿import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../main.dart';

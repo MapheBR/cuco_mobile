@@ -1,33 +1,96 @@
 import 'package:flutter/foundation.dart';
+
+import '../../core/network/api_exception.dart';
 import 'login_coordinator.dart';
 import 'server_login.dart';
 
 /// State and actions of the login scene.
+///
+/// Injected dependencies keep the ViewModel testable without network or
+/// widget tree — the same pattern started in class.
 class LoginViewModel extends ChangeNotifier {
-  LoginViewModel({required this._serverLogin, required this._coordinator});
+  LoginViewModel({
+    required this._serverLogin,
+    required this._coordinator,
+  });
 
-  // ignore: unused_field
   final ServerLogin _serverLogin;
-  // ignore: unused_field
   final LoginCoordinator _coordinator;
 
   String _email = '';
   String _password = '';
+  bool _isLoading = false;
+  String? _errorMessage;
+  String? _emailError;
+  String? _passwordError;
 
   String get email => _email;
   String get password => _password;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  String? get emailError => _emailError;
+  String? get passwordError => _passwordError;
+  bool get canSubmit => !_isLoading;
 
   void onEmailChanged(String value) {
     _email = value;
+    _emailError = null;
+    _errorMessage = null;
     notifyListeners();
   }
 
   void onPasswordChanged(String value) {
     _password = value;
+    _passwordError = null;
+    _errorMessage = null;
     notifyListeners();
   }
 
-  /// Intentionally a no-op for now; will call [_serverLogin] and then
-  /// [_coordinator] once both are implemented.
-  void submit() {}
+  /// Validates locally, calls the backend and delegates navigation.
+  Future<void> submit() async {
+    if (_isLoading) return;
+
+    _emailError = _validateEmail(_email);
+    _passwordError = _validatePassword(_password);
+    if (_emailError != null || _passwordError != null) {
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _serverLogin.fetchLogin(
+        email: _email.trim(),
+        password: _password,
+      );
+      _isLoading = false;
+      notifyListeners();
+      _coordinator.goToHome(response.user, response.token);
+    } on ApiException catch (error) {
+      _isLoading = false;
+      _errorMessage = error.message;
+      notifyListeners();
+    } catch (_) {
+      _isLoading = false;
+      _errorMessage = 'Não foi possível entrar. Tente novamente.';
+      notifyListeners();
+    }
+  }
+
+  String? _validateEmail(String value) {
+    final email = value.trim();
+    if (email.isEmpty) return 'Informe seu e-mail.';
+    final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!pattern.hasMatch(email)) return 'Informe um e-mail válido.';
+    return null;
+  }
+
+  String? _validatePassword(String value) {
+    if (value.isEmpty) return 'Informe sua senha.';
+    if (value.length < 6) return 'A senha deve ter pelo menos 6 caracteres.';
+    return null;
+  }
 }

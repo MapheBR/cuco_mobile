@@ -1,17 +1,180 @@
-# carteira_digital
+# CUCO — Gestão de Escalas (Mobile II)
 
-A new Flutter project.
+Aplicativo Flutter de **gestão de escalas de trabalho**. O colaborador entra com e-mail/senha, vê o resumo das suas escalas, filtra por status, abre o detalhe e confirma escalas pendentes.
 
-## Getting Started
+Projeto desenvolvido em fases, seguindo os padrões de arquitetura MVVM e Design System estudados em aula, com MockServer versionado no repositório.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## Sumário
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- [Arquitetura](#arquitetura)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Como rodar](#como-rodar)
+  - [1. MockServer](#1-mockserver)
+  - [2. Sample App do Design System](#2-sample-app-do-design-system)
+  - [3. App principal](#3-app-principal)
+- [Credenciais de teste](#credenciais-de-teste)
+- [Validação](#validação)
+- [Documentação](#documentação)
+- [Checklist de entrega](#checklist-de-entrega)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## Arquitetura
+
+**MVVM com injeção de dependências via construtor**, sem pacotes externos de gerenciamento de estado:
+
+| Camada | Responsabilidade |
+|---|---|
+| `View` (`*_view.dart`) | Renderiza o estado da ViewModel usando componentes do Design System e encaminha eventos |
+| `ViewModel` (`*_view_model.dart`) | `ChangeNotifier` com estado (`isLoading`, `errorMessage`, dados), validações e ações |
+| `Model` (`lib/data/models/`) | DTOs imutáveis com `fromJson`/`toJson` fiéis ao contrato da API |
+| `Service` (`lib/data/services/`) | Comunicação HTTP com o MockServer e mapeamento de status codes |
+| `Coordinator` | Navegação entre cenas, fora da View |
+| `Factory` | Monta a cena com suas dependências injetadas |
+
+O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md).
+
+### Cenas
+
+| Cena | Arquivos | O que faz |
+|---|---|---|
+| Login | `lib/scenes/login/` | Cuco voando animado, logo, validação e autenticação |
+| Home | `lib/scenes/home/` | Resumo, filtros e lista de escalas |
+| Detalhe | `lib/scenes/shift_detail/` | Detalhes e confirmação da escala |
+| Perfil | `lib/scenes/profile/` | Dados do colaborador e logout |
+
+---
+
+## Estrutura de pastas
+
+```
+.
+├── AGENTS.md                    # diretrizes de engenharia
+├── docs/
+│   ├── 01-tema-e-prototipo.md
+│   ├── 02-design-system.md
+│   ├── 03-api-contracts.md
+│   └── 04-arquitetura-mvvm.md
+├── .opencode/
+│   ├── agents/                  # tech-lead, design-system-dev, flutter-mvvm-dev, qa-reviewer, tech-writer
+│   └── skills/                  # phased-delivery, flutter-design-system, flutter-mvvm-architecture, api-and-mock-server, perfect-docs
+├── assets/images/cuco-logo.svg  # logo vetorial da marca
+├── lib/
+│   ├── main.dart
+│   ├── core/config/             # base URL via --dart-define
+│   ├── core/network/            # ApiClient + ApiException
+│   ├── data/models/             # User, AuthResponse, Shift, ShiftPage, ShiftSummary
+│   ├── data/services/           # AuthService, ShiftService
+│   ├── scenes/                  # login, home, shift_detail, profile (MVVM)
+│   └── shared/                  # sessão, navigator, formatadores
+├── test/                        # ViewModels, models, services e testes de widget
+├── mock_server/                 # servidor Node sem dependências
+└── packages/design_system/
+    ├── lib/src/tokens/          # cores, tipografia, espaçamento, raios, durações
+    ├── lib/src/theme/           # AppTheme + AppSemanticColors
+    ├── lib/src/components/      # componentes base + componentes CUCO
+    ├── test/                    # testes de widget
+    └── example/                 # Sample App (galeria interativa)
+```
+
+---
+
+## Como rodar
+
+### 1. MockServer
+
+Requer Node.js 18+ (testado com Node 22). **Sem `npm install`** — não há dependências externas.
+
+```sh
+cd mock_server
+npm start
+```
+
+Saída esperada:
+
+```
+CUCO MockServer rodando em http://localhost:3000
+Delay simulado: 300ms
+Login: ana@cuco.com.br / cuco123
+```
+
+Health check: `http://localhost:3000/health`.
+
+### 2. Sample App do Design System
+
+```sh
+cd packages/design_system/example
+flutter pub get
+flutter run
+```
+
+A galeria exibe: Tokens, Botões, Campos, Listas, Estados, **Marca** (logo + cuco voando) e **Escalas** (cards, chips e filtros), com alternância de tema claro/escuro.
+
+### 3. App principal
+
+```sh
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+- **Emulador Android:** `http://10.0.2.2:3000/api/v1`
+- **iOS simulator / Windows / macOS / Linux / Web:** `http://localhost:3000/api/v1`
+- **Dispositivo físico:** use o IP da máquina na rede, ex.: `http://192.168.1.10:3000/api/v1`
+
+> Se `API_BASE_URL` não for informado, o padrão é `http://10.0.2.2:3000/api/v1`.
+
+**Fluxo de demonstração:** entre → veja o resumo → filtre "Pendentes" → toque em um card → confirme a escala → abra o Perfil → saia.
+
+---
+
+## Credenciais de teste
+
+| E-mail | Senha |
+|---|---|
+| `ana@cuco.com.br` | `cuco123` |
+
+Token Bearer (para chamadas manuais): `mock-jwt-user-1`.
+
+---
+
+## Validação
+
+Rode antes de abrir o PR:
+
+```sh
+# App
+flutter analyze
+flutter test
+
+# Design System
+cd packages/design_system && flutter analyze && flutter test
+
+# Sample App
+cd packages/design_system/example && flutter analyze
+```
+
+Estado atual: **`flutter analyze` sem issues** e **54 testes do app + 41 testes do Design System passando**.
+
+---
+
+## Documentação
+
+| Arquivo | Conteúdo |
+|---|---|
+| [`docs/01-tema-e-prototipo.md`](docs/01-tema-e-prototipo.md) | Tema CUCO, paleta, tipografia, fluxo de telas |
+| [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
+| [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
+| [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |
+
+---
+
+## Checklist de entrega
+
+- [x] Fase 1 — tema, protótipo, tokens, componentes, Sample App e contratos de API
+- [x] Fase 2 — MockServer funcional + telas MVVM (Login, Home, Detalhe, Perfil)
+- [x] Fase 3 — testes unitários e de widget, auditoria e documentação
+- [x] `flutter analyze`: 0 erros e 0 warnings
+- [x] `flutter test`: 100% dos testes passando
+- [x] MockServer versionado no repositório

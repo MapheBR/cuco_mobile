@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Raw color palette of the Carteira design system.
+/// Raw color palette of the CUCO design system.
 ///
 /// Two palettes, one per brightness, with the same field names so the theme
 /// can be built from either one. Widgets never read these directly; they go
@@ -11,15 +11,19 @@ class AppColorPalette {
     required this.onPrimary,
     required this.primaryContainer,
     required this.onPrimaryContainer,
+    required this.accent,
+    required this.onAccent,
+    required this.accentContainer,
+    required this.onAccentContainer,
     required this.background,
     required this.surface,
     required this.surfaceVariant,
     required this.onSurface,
     required this.onSurfaceMuted,
     required this.outline,
-    required this.income,
-    required this.expense,
-    required this.transfer,
+    required this.confirmed,
+    required this.pending,
+    required this.cancelled,
     required this.warning,
     required this.error,
     required this.onError,
@@ -29,58 +33,80 @@ class AppColorPalette {
   final Color onPrimary;
   final Color primaryContainer;
   final Color onPrimaryContainer;
+
+  /// Orange from the CUCO logo: beak, speed lines and attention states.
+  final Color accent;
+  final Color onAccent;
+  final Color accentContainer;
+  final Color onAccentContainer;
+
   final Color background;
   final Color surface;
   final Color surfaceVariant;
   final Color onSurface;
   final Color onSurfaceMuted;
   final Color outline;
-  final Color income;
-  final Color expense;
-  final Color transfer;
+
+  /// Domain colors of a shift.
+  final Color confirmed;
+  final Color pending;
+  final Color cancelled;
   final Color warning;
   final Color error;
   final Color onError;
+
+  /// Legacy aliases kept for the components built in class.
+  Color get income => confirmed;
+  Color get expense => cancelled;
+  Color get transfer => pending;
 }
 
-/// The two official palettes.
+/// The two official CUCO palettes.
 abstract final class AppColors {
-  /// Light palette: warm-grey grounds with a deep teal-blue accent.
+  /// Light palette: deep navy + orange on soft neutral grounds.
   static const AppColorPalette light = AppColorPalette(
-    primary: Color(0xFF0F6E8A),
+    primary: Color(0xFF0B1B3D),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFDDEEF4),
-    onPrimaryContainer: Color(0xFF07333F),
-    background: Color(0xFFF7F6F3),
+    primaryContainer: Color(0xFFE7EAF3),
+    onPrimaryContainer: Color(0xFF0B1B3D),
+    accent: Color(0xFFF58220),
+    onAccent: Color(0xFFFFFFFF),
+    accentContainer: Color(0xFFFFF0E4),
+    onAccentContainer: Color(0xFF7A3A05),
+    background: Color(0xFFF5F7FA),
     surface: Color(0xFFFFFFFF),
-    surfaceVariant: Color(0xFFEFEDE8),
-    onSurface: Color(0xFF1E2229),
-    onSurfaceMuted: Color(0xFF6B7078),
-    outline: Color(0xFFD9D6D0),
-    income: Color(0xFF2E7D5B),
-    expense: Color(0xFFB4483A),
-    transfer: Color(0xFF6B7480),
-    warning: Color(0xFFB26A1B),
-    error: Color(0xFFB4483A),
+    surfaceVariant: Color(0xFFEEF1F6),
+    onSurface: Color(0xFF141B2E),
+    onSurfaceMuted: Color(0xFF667085),
+    outline: Color(0xFFDCE1E8),
+    confirmed: Color(0xFF2E9E6B),
+    pending: Color(0xFFF58220),
+    cancelled: Color(0xFFD64545),
+    warning: Color(0xFFF58220),
+    error: Color(0xFFD64545),
     onError: Color(0xFFFFFFFF),
   );
 
   /// Dark palette: the same hues lifted so they read on dark grounds.
   static const AppColorPalette dark = AppColorPalette(
-    primary: Color(0xFF5FB3CC),
-    onPrimary: Color(0xFF07333F),
-    primaryContainer: Color(0xFF15414E),
-    onPrimaryContainer: Color(0xFFCDE8F0),
-    background: Color(0xFF14171A),
-    surface: Color(0xFF1C2126),
-    surfaceVariant: Color(0xFF262C33),
-    onSurface: Color(0xFFE8E9EB),
-    onSurfaceMuted: Color(0xFF9AA1AA),
-    outline: Color(0xFF373E46),
-    income: Color(0xFF5FBF93),
-    expense: Color(0xFFE07A6C),
-    transfer: Color(0xFF9AA4B0),
-    warning: Color(0xFFE0A24A),
+    primary: Color(0xFF7E9BE0),
+    onPrimary: Color(0xFF0B1B3D),
+    primaryContainer: Color(0xFF16264D),
+    onPrimaryContainer: Color(0xFFDCE6FF),
+    accent: Color(0xFFFFA451),
+    onAccent: Color(0xFF2A1200),
+    accentContainer: Color(0xFF4A2A0D),
+    onAccentContainer: Color(0xFFFFD8B0),
+    background: Color(0xFF0F1421),
+    surface: Color(0xFF171E2E),
+    surfaceVariant: Color(0xFF222B3E),
+    onSurface: Color(0xFFEFF2F8),
+    onSurfaceMuted: Color(0xFF9BA6BC),
+    outline: Color(0xFF37425A),
+    confirmed: Color(0xFF5FBF93),
+    pending: Color(0xFFFFA451),
+    cancelled: Color(0xFFE07A6C),
+    warning: Color(0xFFFFA451),
     error: Color(0xFFE07A6C),
     onError: Color(0xFF2A0F0B),
   );

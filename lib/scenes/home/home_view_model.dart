@@ -1,0 +1,140 @@
+import 'package:cuco_design_system/cuco_design_system.dart' as ds;
+import 'package:flutter/foundation.dart';
+
+import '../../core/network/api_exception.dart';
+import '../../data/models/shift.dart';
+import '../../data/models/shift_page.dart';
+import '../../data/models/shift_summary.dart';
+import '../../data/models/user.dart';
+import '../../data/services/auth_service.dart';
+import '../../data/services/shift_service.dart';
+import '../../shared/shift_formatter.dart';
+import 'home_coordinator.dart';
+
+/// State and actions of the dashboard scene.
+class HomeViewModel extends ChangeNotifier {
+  HomeViewModel({
+    required this._shiftService,
+    required this._authService,
+    required this._user,
+    required this._coordinator,
+  });
+
+  final ShiftService _shiftService;
+  final AuthService _authService;
+  final User _user;
+  final HomeCoordinator _coordinator;
+
+  ShiftPage _page = const ShiftPage(
+    items: <Shift>[],
+    page: 1,
+    perPage: 20,
+    total: 0,
+    totalPages: 0,
+  );
+  ShiftSummary? _summary;
+  ds.ShiftFilter _filter = ds.ShiftFilter.all;
+  bool _isLoading = false;
+  bool _isSigningOut = false;
+  String? _errorMessage;
+
+  bool get isLoading => _isLoading;
+  bool get isSigningOut => _isSigningOut;
+  String? get errorMessage => _errorMessage;
+  ds.ShiftFilter get filter => _filter;
+  String get userName => _user.name;
+  String get greeting => 'Olá, ${_user.name.split(' ').first}';
+  String get monthLabel => ShiftFormatter.monthLabel();
+  bool get isEmpty => _page.isEmpty;
+
+  String get totalLabel => '${_page.total}';
+  String get confirmedLabel => '${_summary?.confirmed ?? 0}';
+  String get hoursLabel =>
+      ShiftFormatter.hours(_summary?.totalHours ?? 0);
+
+  List<ds.ShiftViewData> get shifts =>
+      _page.items.map(_toViewData).toList(growable: false);
+
+  /// Maps the visual filter to the domain status expected by the service.
+  ShiftStatus? get _apiStatus => switch (_filter) {
+        ds.ShiftFilter.all => null,
+        ds.ShiftFilter.confirmed => ShiftStatus.confirmed,
+        ds.ShiftFilter.pending => ShiftStatus.pending,
+        ds.ShiftFilter.cancelled => ShiftStatus.cancelled,
+      };
+
+  /// Loads list and summary. Failures are exposed as [errorMessage].
+  Future<void> load() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final results = await Future.wait<Object>([
+        _shiftService.listShifts(status: _apiStatus),
+        _shiftService.summary(),
+      ]);
+      _page = results[0] as ShiftPage;
+      _summary = results[1] as ShiftSummary;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
+    } catch (_) {
+      _errorMessage = 'Não foi possível carregar suas escalas.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setFilter(ds.ShiftFilter value) async {
+    if (_filter == value) return;
+    _filter = value;
+    notifyListeners();
+    await load();
+  }
+
+  Future<void> refresh() => load();
+
+  void openShift(String id) {
+    for (final shift in _page.items) {
+      if (shift.id == id) {
+        _coordinator.openShiftDetail(shift);
+        return;
+      }
+    }
+  }
+
+  void openProfile() => _coordinator.goToProfile(_user);
+
+  Future<void> signOut() async {
+    if (_isSigningOut) return;
+    _isSigningOut = true;
+    notifyListeners();
+    try {
+      await _authService.logout();
+    } catch (_) {
+      // Logging out locally must succeed even if the mock server is offline.
+    } finally {
+      _isSigningOut = false;
+      notifyListeners();
+      _coordinator.goToLogin();
+    }
+  }
+
+  ds.ShiftViewData _toViewData(Shift shift) {
+    return ds.ShiftViewData(
+      id: shift.id,
+      title: shift.title,
+      sector: shift.sector,
+      dateLabel: ShiftFormatter.dateLabel(shift.date),
+      timeLabel: ShiftFormatter.timeRange(shift.startTime, shift.endTime),
+      statusLabel: shift.status.label,
+      status: switch (shift.status) {
+        ShiftStatus.confirmed => ds.ShiftStatus.confirmed,
+        ShiftStatus.pending => ds.ShiftStatus.pending,
+        ShiftStatus.cancelled => ds.ShiftStatus.cancelled,
+      },
+      collaboratorName: shift.collaboratorName,
+      notes: shift.notes,
+    );
+  }
+}

@@ -1,0 +1,101 @@
+import 'package:cuco_design_system/cuco_design_system.dart' as ds;
+import 'package:cuco/data/models/shift.dart';
+import 'package:cuco/scenes/home/home_view_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fakes.dart';
+
+HomeViewModel _make({
+  required FakeShiftService service,
+  FakeHomeCoordinator? coordinator,
+  FakeAuthService? auth,
+}) {
+  return HomeViewModel(
+    shiftService: service,
+    authService: auth ?? FakeAuthService(),
+    user: fakeUser,
+    coordinator: coordinator ?? FakeHomeCoordinator(),
+  );
+}
+
+void main() {
+  group('HomeViewModel', () {
+    test('load maps shifts into presentation-ready data', () async {
+      final vm = _make(service: FakeShiftService());
+
+      await vm.load();
+
+      expect(vm.isLoading, isFalse);
+      expect(vm.errorMessage, isNull);
+      expect(vm.shifts, hasLength(2));
+      expect(vm.shifts.first.title, 'Recepção — Turno da manhã');
+      expect(vm.shifts.first.dateLabel, '28 nov');
+      expect(vm.shifts.first.timeLabel, '08:00 – 16:00');
+      expect(vm.shifts.first.statusLabel, 'Confirmada');
+      expect(vm.totalLabel, '2');
+      expect(vm.confirmedLabel, '1');
+      expect(vm.hoursLabel, '16h');
+      expect(vm.greeting, 'Olá, Ana');
+    });
+
+    test('setFilter sends the matching domain status to the service', () async {
+      final service = FakeShiftService();
+      final vm = _make(service: service);
+
+      await vm.setFilter(ds.ShiftFilter.pending);
+
+      expect(vm.filter, ds.ShiftFilter.pending);
+      expect(service.lastStatus, ShiftStatus.pending);
+    });
+
+    test('setFilter all sends a null status', () async {
+      final service = FakeShiftService();
+      final vm = _make(service: service);
+
+      await vm.setFilter(ds.ShiftFilter.all);
+      // No change: already "all". Switching away and back sends null again.
+      await vm.setFilter(ds.ShiftFilter.confirmed);
+      await vm.setFilter(ds.ShiftFilter.all);
+
+      expect(service.lastStatus, isNull);
+    });
+
+    test('load exposes an error message when the service fails', () async {
+      final vm = _make(service: FakeShiftService(error: ApiError('Falha na API')));
+
+      await vm.load();
+
+      expect(vm.errorMessage, 'Falha na API');
+      expect(vm.isLoading, isFalse);
+      expect(vm.shifts, isEmpty);
+    });
+
+    test('openShift delegates the selected shift to the coordinator', () async {
+      final coordinator = FakeHomeCoordinator();
+      final vm = _make(
+        service: FakeShiftService(),
+        coordinator: coordinator,
+      );
+      await vm.load();
+
+      vm.openShift('shift-002');
+
+      expect(coordinator.detailCalls, 1);
+      expect(coordinator.openedShift?.status, ShiftStatus.pending);
+    });
+
+    test('signOut delegates to the coordinator even when logout fails', () async {
+      final coordinator = FakeHomeCoordinator();
+      final vm = _make(
+        service: FakeShiftService(),
+        coordinator: coordinator,
+        auth: FakeAuthService(error: ApiError('servidor fora')),
+      );
+
+      await vm.signOut();
+
+      expect(coordinator.loginCalls, 1);
+      expect(vm.isSigningOut, isFalse);
+    });
+  });
+}

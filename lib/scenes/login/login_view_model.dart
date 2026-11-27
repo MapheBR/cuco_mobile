@@ -32,6 +32,9 @@ class LoginViewModel extends ChangeNotifier {
   String? get passwordError => _passwordError;
   bool get canSubmit => !_isLoading;
 
+  /// Delegate password recovery navigation to the coordinator.
+  void goToForgotPassword() => _coordinator.goToForgotPassword();
+
   void onEmailChanged(String value) {
     _email = value;
     _emailError = null;

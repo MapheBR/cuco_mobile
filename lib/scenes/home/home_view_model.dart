@@ -47,6 +47,18 @@ class HomeViewModel extends ChangeNotifier {
   String get monthLabel => ShiftFormatter.monthLabel();
   bool get isEmpty => _page.isEmpty;
 
+  /// Mocked unread count for the notification bell.
+  int get unreadCount => 3;
+
+  /// True when the user is in a shift right now (hero switches to "Em turno").
+  bool get isOnShift => false;
+
+  void openCalendar() => _coordinator.openCalendar();
+  void openShifts() => _coordinator.openShifts();
+  void openSwaps() => _coordinator.openSwaps();
+  void openNotifications() => _coordinator.openNotifications();
+  void openAttendance() => _coordinator.openAttendance();
+
   /// "quinta, 27 de novembro" — shown under the greeting.
   String get todayLabel => ShiftFormatter.fullDayLabel(DateTime.now());
 

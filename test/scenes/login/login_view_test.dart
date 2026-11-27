@@ -47,6 +47,7 @@ class _FakeServerLogin implements ServerLogin {
 
 class _FakeLoginCoordinator implements LoginCoordinator {
   int calls = 0;
+  int forgotCalls = 0;
   User? user;
   String? token;
 
@@ -56,6 +57,9 @@ class _FakeLoginCoordinator implements LoginCoordinator {
     this.user = user;
     this.token = token;
   }
+
+  @override
+  void goToForgotPassword() => forgotCalls++;
 }
 
 Widget _app(Widget home) => MaterialApp(theme: AppTheme.light(), home: home);

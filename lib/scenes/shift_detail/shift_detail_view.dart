@@ -134,6 +134,33 @@ class _ShiftDetailViewState extends State<ShiftDetailView> {
                     ],
                   ),
                 ),
+              if (vm.successMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: CucoToast(message: vm.successMessage!),
+                ),
+              const Gap.md(),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('shift_detail_swap'),
+                      onPressed: vm.openSwap,
+                      icon: const Icon(Icons.swap_horiz, size: 18),
+                      label: const Text('Trocar'),
+                    ),
+                  ),
+                  const Gap.sm(),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('shift_detail_attendance'),
+                      onPressed: vm.openAttendance,
+                      icon: const Icon(Icons.schedule, size: 18),
+                      label: const Text('Ponto'),
+                    ),
+                  ),
+                ],
+              ),
             ],
             ),
           ),

@@ -12,7 +12,7 @@ abstract final class AppTypography {
     letterSpacing: -0.5,
   );
   static const TextStyle headlineMedium = TextStyle(
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: FontWeight.w700,
     height: 1.2,
   );
@@ -22,7 +22,7 @@ abstract final class AppTypography {
     height: 1.25,
   );
   static const TextStyle titleMedium = TextStyle(
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.3,
   );
@@ -32,12 +32,12 @@ abstract final class AppTypography {
     height: 1.3,
   );
   static const TextStyle bodyLarge = TextStyle(
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 1.45,
   );
   static const TextStyle bodyMedium = TextStyle(
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.45,
   );

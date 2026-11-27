@@ -9,6 +9,7 @@ import 'pages/reforma_page.dart';
 import 'pages/shifts_page.dart';
 import 'pages/states_page.dart';
 import 'pages/tokens_page.dart';
+import 'pages/v4_page.dart';
 
 void main() => runApp(const GalleryApp());
 
@@ -47,6 +48,7 @@ class GalleryHome extends StatelessWidget {
     (title: 'Marca', icon: Icons.flutter_dash, page: const BrandPage()),
     (title: 'Escalas', icon: Icons.schedule, page: const ShiftsPage()),
     (title: 'Reforma', icon: Icons.auto_awesome, page: const ReformaPage()),
+    (title: 'v4 · minimalista', icon: Icons.auto_awesome_outlined, page: const V4Page()),
   ];
 
   @override

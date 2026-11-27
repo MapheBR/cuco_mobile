@@ -52,18 +52,6 @@ void main() {
     expect(find.byKey(const Key('shift_tile_shift-002')), findsOneWidget);
   });
 
-  testWidgets('tapping a filter changes the ViewModel filter', (tester) async {
-    final vm = _make(FakeShiftService(), FakeHomeCoordinator());
-    await tester.pumpWidget(_app(vm));
-    await tester.pumpAndSettle();
-
-    await _scrollTo(tester, find.byKey(const Key('shift_filter_pending')));
-    await tester.tap(find.byKey(const Key('shift_filter_pending')));
-    await tester.pumpAndSettle();
-
-    expect(vm.filter, ShiftFilter.pending);
-  });
-
   testWidgets('shows the empty state when there are no shifts', (tester) async {
     const emptyPage = ShiftPage(
       items: <Shift>[],

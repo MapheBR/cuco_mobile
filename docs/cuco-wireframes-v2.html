@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUCO — Wireframes v2</title>
+<style>
+  :root{
+    --navy:#0B1B3D; --orange:#F58220; --orange-ink:#8A4306; --ink:#141B2E; --paper:#F5F7FA;
+    --surface:#fff; --muted:#5B6475; --line:#DCE1E8; --line-strong:#B8C1CF;
+    --green:#1F7A52; --green-tint:rgba(31,122,82,.12);
+    --red:#B42E2E; --red-tint:rgba(180,46,46,.10);
+    --r-card:16px; --r-sheet:28px; --r-field:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{background:var(--navy);color:#fff;padding:34px 28px 30px}
+  header .wrap,nav .wrap,main{max-width:1400px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:32px;letter-spacing:-.5px}
+  header p{margin:0;color:#C9D2E6;font-size:15px;max-width:720px;line-height:1.5}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:12px;color:#E7ECF8}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:12px 28px;position:sticky;top:0;z-index:10}
+  nav .wrap{display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--navy);text-decoration:none;font-size:13px;font-weight:600}
+  main{padding:32px 28px 60px}
+  h2{font-size:20px;margin:40px 0 6px;letter-spacing:-.2px}
+  h2:first-child{margin-top:0}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}
+  .gallery{display:flex;gap:28px;overflow-x:auto;padding:8px 4px 22px;scroll-snap-type:x mandatory}
+  .phone{flex:0 0 328px;scroll-snap-align:start}
+  .caption{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--navy)}
+  .caption span{font-weight:400;color:var(--muted)}
+
+  /* Device frame — 360 x 800 dp, escalado */
+  .frame{width:328px;height:720px;background:var(--surface);border-radius:34px;
+    border:8px solid var(--navy);box-shadow:0 14px 30px rgba(11,27,61,.16);
+    overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:96px;height:18px;background:var(--navy);border-radius:0 0 14px 14px;z-index:3}
+  .screen{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .status{height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;font-weight:700;color:var(--muted)}
+  .navy{background:var(--navy);color:#fff}
+  .navy .status{color:#D8E0F2}
+
+  /* Ícones */
+  .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .ic.sm{width:16px;height:16px}
+  .ic.lg{width:28px;height:28px}
+
+  /* Barra superior e ações (hit area mínima 44dp) */
+  .appbar{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:8px;padding:0 8px 0 4px;
+    border-bottom:1px solid var(--line);font-weight:700;font-size:16px}
+  .hit{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+    background:none;border:0;border-radius:12px;color:var(--navy);flex:0 0 44px}
+  .appbar .title{flex:1}
+  .body{flex:1;overflow:hidden;padding:16px;position:relative}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .small{font-size:12px;line-height:1.4}
+  .tiny{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)}
+  .h1s{font-size:26px;font-weight:700;letter-spacing:-.4px;margin:0;line-height:1.2}
+  .h2s{font-size:18px;font-weight:700;margin:0}
+  .h3s{font-size:15px;font-weight:700;margin:0}
+  .tnum{font-variant-numeric:tabular-nums}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+  /* Chips e campos */
+  .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--green-tint);color:var(--green)}
+  .chip.wait{background:rgba(245,130,32,.18);color:var(--orange-ink)}
+  .chip.bad{background:var(--red-tint);color:var(--red)}
+  .chip.sel{background:var(--navy);color:#fff}
+  .chip.filter{min-height:36px;padding:0 14px;font-size:13px;border:1px solid var(--line-strong);background:#fff;color:var(--navy)}
+  .chip.filter.sel{border-color:var(--navy)}
+  .fld{display:flex;flex-direction:column;gap:6px}
+  .fld label{font-size:12px;font-weight:700;color:var(--ink)}
+  .field{height:48px;border:1px solid var(--line-strong);border-radius:var(--r-field);background:#fff;
+    display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px;color:var(--ink)}
+  .field .ph{color:var(--muted)}
+  .field.err{border:2px solid var(--red);padding:0 13px}
+  .field.err .ic{color:var(--red)}
+  .helper{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--red);font-weight:600;line-height:1.4}
+  .helper .ic{width:16px;height:16px;margin-top:1px}
+
+  /* Botões */
+  .btn{height:50px;border-radius:12px;background:var(--navy);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:15px;font-weight:700;gap:8px;border:0;width:100%}
+  .btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btn.done{background:var(--green-tint);color:var(--green);border:1.5px solid var(--green)}
+  .btn.link{background:none;color:var(--navy);height:44px;text-decoration:underline;font-size:14px}
+
+  /* Hero e cards */
+  .hero{background:var(--navy);color:#fff;border-radius:var(--r-sheet);padding:18px;box-shadow:0 8px 18px rgba(11,27,61,.14)}
+  .hero .day{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .hero .time{font-size:22px;font-weight:700;color:var(--orange);font-variant-numeric:tabular-nums}
+  .statbar{display:flex;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:12px 6px}
+  .stat{flex:1;text-align:center;padding:0 4px}
+  .stat+.stat{border-left:1px solid var(--line)}
+  .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px}
+
+  /* Timeline do dia */
+  .item{display:flex;gap:10px;align-items:stretch}
+  .item .t{width:46px;text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;padding-top:12px;line-height:1.25}
+  .item .t span{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .rail-col{display:flex;flex-direction:column;align-items:center;width:12px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--green);margin-top:15px;flex:0 0 12px}
+  .dot.wait{background:var(--orange);box-shadow:0 0 0 1.5px var(--orange)}
+  .line{flex:1;width:2px;background:var(--line);margin:4px 0}
+  .item .card{flex:1;margin-bottom:10px}
+
+  /* Barra de navegação inferior */
+  .bottom{height:64px;flex:0 0 64px;border-top:1px solid var(--line);display:flex;background:#fff}
+  .bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:12px;color:var(--muted);font-weight:600}
+  .bottom a.on{color:var(--navy);font-weight:700}
+  .bottom a.on .pill{background:rgba(11,27,61,.10)}
+  .pill{width:52px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+
+  /* Folha de login */
+  .sheet{background:#fff;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:24px 20px;flex:1;color:var(--ink)}
+  .logo-row{height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .logo-row .word{font-size:20px;font-weight:700;letter-spacing:3px}
+
+  /* Esqueleto de carregamento */
+  .sk{background:linear-gradient(90deg,#EEF1F6 25%,#E2E7EF 50%,#EEF1F6 75%);border-radius:8px}
+  .sk-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+
+  /* Toast */
+  .toast{position:absolute;left:14px;right:14px;bottom:76px;background:var(--navy);color:#fff;border-radius:14px;
+    padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;box-shadow:0 10px 24px rgba(11,27,61,.25)}
+  .toast .ic{color:#7FD6A8}
+
+  /* Estados */
+  .state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px}
+  .state .badge-ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .state .badge-ic.empty{background:#EEF1F6;color:var(--navy)}
+  .state .badge-ic.err{background:var(--red-tint);color:var(--red)}
+  .state h3{margin:6px 0 0;font-size:17px}
+  .state p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+
+  /* Paleta e tokens */
+  .legend{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:20px 22px;margin-bottom:16px}
+  .legend h3{font-size:15px;margin:0 0 12px}
+  .swatches{display:flex;gap:12px;flex-wrap:wrap}
+  .sw{width:170px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px;background:#fff}
+  .sw i{display:block;height:56px}
+  .sw span{display:block;padding:8px 10px;line-height:1.4}
+  .sw b{display:block;font-size:12px}
+  .table{width:100%;border-collapse:collapse;font-size:13px}
+  .table th,.table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .table th{font-size:12px;color:var(--muted);font-weight:700}
+  .pass{color:var(--green);font-weight:700}
+  .type-sample{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  @media (max-width:700px){header,main,nav{padding-left:16px;padding-right:16px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<!-- ÍCONES (24×24, traço) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cuco" viewBox="0 0 120 120">
+    <circle cx="72" cy="72" r="34" fill="currentColor"/>
+    <path d="M62 104 L34 96 L58 78Z" fill="currentColor"/>
+    <circle cx="78" cy="36" r="24" fill="#fff"/>
+    <path d="M58 26 Q48 8 64 14 Q70 4 82 16 Q94 8 98 24 L88 30Z" fill="currentColor"/>
+    <path d="M94 28 L119 34 L94 46Z" fill="#F58220"/>
+    <circle cx="82" cy="30" r="6.5" fill="currentColor"/>
+    <circle cx="84" cy="28.5" r="2.4" fill="#fff"/>
+    <circle cx="62" cy="76" r="23" fill="#fff"/>
+    <circle cx="62" cy="76" r="23" fill="none" stroke="currentColor" stroke-width="4"/>
+    <path d="M62 76 L62 63 M62 76 L72 83" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <h1>CUCO — Wireframes v2</h1>
+    <p>Gestão de escalas · todas as telas e estados. Direção editorial-operacional: azul-marinho da marca, laranja de sinalização, timeline de turno como detalhe memorável.</p>
+    <div class="badges">
+      <span class="badge">Splash → Login → Home → Detalhe → Perfil</span>
+      <span class="badge">MVVM + Design System</span>
+      <span class="badge">360 × 800 dp</span>
+      <span class="badge">WCAG 2.1 AA</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#fluxo">Fluxo</a><a href="#estados">Estados</a><a href="#tokens">Tokens</a><a href="#acessibilidade">Acessibilidade</a>
+</div></nav>
+
+<main id="fluxo">
+
+  <h2>Fluxo principal</h2>
+  <p class="hint">Telas com variações de estado. O cuco voando aparece somente na Splash. Deslize horizontalmente para ver todas.</p>
+  <div class="gallery">
+
+    <!-- 01 SPLASH -->
+    <div class="phone">
+      <p class="caption">01 · Splash <span>— cuco voando + nome CUCO</span></p>
+      <div class="frame navy">
+        <div class="notch"></div>
+        <div class="screen navy">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body center" style="gap:0" role="status" aria-label="Carregando CUCO">
+            <svg width="150" height="150" style="color:#fff;transform:translateY(-3px)" aria-hidden="true"><use href="#cuco"/></svg>
+            <div style="margin-top:2px;font-size:30px;font-weight:700;letter-spacing:3px">CUCO</div>
+            <div style="font-size:14px;color:#C9D2E6;margin-top:6px">Gestão de escalas</div>
+            <div style="width:168px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:52px;overflow:hidden"><i style="display:block;height:100%;width:62%;background:var(--orange)"></i></div>
+            <div style="font-size:12px;color:#9FAAC4;margin-top:12px">Preparando sua próxima escala</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 LOGIN -->
+    <div class="phone">
+      <p class="caption">02 · Login <span>— formulário com labels visíveis</span></p>
+      <div class="frame navy">
+        <div class="notch"></div>
+        <div class="screen navy">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="logo-row">
+            <svg width="44" height="44" style="color:#fff" aria-hidden="true"><use href="#cuco"/></svg>
+            <span class="word">CUCO</span>
+          </div>
+          <form class="sheet" onsubmit="return false">
+            <div class="h1s" style="font-size:24px">Seu turno começa aqui.</div>
+            <p class="small muted" style="margin:6px 0 0">Entre para ver suas escalas e confirmar seu próximo turno.</p>
+            <div class="fld" style="margin-top:22px">
+              <label for="em">E-mail</label>
+              <div class="field" id="em"><svg class="ic sm muted" aria-hidden="true"><use href="#i-mail"/></svg><span class="ph">seu@email.com</span></div>
+            </div>
+            <div class="fld" style="margin-top:14px">
+              <label for="pw">Senha</label>
+              <div class="field" id="pw" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><svg class="ic sm muted" aria-hidden="true"><use href="#i-lock"/></svg><span class="ph">Sua senha</span></span><svg class="ic sm muted" aria-label="Mostrar senha" role="img"><use href="#i-eye"/></svg></div>
+            </div>
+            <button class="btn" style="margin-top:22px">Entrar</button>
+            <div style="text-align:center;margin-top:10px"><button class="btn link" style="width:auto;margin:0 auto;display:inline-flex">Esqueci minha senha</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02b LOGIN COM ERRO -->
+    <div class="phone">
+      <p class="caption">02b · Login com erro <span>— mensagem junto ao campo, sem culpar o usuário</span></p>
+      <div class="frame navy">
+        <div class="notch"></div>
+        <div class="screen navy">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="logo-row">
+            <svg width="44" height="44" style="color:#fff" aria-hidden="true"><use href="#cuco"/></svg>
+            <span class="word">CUCO</span>
+          </div>
+          <form class="sheet" onsubmit="return false">
+            <div class="h1s" style="font-size:24px">Seu turno começa aqui.</div>
+            <div class="fld" style="margin-top:22px">
+              <label>E-mail</label>
+              <div class="field err"><svg class="ic sm" aria-hidden="true"><use href="#i-mail"/></svg><span>ana@cuco.com.br</span></div>
+            </div>
+            <div class="fld" style="margin-top:14px">
+              <label>Senha</label>
+              <div class="field err" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><svg class="ic sm" aria-hidden="true"><use href="#i-lock"/></svg><span>••••••</span></span><svg class="ic sm muted" aria-hidden="true"><use href="#i-eye"/></svg></div>
+              <div class="helper" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>E-mail ou senha não conferem. Tente novamente.</span></div>
+            </div>
+            <button class="btn" style="margin-top:22px">Entrar</button>
+            <div style="text-align:center;margin-top:10px"><button class="btn link" style="width:auto;margin:0 auto;display:inline-flex">Esqueci minha senha</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 HOME -->
+    <div class="phone">
+      <p class="caption">03 · Home <span>— próximo turno, resumo e timeline</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="appbar">
+            <svg width="26" height="26" style="color:var(--navy)" aria-hidden="true"><use href="#cuco"/></svg>
+            <span class="title">CUCO</span>
+            <button class="hit" aria-label="Notificações"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button>
+          </div>
+          <div class="body" style="padding:14px 16px">
+            <div class="h1s">Olá, Ana</div>
+            <div class="muted small" style="margin-top:2px">sexta, 27 de novembro</div>
+
+            <div class="hero" style="margin-top:14px">
+              <div class="tiny" style="color:#C9D2E6">Próximo turno</div>
+              <div class="row" style="align-items:flex-end;margin-top:8px;gap:12px">
+                <div class="day">28</div>
+                <div><div class="small" style="color:#C9D2E6">sábado, novembro</div><div class="h2s">Recepção</div></div>
+              </div>
+              <div class="time" style="margin-top:8px">08:00 – 16:00</div>
+              <div class="row between" style="margin-top:10px">
+                <span class="chip ok" style="background:rgba(127,214,168,.18);color:#9EE6C0">Confirmada</span>
+                <span class="small" style="color:#C9D2E6">Turno da manhã</span>
+              </div>
+            </div>
+
+            <div class="statbar" style="margin-top:12px">
+              <div class="stat"><b>6</b><span class="muted small">escalas</span></div>
+              <div class="stat"><b style="color:var(--green)">3</b><span class="muted small">confirmadas</span></div>
+              <div class="stat"><b>48h</b><span class="muted small">trabalhadas</span></div>
+            </div>
+
+            <div class="row between" style="margin-top:16px">
+              <span class="tiny">Suas escalas</span>
+            </div>
+            <div class="row" style="gap:6px;margin:8px 0 12px">
+              <span class="chip filter sel">Todas</span><span class="chip filter">Confirmadas</span><span class="chip filter">Pendentes</span>
+            </div>
+
+            <div class="item">
+              <div class="t">08:00<span>16:00</span></div>
+              <div class="rail-col"><span class="dot"></span><span class="line"></span></div>
+              <div class="card">
+                <div class="h3s">Recepção</div>
+                <div class="muted small">Turno da manhã</div>
+                <span class="chip ok" style="margin-top:6px">Confirmada</span>
+              </div>
+            </div>
+            <div class="item">
+              <div class="t">13:00<span>21:00</span></div>
+              <div class="rail-col"><span class="dot wait"></span></div>
+              <div class="card">
+                <div class="h3s">Suporte</div>
+                <div class="muted small">Turno da tarde</div>
+                <span class="chip wait" style="margin-top:6px">Pendente</span>
+              </div>
+            </div>
+          </div>
+          <nav class="bottom" aria-label="Principal" style="max-width:none;margin:0;padding:0;border-bottom:0;position:static">
+            <a href="#" class="on" aria-current="page"><span class="pill"><svg class="ic sm" aria-hidden="true"><use href="#i-calendar"/></svg></span>Escalas</a>
+            <a href="#"><span class="pill"><svg class="ic sm" aria-hidden="true"><use href="#i-user"/></svg></span>Perfil</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 DETALHE — CONFIRMADA -->
+    <div class="phone">
+      <p class="caption">04 · Detalhe (confirmada) <span>— ticket do turno</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="appbar">
+            <button class="hit" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <span class="title">Detalhe da escala</span>
+          </div>
+          <div class="body">
+            <div class="row between">
+              <div class="day tnum" style="font-size:40px;font-weight:700;line-height:1">28</div>
+              <span class="chip ok">Confirmada</span>
+            </div>
+            <div class="muted small" style="margin-top:4px">sábado, 28 de novembro</div>
+            <div class="h1s" style="margin-top:18px;font-size:22px">Recepção</div>
+            <div class="muted small" style="margin-top:2px">Turno da manhã</div>
+
+            <div class="card" style="margin-top:18px;padding:14px">
+              <div class="row between tnum"><b style="font-size:20px">08:00</b><span class="muted small">8h</span><b style="font-size:20px">16:00</b></div>
+              <div style="height:6px;border-radius:6px;background:var(--line);margin-top:10px;position:relative;overflow:hidden">
+                <i style="position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--green);border-radius:6px"></i>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="row between"><span class="muted small">Duração</span><b class="h3s">8 horas</b></div>
+            <div class="row between" style="margin-top:12px"><span class="muted small">Pausa</span><b class="h3s">1 hora</b></div>
+            <div class="divider"></div>
+            <div class="tiny">Observações</div>
+            <div class="small" style="margin-top:4px">Levar crachá.</div>
+
+            <button class="btn done" style="margin-top:20px" disabled><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg>Escala confirmada</button>
+            <button class="btn sec" style="margin-top:10px"><svg class="ic sm" aria-hidden="true"><use href="#i-swap"/></svg>Solicitar troca</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04b DETALHE — PENDENTE -->
+    <div class="phone">
+      <p class="caption">04b · Detalhe (pendente) <span>— ação primária ativa</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="appbar">
+            <button class="hit" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <span class="title">Detalhe da escala</span>
+          </div>
+          <div class="body">
+            <div class="row between">
+              <div class="day tnum" style="font-size:40px;font-weight:700;line-height:1">13</div>
+              <span class="chip wait">Pendente</span>
+            </div>
+            <div class="muted small" style="margin-top:4px">domingo, 13 de dezembro</div>
+            <div class="h1s" style="margin-top:18px;font-size:22px">Suporte</div>
+            <div class="muted small" style="margin-top:2px">Turno da tarde</div>
+
+            <div class="card" style="margin-top:18px;padding:14px">
+              <div class="row between tnum"><b style="font-size:20px">13:00</b><span class="muted small">8h</span><b style="font-size:20px">21:00</b></div>
+              <div style="height:6px;border-radius:6px;background:var(--line);margin-top:10px;position:relative;overflow:hidden">
+                <i style="position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--orange);border-radius:6px"></i>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="row between"><span class="muted small">Duração</span><b class="h3s">8 horas</b></div>
+            <div class="row between" style="margin-top:12px"><span class="muted small">Pausa</span><b class="h3s">1 hora</b></div>
+
+            <button class="btn" style="margin-top:22px">Confirmar escala</button>
+            <button class="btn sec" style="margin-top:10px"><svg class="ic sm" aria-hidden="true"><use href="#i-swap"/></svg>Solicitar troca</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 PERFIL -->
+    <div class="phone">
+      <p class="caption">05 · Perfil <span>— ajustes e saída</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="appbar">
+            <button class="hit" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <span class="title">Perfil</span>
+          </div>
+          <div class="body" style="padding-top:20px">
+            <div class="center">
+              <div style="width:84px;height:84px;border-radius:50%;background:#E7EAF3;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700" aria-hidden="true">AR</div>
+              <div class="h1s" style="margin-top:12px;font-size:22px">Ana Ribeiro</div>
+              <div class="muted small" style="margin-top:2px">ana@cuco.com.br</div>
+            </div>
+
+            <div class="card" style="margin-top:22px;padding:0">
+              <div class="row between" style="padding:14px"><span class="small">Função</span><span class="row" style="gap:6px"><b class="h3s">Colaborador</b></span></div>
+              <div class="divider" style="margin:0"></div>
+              <div class="row between" style="padding:14px"><span class="small">Lembrar escala na véspera</span>
+                <span style="width:40px;height:24px;border-radius:999px;background:var(--green);position:relative;display:inline-block" aria-label="Ativado" role="switch" aria-checked="true"><i style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff"></i></span></div>
+              <div class="divider" style="margin:0"></div>
+              <div class="row between" style="padding:14px"><span class="small">Privacidade e dados (LGPD)</span><svg class="ic sm muted" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+            </div>
+
+            <button class="btn sec" style="margin-top:22px"><svg class="ic sm" aria-hidden="true"><use href="#i-logout"/></svg>Sair da conta</button>
+          </div>
+          <nav class="bottom" aria-label="Principal" style="margin:0;padding:0;position:static">
+            <a href="#"><span class="pill"><svg class="ic sm" aria-hidden="true"><use href="#i-calendar"/></svg></span>Escalas</a>
+            <a href="#" class="on" aria-current="page"><span class="pill"><svg class="ic sm" aria-hidden="true"><use href="#i-user"/></svg></span>Perfil</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 SUCESSO (TOAST) -->
+    <div class="phone">
+      <p class="caption">06 · Confirmação <span>— feedback após ação, sem bloquear</span></p>
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="appbar">
+            <button class="hit" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+            <span class="title">Detalhe da escala</span>
+          </div>
+          <div class="body" style="opacity:.55">
+            <div class="row between"><div class="day tnum" style="font-size:40px;font-weight:700;line-height:1">13</div><span class="chip ok">Confirmada</span></div>
+            <div class="h1s" style="margin-top:18px;font-size:22px">Suporte</div>
+            <div class="muted small">Turno da tarde · 13:00 – 21:00</div>
+            <button class="btn done" style="margin-top:22px" disabled><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg>Escala confirmada</button>
+          </div>
+          <div class="toast" role="status">
+            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+            <span>Escala confirmada para 13/12.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 id="estados">Estados</h2>
+  <p class="hint">Carregando com esqueleto (não spinner), vazio com ação de saída, erro com retry. Mesma voz em todos: direta, sem jargão técnico.</p>
+  <div class="gallery">
+
+    <!-- CARREGANDO -->
+    <div class="phone">
+      <p class="caption">Carregando <span>— esqueleto na forma do conteúdo</span></p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="appbar"><svg width="26" height="26" style="color:var(--navy)" aria-hidden="true"><use href="#cuco"/></svg><span class="title">CUCO</span></div>
+        <div class="body" role="status" aria-label="Carregando suas escalas">
+          <div class="sk" style="height:150px;border-radius:var(--r-sheet)"></div>
+          <div class="row" style="gap:6px;margin:16px 0 12px"><div class="sk" style="width:70px;height:36px;border-radius:999px"></div><div class="sk" style="width:100px;height:36px;border-radius:999px"></div></div>
+          <div class="sk-card"><div class="sk" style="height:14px;width:45%"></div><div class="sk" style="height:12px;width:30%"></div></div>
+          <div class="sk-card"><div class="sk" style="height:14px;width:55%"></div><div class="sk" style="height:12px;width:35%"></div></div>
+        </div>
+        <div class="bottom" style="margin:0;padding:0;position:static"></div>
+      </div></div>
+    </div>
+
+    <!-- VAZIO -->
+    <div class="phone">
+      <p class="caption">Vazio <span>— filtro sem resultado</span></p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="appbar"><svg width="26" height="26" style="color:var(--navy)" aria-hidden="true"><use href="#cuco"/></svg><span class="title">CUCO</span></div>
+        <div class="body" style="padding:14px 16px">
+          <div class="row" style="gap:6px"><span class="chip filter">Todas</span><span class="chip filter sel">Pendentes</span></div>
+        </div>
+        <div class="state">
+          <div class="badge-ic empty"><svg class="ic lg" aria-hidden="true"><use href="#i-empty"/></svg></div>
+          <h3>Nenhuma escala pendente</h3>
+          <p>Você confirmou todos os seus turnos. Bom trabalho!</p>
+          <button class="btn sec" style="margin-top:10px;width:auto;padding:0 18px">Ver todas as escalas</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ERRO -->
+    <div class="phone">
+      <p class="caption">Erro <span>— linguagem humana, retry visível</span></p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="appbar"><svg width="26" height="26" style="color:var(--navy)" aria-hidden="true"><use href="#cuco"/></svg><span class="title">CUCO</span></div>
+        <div class="state" role="alert">
+          <div class="badge-ic err"><svg class="ic lg" aria-hidden="true"><use href="#i-alert"/></svg></div>
+          <h3>Não foi possível carregar suas escalas</h3>
+          <p>Verifique sua conexão com a internet e tente de novo.</p>
+          <button class="btn" style="margin-top:12px"><svg class="ic sm" aria-hidden="true"><use href="#i-refresh"/></svg>Tentar novamente</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- SEM CONEXÃO (ESTADO COM CACHE) -->
+    <div class="phone">
+      <p class="caption">Offline com cache <span>— dados antigos visíveis, avisados</span></p>
+      <div class="frame"><div class="notch"></div><div class="screen">
+        <div class="status"><span>9:41</span><span>●●●</span></div>
+        <div class="appbar"><svg width="26" height="26" style="color:var(--navy)" aria-hidden="true"><use href="#cuco"/></svg><span class="title">CUCO</span></div>
+        <div class="body" style="padding:14px 16px">
+          <div style="background:rgba(245,130,32,.14);color:var(--orange-ink);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;display:flex;gap:8px;align-items:center">
+            <svg class="ic sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Sem conexão. Mostrando a última atualização de 09:12.</span>
+          </div>
+          <div class="h1s" style="margin-top:16px;font-size:22px">Olá, Ana</div>
+          <div class="card" style="margin-top:12px"><div class="h3s">Recepção · 28/11</div><div class="muted small">08:00 – 16:00</div><span class="chip ok" style="margin-top:6px">Confirmada</span></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <h2 id="tokens">Tokens</h2>
+  <p class="hint">Valores revisados para contraste AA. Substituem os tons anteriores que não passavam em texto pequeno.</p>
+
+  <div class="legend">
+    <h3>Paleta da marca</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:#0B1B3D"></i><span><b>primary</b>#0B1B3D</span></div>
+      <div class="sw"><i style="background:#F58220"></i><span><b>accent</b>#F58220 · sinalização, nunca texto sobre branco</span></div>
+      <div class="sw"><i style="background:#1F7A52"></i><span><b>confirmed</b>#1F7A52 (era #2E9E6B)</span></div>
+      <div class="sw"><i style="background:#B42E2E"></i><span><b>danger</b>#B42E2E (era #D64545)</span></div>
+      <div class="sw"><i style="background:#8A4306"></i><span><b>warning text</b>#8A4306 (era #B85C0B)</span></div>
+      <div class="sw"><i style="background:#5B6475"></i><span><b>muted</b>#5B6475 (era #667085)</span></div>
+      <div class="sw"><i style="background:#F5F7FA;border-bottom:1px solid var(--line)"></i><span><b>background</b>#F5F7FA</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="legend" style="margin-bottom:0">
+      <h3>Contraste (texto normal ≥ 4,5:1)</h3>
+      <table class="table">
+        <tr><th>Par</th><th>Razão</th><th>Status</th></tr>
+        <tr><td>Texto principal sobre branco</td><td class="tnum">≈ 16:1</td><td class="pass">AA ✓</td></tr>
+        <tr><td>Muted #5B6475 sobre branco</td><td class="tnum">≈ 6:1</td><td class="pass">AA ✓</td></tr>
+        <tr><td>Verde #1F7A52 sobre branco</td><td class="tnum">≈ 5,3:1</td><td class="pass">AA ✓</td></tr>
+        <tr><td>Vermelho #B42E2E sobre branco</td><td class="tnum">≈ 6,2:1</td><td class="pass">AA ✓</td></tr>
+        <tr><td>Âmbar #8A4306 sobre tint laranja</td><td class="tnum">≈ 6:1</td><td class="pass">AA ✓</td></tr>
+        <tr><td>Laranja #F58220 sobre navy</td><td class="tnum">≈ 6,6:1</td><td class="pass">AA ✓</td></tr>
+      </table>
+    </div>
+    <div class="legend" style="margin-bottom:0">
+      <h3>Escala tipográfica</h3>
+      <div class="type-sample">
+        <div style="font-size:40px;font-weight:700;line-height:1" class="tnum">28</div><span class="tiny">Dia do turno · 40 / 700</span>
+        <div style="font-size:26px;font-weight:700">Título de tela</div><span class="tiny">26 / 700</span>
+        <div style="font-size:18px;font-weight:700">Título de card</div><span class="tiny">18 / 700</span>
+        <div style="font-size:15px;font-weight:700">Rótulo de item</div><span class="tiny">15 / 700</span>
+        <div style="font-size:14px">Corpo de texto</div><span class="tiny">14 / 400 · mínimo 14 para leitura</span>
+        <div style="font-size:12px">Auxiliar e chips</div><span class="tiny">12 / 400–700 · mínimo absoluto</span>
+      </div>
+      <p class="small muted" style="margin:0">Fonte do sistema (SF / Roboto). Números sempre tabulares. Nada abaixo de 12 px.</p>
+    </div>
+  </div>
+
+  <div class="legend" style="margin-top:16px">
+    <h3>Espaçamento, forma e alvo de toque</h3>
+    <table class="table">
+      <tr><th>Token</th><th>Valor</th><th>Uso</th></tr>
+      <tr><td>space-grid</td><td class="tnum">4 pt</td><td>Todo espaçamento é múltiplo de 4 (8, 12, 16, 24, 32)</td></tr>
+      <tr><td>radius-card</td><td class="tnum">16 dp</td><td>Cards, listas, statbar</td></tr>
+      <tr><td>radius-sheet</td><td class="tnum">28 dp</td><td>Hero e folha de login</td></tr>
+      <tr><td>radius-field / btn</td><td class="tnum">12 dp</td><td>Campos e botões</td></tr>
+      <tr><td>radius-chip</td><td class="tnum">999</td><td>Chips e pílulas</td></tr>
+      <tr><td>touch-target</td><td class="tnum">≥ 44 dp</td><td>Todo botão de ícone, chip de filtro e item de navegação</td></tr>
+      <tr><td>icon</td><td class="tnum">20 dp · traço 2</td><td>Ícones SVG de traço único, nunca emoji ou caractere unicode</td></tr>
+    </table>
+    <p class="muted small" style="line-height:1.6;margin:12px 0 0">
+      Movimento: loop suave da splash e feedback imediato a toques (≤ 200 ms). Toast some sozinho em 4 s e não bloqueia a tela.
+      Laranja nunca serve de fundo para texto branco (contraste insuficiente): use texto navy sobre laranja.
+    </p>
+  </div>
+
+  <h2 id="acessibilidade">Acessibilidade</h2>
+  <p class="hint">Requisitos para o time de implementação, derivados das telas acima.</p>
+  <div class="legend">
+    <table class="table">
+      <tr><th>Critério</th><th>Como aparece nas telas</th></tr>
+      <tr><td>Labels visíveis (1.3.1)</td><td>Campos de login têm rótulo acima, nunca só placeholder</td></tr>
+      <tr><td>Erro identificado em texto (3.3.1)</td><td>Campo com borda vermelha + mensagem textual com role="alert"</td></tr>
+      <tr><td>Estado não só por cor (1.4.1)</td><td>Chips trazem texto (Confirmada, Pendente), e o ponto do timeline é apoiado pelo chip</td></tr>
+      <tr><td>Nome acessível em ícones (4.1.2)</td><td>Botões só com ícone têm aria-label; ícones decorativos têm aria-hidden</td></tr>
+      <tr><td>Ordem de foco e voz</td><td>Barra de navegação marcada com aria-current na aba ativa</td></tr>
+      <tr><td>Anúncio de mudança de estado</td><td>Toast e carregamento usam role="status"; erro usa role="alert"</td></tr>
+    </table>
+  </div>
+
+</main>
+</body>
+</html>

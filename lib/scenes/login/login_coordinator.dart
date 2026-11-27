@@ -8,6 +8,7 @@ import '../home/home_factory.dart';
 /// Navigation out of the login scene.
 abstract interface class LoginCoordinator {
   void goToHome(User user, String token);
+  void goToForgotPassword();
 }
 
 /// Pushes the dashboard and stores the signed-in session.
@@ -21,5 +22,10 @@ class DefaultLoginCoordinator implements LoginCoordinator {
     AppNavigator.key.currentState?.pushReplacement(
       MaterialPageRoute<void>(builder: (_) => HomeFactory.make(session: session)),
     );
+  }
+
+  @override
+  void goToForgotPassword() {
+    AppNavigator.key.currentState?.pushNamed('/forgot-password');
   }
 }

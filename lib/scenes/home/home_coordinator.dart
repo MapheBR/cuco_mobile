@@ -1,41 +1,57 @@
-import 'package:flutter/material.dart';
-
 import '../../data/models/shift.dart';
 import '../../data/models/user.dart';
 import '../../shared/app_navigator.dart';
-import '../profile/profile_factory.dart';
-import '../shift_detail/shift_detail_factory.dart';
 
-/// Navigation out of the dashboard scene.
+/// Navigation out of the dashboard scene (v4: four tabs + shortcuts).
 abstract interface class HomeCoordinator {
   void openShiftDetail(Shift shift);
+  void openProfile(User user);
   void goToProfile(User user);
   void goToLogin();
+  void openCalendar();
+  void openShifts();
+  void openSwaps();
+  void openNotifications();
+  void openAttendance();
 }
 
 class DefaultHomeCoordinator implements HomeCoordinator {
   const DefaultHomeCoordinator();
 
-  @override
-  void openShiftDetail(Shift shift) {
-    AppNavigator.key.currentState?.push(
-      MaterialPageRoute<void>(
-        builder: (_) => ShiftDetailFactory.make(shift: shift),
-      ),
-    );
+  void _push(String route) {
+    AppNavigator.key.currentState?.pushNamed(route);
   }
 
   @override
-  void goToProfile(User user) {
-    AppNavigator.key.currentState?.push(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfileFactory.make(user: user),
-      ),
-    );
+  void openShiftDetail(Shift shift) {
+    AppNavigator.key.currentState
+        ?.pushNamed('/shift-detail', arguments: shift);
   }
+
+  @override
+  void openProfile(User user) => _push('/profile');
+
+  @override
+  void goToProfile(User user) => openProfile(user);
 
   @override
   void goToLogin() {
-    AppNavigator.key.currentState?.pushNamedAndRemoveUntil('/login', (_) => false);
+    AppNavigator.key.currentState
+        ?.pushNamedAndRemoveUntil('/login', (_) => false);
   }
+
+  @override
+  void openCalendar() => _push('/calendar');
+
+  @override
+  void openShifts() => _push('/shifts');
+
+  @override
+  void openSwaps() => _push('/swaps');
+
+  @override
+  void openNotifications() => _push('/notifications');
+
+  @override
+  void openAttendance() => _push('/attendance');
 }

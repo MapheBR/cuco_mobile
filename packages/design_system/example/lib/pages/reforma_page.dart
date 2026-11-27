@@ -56,7 +56,7 @@ class ReformaPage extends StatelessWidget {
         const SectionHeader(title: 'Splash'),
         SizedBox(
           height: 360,
-          child: CucoSplash(progress: 0.6, isFlying: false),
+          child: CucoSplash(progress: 0.6, isFloating: false),
         ),
         const Gap.xl(),
         const SectionHeader(title: 'Backdrop de autenticação'),

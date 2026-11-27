@@ -171,6 +171,7 @@ class FakeShiftService implements ShiftService {
 
 class FakeLoginCoordinator implements LoginCoordinator {
   int calls = 0;
+  int forgotCalls = 0;
   User? user;
   String? token;
 
@@ -180,6 +181,9 @@ class FakeLoginCoordinator implements LoginCoordinator {
     this.user = user;
     this.token = token;
   }
+
+  @override
+  void goToForgotPassword() => forgotCalls++;
 }
 
 class FakeLoginServer implements ServerLogin {
@@ -203,6 +207,11 @@ class FakeHomeCoordinator implements HomeCoordinator {
   int detailCalls = 0;
   int profileCalls = 0;
   int loginCalls = 0;
+  int calendarCalls = 0;
+  int shiftsCalls = 0;
+  int swapsCalls = 0;
+  int notificationsCalls = 0;
+  int attendanceCalls = 0;
   Shift? openedShift;
   User? profileUser;
 
@@ -213,20 +222,46 @@ class FakeHomeCoordinator implements HomeCoordinator {
   }
 
   @override
-  void goToProfile(User user) {
+  void openProfile(User user) {
     profileCalls++;
     profileUser = user;
   }
 
   @override
+  void goToProfile(User user) => openProfile(user);
+
+  @override
   void goToLogin() => loginCalls++;
+
+  @override
+  void openCalendar() => calendarCalls++;
+
+  @override
+  void openShifts() => shiftsCalls++;
+
+  @override
+  void openSwaps() => swapsCalls++;
+
+  @override
+  void openNotifications() => notificationsCalls++;
+
+  @override
+  void openAttendance() => attendanceCalls++;
 }
 
 class FakeShiftDetailCoordinator implements ShiftDetailCoordinator {
   int calls = 0;
+  int swapCalls = 0;
+  int attendanceCalls = 0;
 
   @override
   void goBack() => calls++;
+
+  @override
+  void openSwap() => swapCalls++;
+
+  @override
+  void openAttendance() => attendanceCalls++;
 }
 
 class FakeProfileCoordinator implements ProfileCoordinator {

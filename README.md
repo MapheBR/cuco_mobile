@@ -40,11 +40,17 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 
 | Cena | Arquivos | O que faz |
 |---|---|---|
-| Splash | `lib/scenes/splash/` | Cuco voando + wordmark CUCO, barra de progresso e timer de 2,2s |
-| Login | `lib/scenes/login/` | Logo estático, validação e autenticação |
-| Home | `lib/scenes/home/` | Resumo, filtros e lista de escalas |
-| Detalhe | `lib/scenes/shift_detail/` | Detalhes e confirmação da escala |
-| Perfil | `lib/scenes/profile/` | Dados do colaborador e logout |
+| Splash | `lib/scenes/splash/` | **Logo completa** flutuando + barra de progresso e timer |
+| Login | `lib/scenes/login/` | Wordmark CUCO, campos com rótulo, "Esqueci minha senha" |
+| Recuperar senha | `lib/scenes/forgot_password/` | Envio de link e confirmação neutra |
+| Início | `lib/scenes/home/` | Próximo turno/Em turno, atalhos, stat bar, sino e 4 abas |
+| Calendário | `lib/scenes/calendar/` | Visão mensal com marcadores por status |
+| Escalas | `lib/scenes/shifts/` | Lista com filtros e agrupamento por semana |
+| Notificações | `lib/scenes/notifications/` | Avisos de escala e troca, "marcar lidas" |
+| Detalhe | `lib/scenes/shift_detail/` | Ticket do turno, confirmação, Trocar e Ponto |
+| Ponto | `lib/scenes/attendance/` | Relógio do servidor, pausa e saída |
+| Trocas | `lib/scenes/swaps/` | Acompanhamento e solicitação em folha inferior |
+| Perfil | `lib/scenes/profile/` | Preferências, LGPD, ajuda e saída confirmada |
 
 ---
 
@@ -137,7 +143,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 
 > Antes: o padrão era sempre `10.0.2.2`, que é inalcançável no navegador — era essa a causa do `ERR_CONNECTION_TIMED_OUT`. Agora o Web usa `localhost`.
 
-**Fluxo de demonstração:** splash (cuco voando) → login → próximo turno → filtre "Pendentes" → toque em um item da timeline → confirme a escala → Perfil → saia.
+**Fluxo de demonstração (v4):** splash (logo completa flutuando) → login → Início (atalhos) → Calendário → Minhas escalas → Notificações → Detalhe → Ponto / Trocar → Trocas → Perfil → sair com confirmação.
 
 ---
 
@@ -167,7 +173,9 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **65 testes do app + 47 testes do Design System passando**, incluindo testes da splash, de viewport pequeno (320×480) e de constraint 1×1 para o backdrop de login.
+Estado atual: **`flutter analyze` sem issues** e **64 testes do app + 47 testes do Design System passando**, incluindo splash, viewport pequeno (320×480) e constraint 1×1.
+
+**Identidade v4:** a logo completa (cuco minimalista + wordmark) aparece só na splash; nas demais telas, apenas o nome CUCO. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
 
 ---
 
@@ -176,7 +184,8 @@ Estado atual: **`flutter analyze` sem issues** e **65 testes do app + 47 testes 
 | Arquivo | Conteúdo |
 |---|---|
 | [`docs/01-tema-e-prototipo.md`](docs/01-tema-e-prototipo.md) | Tema CUCO, paleta, tipografia e wireframes de todas as telas |
-| [`docs/wireframes.html`](docs/wireframes.html) | Wireframes visuais navegáveis — abra no navegador |
+| [`docs/wireframes.html`](docs/wireframes.html) | **Wireframes v4** (14 telas, estados, marca e tokens) — abra no navegador |
+| [`docs/PLANO-MUDANCA-V4.md`](docs/PLANO-MUDANCA-V4.md) | Plano da mudança de identidade |
 | [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
 | [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
 | [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |

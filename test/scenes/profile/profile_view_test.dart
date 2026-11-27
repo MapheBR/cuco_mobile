@@ -22,8 +22,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ana Ribeiro'), findsOneWidget);
-    expect(find.text('ana@cuco.com.br'), findsOneWidget);
-    expect(find.text('Colaborador'), findsOneWidget);
+    expect(find.textContaining('ana@cuco.com.br'), findsOneWidget);
+    expect(find.textContaining('Colaboradora'), findsOneWidget);
     expect(find.byType(AppAvatar), findsOneWidget);
   });
 
@@ -38,6 +38,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('profile_sign_out')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sair da conta?'), findsOneWidget);
+    await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
 
     expect(coordinator.loginCalls, 1);

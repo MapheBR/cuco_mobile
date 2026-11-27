@@ -26,7 +26,7 @@ abstract final class AppTheme {
       surfaceContainerHighest: p.surfaceVariant,
       onSurfaceVariant: p.onSurfaceMuted,
       outline: p.outline,
-      outlineVariant: p.outline,
+      outlineVariant: p.outlineStrong,
       error: p.error,
       onError: p.onError,
     );

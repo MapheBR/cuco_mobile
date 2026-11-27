@@ -18,7 +18,9 @@ Widget _app(SplashViewModel vm) => MaterialApp(
     );
 
 void main() {
-  testWidgets('shows the flying mascot and the CUCO wordmark', (tester) async {
+  testWidgets('shows the complete lockup and the CUCO wordmark', (
+    tester,
+  ) async {
     final vm = SplashViewModel(
       coordinator: _FakeSplashCoordinator(),
       duration: const Duration(milliseconds: 500),
@@ -26,12 +28,11 @@ void main() {
     await tester.pumpWidget(_app(vm));
     await tester.pump(const Duration(milliseconds: 32));
 
-    expect(find.byKey(const Key('splash_bird')), findsOneWidget);
-    expect(find.byKey(const Key('splash_logo')), findsOneWidget);
+    expect(find.byKey(const Key('splash_lockup')), findsOneWidget);
     expect(find.text('CUCO'), findsOneWidget);
     expect(find.text('Gestão de escalas'), findsOneWidget);
     expect(find.text('Preparando sua próxima escala'), findsOneWidget);
-    expect(find.byType(CucoFlyingBird), findsOneWidget);
+    expect(find.byType(CucoLockupFloat), findsOneWidget);
   });
 
   testWidgets('delegates to the coordinator when the timer completes', (

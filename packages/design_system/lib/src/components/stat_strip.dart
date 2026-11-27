@@ -39,7 +39,7 @@ class StatStrip extends StatelessWidget {
           ),
           _divider(semantic),
           Expanded(
-            child: _Stat(value: hours, label: 'trabalhadas', color: null),
+            child: _Stat(value: hours, label: 'no mês', color: null),
           ),
         ],
       ),

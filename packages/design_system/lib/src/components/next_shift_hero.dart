@@ -5,7 +5,7 @@ import '../tokens/app_radius.dart';
 import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
-import 'cuco_logo.dart';
+import 'cuco_wordmark.dart';
 import 'shift_status_chip.dart';
 import 'shift_view_data.dart';
 
@@ -58,17 +58,16 @@ class NextShiftHero extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Próximo turno',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
+                      Expanded(
+                        child: Text(
+                          'Próximo turno',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
                         ),
                       ),
-                      const CucoLogo(
-                        size: 26,
-                        showWordmark: false,
-                        onDark: true,
-                      ),
+                      const Flexible(child: CucoWordmark(fontSize: 13, onDark: true)),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),

@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'home_view_model.dart';
 
-/// Dashboard screen: next shift first, then a quiet stat strip and a
-/// scannable timeline. All data comes from the ViewModel.
+/// Dashboard v4: next shift, shortcuts, stat bar and a four-tab navigation.
 class HomeView extends StatefulWidget {
   const HomeView({required this.viewModel, super.key});
 
@@ -38,10 +37,11 @@ class _HomeViewState extends State<HomeView> {
         return AppScaffold(
           title: 'CUCO',
           padded: false,
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: AppSpacing.sm),
-              child: CucoLogo(size: 30, showWordmark: false),
+          actions: [
+            NotificationBell(
+              key: const Key('home_notifications'),
+              unreadCount: vm.unreadCount,
+              onTap: vm.openNotifications,
             ),
           ],
           bottom: NavigationBar(
@@ -49,9 +49,19 @@ class _HomeViewState extends State<HomeView> {
             selectedIndex: 0,
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.schedule_outlined),
-                selectedIcon: Icon(Icons.schedule),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Início',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.list_alt_outlined),
+                selectedIcon: Icon(Icons.list_alt),
                 label: 'Escalas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.swap_horiz_outlined),
+                selectedIcon: Icon(Icons.swap_horiz),
+                label: 'Trocas',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
@@ -59,8 +69,11 @@ class _HomeViewState extends State<HomeView> {
                 label: 'Perfil',
               ),
             ],
-            onDestinationSelected: (index) {
-              if (index == 1) vm.openProfile();
+            onDestinationSelected: (index) => switch (index) {
+              1 => vm.openShifts(),
+              2 => vm.openSwaps(),
+              3 => vm.openProfile(),
+              _ => null,
             },
           ),
           body: RefreshIndicator(
@@ -81,48 +94,77 @@ class _HomeViewState extends State<HomeView> {
                     color: context.semanticColors.muted,
                   ),
                 ),
-                const Gap.lg(),
-                if (vm.nextShift != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                    child: NextShiftHero(
-                      key: const Key('home_next_shift'),
-                      shift: vm.nextShift!,
-                      dayLabel: vm.nextShiftDayLabel,
-                      dateLabel: vm.nextShiftDateLabel,
-                      onTap: () => vm.openShift(vm.nextShift!.id),
-                    ),
-                  ),
-                StatStrip(
-                  key: const Key('home_stat_strip'),
-                  total: vm.totalLabel,
-                  confirmed: vm.confirmedLabel,
-                  hours: vm.hoursLabel,
-                ),
-                const Gap.xl(),
-                const SectionHeader(title: 'Suas escalas'),
-                ShiftFilterBar(selected: vm.filter, onChanged: vm.setFilter),
                 const Gap.md(),
                 if (vm.isLoading && vm.isEmpty)
-                  const StateView.loading()
+                  const SkeletonView()
                 else if (vm.errorMessage != null && vm.isEmpty)
-                  StateView.error(message: vm.errorMessage!, onRetry: vm.refresh)
-                else if (vm.shifts.isEmpty)
-                  const StateView.empty(
-                    message: 'Nenhuma escala encontrada para este filtro.',
+                  StateView.error(
+                    message: vm.errorMessage!,
+                    onRetry: vm.refresh,
                   )
-                else
-                  Column(
-                    children: [
-                      for (var i = 0; i < vm.shifts.length; i++)
-                        ShiftTimelineTile(
-                          key: Key('shift_tile_${vm.shifts[i].id}'),
-                          shift: vm.shifts[i],
-                          isLast: i == vm.shifts.length - 1,
-                          onTap: () => vm.openShift(vm.shifts[i].id),
-                        ),
-                    ],
+                else ...[
+                  if (vm.nextShift != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: vm.isOnShift
+                          ? Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      'Em turno',
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    const Gap.md(),
+                                    AppButton(
+                                      label: 'Registrar saída',
+                                      onPressed: vm.openAttendance,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : NextShiftHero(
+                              key: const Key('home_next_shift'),
+                              shift: vm.nextShift!,
+                              dayLabel: vm.nextShiftDayLabel,
+                              dateLabel: vm.nextShiftDateLabel,
+                              onTap: () => vm.openShift(vm.nextShift!.id),
+                            ),
+                    ),
+                  QuickActions(
+                    key: const Key('home_quick_actions'),
+                    onSwap: vm.openSwaps,
+                    onCalendar: vm.openCalendar,
+                    onAttendance: vm.openAttendance,
                   ),
+                  const Gap.lg(),
+                  StatStrip(
+                    key: const Key('home_stat_strip'),
+                    total: vm.totalLabel,
+                    confirmed: vm.confirmedLabel,
+                    hours: vm.hoursLabel,
+                  ),
+                  const Gap.lg(),
+                  const SectionHeader(title: 'Próximas escalas'),
+                  if (vm.shifts.isEmpty)
+                    const StateView.empty(
+                      message: 'Nenhuma escala encontrada para este filtro.',
+                    )
+                  else
+                    for (final shift in vm.shifts)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: ShiftTimelineTile(
+                          key: Key('shift_tile_${shift.id}'),
+                          shift: shift,
+                          onTap: () => vm.openShift(shift.id),
+                        ),
+                      ),
+                ],
               ],
             ),
           ),

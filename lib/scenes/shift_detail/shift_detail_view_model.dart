@@ -26,6 +26,13 @@ class ShiftDetailViewModel extends ChangeNotifier {
   bool get canConfirm => _shift.status == ShiftStatus.pending && !_isLoading;
   bool get wasConfirmed => _shift.status == ShiftStatus.confirmed;
 
+  /// Toast shown after a successful confirmation.
+  String? get successMessage => _successMessage;
+  String? _successMessage;
+
+  void openSwap() => _coordinator.openSwap();
+  void openAttendance() => _coordinator.openAttendance();
+
   Future<void> confirm() async {
     if (!canConfirm) return;
     _isLoading = true;
@@ -34,6 +41,7 @@ class ShiftDetailViewModel extends ChangeNotifier {
     try {
       final updated = await _shiftService.confirm(_shift.id);
       _shift = updated;
+      _successMessage = 'Escala confirmada para ${_shift.date}.';
     } on ApiException catch (error) {
       _errorMessage = error.message;
     } catch (_) {

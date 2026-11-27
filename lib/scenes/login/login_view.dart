@@ -69,13 +69,20 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   ),
                 ],
-                const Gap.xl(),
+                const Gap.lg(),
                 AppButton(
                   key: const Key('login_submit'),
                   label: 'Entrar',
                   icon: Icons.login,
                   isLoading: vm.isLoading,
                   onPressed: vm.canSubmit ? vm.submit : null,
+                ),
+                Align(
+                  child: TextButton(
+                    key: const Key('login_forgot'),
+                    onPressed: vm.goToForgotPassword,
+                    child: const Text('Esqueci minha senha'),
+                  ),
                 ),
               ],
             ),

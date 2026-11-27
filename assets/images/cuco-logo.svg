@@ -1,43 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-label="Logo CUCO">
-  <!-- Paleta da marca: azul-marinho #0B1B3D, laranja #F58220, branco -->
-  <g fill="#0B1B3D">
-    <!-- linhas de velocidade -->
-    <rect x="60" y="470" width="340" height="100" rx="50"/>
-    <rect x="20" y="630" width="340" height="100" rx="50"/>
-    <rect x="60" y="790" width="340" height="100" rx="50"/>
-    <!-- cauda e corpo -->
-    <path d="M620 1040 L340 960 L580 780 Z"/>
-    <circle cx="720" cy="720" r="340"/>
-    <!-- penas -->
-    <path d="M580 260 Q480 80 640 140 Q700 40 820 160 Q940 80 980 240 L880 300 Z"/>
-    <!-- bico inferior -->
-    <path d="M950 360 L1120 350 L960 420 Z"/>
-    <!-- olho -->
-    <circle cx="820" cy="300" r="65"/>
-  </g>
-  <!-- bico superior -->
-  <path d="M940 280 L1190 340 L940 460 Z" fill="#F58220"/>
-  <!-- linha laranja central -->
-  <rect x="20" y="630" width="340" height="100" rx="50" fill="#F58220"/>
-  <!-- cabeça -->
-  <circle cx="780" cy="360" r="240" fill="#FFFFFF"/>
-  <!-- pupila -->
-  <circle cx="820" cy="300" r="65" fill="#0B1B3D"/>
-  <circle cx="840" cy="280" r="24" fill="#FFFFFF"/>
-  <!-- relógio -->
-  <circle cx="620" cy="760" r="230" fill="#FFFFFF"/>
-  <circle cx="620" cy="760" r="230" fill="none" stroke="#0B1B3D" stroke-width="40"/>
-  <g stroke="#0B1B3D" stroke-width="38" stroke-linecap="round">
-    <line x1="620" y1="760" x2="620" y2="630"/>
-    <line x1="620" y1="760" x2="720" y2="830"/>
-  </g>
-  <g fill="#0B1B3D">
-    <circle cx="620" cy="610" r="16"/>
-    <circle cx="770" cy="760" r="16"/>
-    <circle cx="620" cy="910" r="16"/>
-    <circle cx="470" cy="760" r="16"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" role="img" aria-label="Logo CUCO - identidade minimalista">
+  <rect width="1400" height="600" fill="#0B1B3D"/>
+
+  <!-- linhas de asa -->
+  <rect x="120" y="262" width="290" height="42" rx="21" fill="#FFFFFF"/>
+  <rect x="120" y="330" width="290" height="42" rx="21" fill="#FF7A00"/>
+
+  <!-- asa inferior / cauda -->
+  <path d="M470 340 Q360 430 150 500 Q430 500 610 400 Z" fill="#FFFFFF"/>
+
+  <!-- corpo e cabeça -->
+  <circle cx="640" cy="300" r="110" fill="#FFFFFF"/>
+  <path d="M540 220 Q600 120 700 180 L650 260 Z" fill="#FFFFFF"/>
+
+  <!-- bico -->
+  <path d="M740 276 L900 305 L740 336 Z" fill="#FF7A00"/>
+
+  <!-- olho -->
+  <circle cx="700" cy="264" r="20" fill="#0B1B3D"/>
+
   <!-- wordmark -->
-  <text x="600" y="1160" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
-        font-size="250" font-weight="700" letter-spacing="16" fill="#0B1B3D">CUCO</text>
+  <text x="960" y="345" text-anchor="middle" font-family="Arial Rounded MT Bold, Trebuchet MS, Arial, sans-serif"
+        font-size="190" font-weight="900" letter-spacing="12" fill="#FFFFFF">CUCO</text>
 </svg>

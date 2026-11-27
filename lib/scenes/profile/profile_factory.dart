@@ -11,6 +11,14 @@ import 'profile_view_model.dart';
 
 /// Assembles the profile scene with its dependencies injected.
 abstract final class ProfileFactory {
+  /// Fallback user for deep links.
+  static const User currentUser = User(
+    id: 'user-1',
+    name: 'Ana Ribeiro',
+    email: 'ana@cuco.com.br',
+    role: 'collaborator',
+  );
+
   static Widget make({required User user}) {
     final session = appSession.value;
     final viewModel = ProfileViewModel(

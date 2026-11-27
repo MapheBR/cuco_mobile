@@ -4,7 +4,7 @@ import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
-import 'cuco_logo.dart';
+import 'cuco_wordmark.dart';
 
 /// Navy stage for the login scene: a quiet wordmark on top, light sheet below.
 ///
@@ -36,9 +36,9 @@ class AuthBackdrop extends StatelessWidget {
               flex: 2,
               fit: FlexFit.loose,
               child: Center(
-                child: CucoLogo(
+                child: CucoWordmark(
                   key: logoKey,
-                  size: 52,
+                  fontSize: 26,
                   onDark: true,
                 ),
               ),

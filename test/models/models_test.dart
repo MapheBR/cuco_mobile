@@ -1,8 +1,8 @@
-import 'package:cuco/core/network/api_exception.dart';
-import 'package:cuco/data/models/auth_response.dart';
-import 'package:cuco/data/models/shift.dart';
-import 'package:cuco/data/models/shift_page.dart';
-import 'package:cuco/data/models/shift_summary.dart';
+﻿import 'package:cuco_mobile/core/network/api_exception.dart';
+import 'package:cuco_mobile/data/models/auth_response.dart';
+import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/data/models/shift_page.dart';
+import 'package:cuco_mobile/data/models/shift_summary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

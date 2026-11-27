@@ -1,6 +1,6 @@
-import 'package:cuco_design_system/cuco_design_system.dart';
-import 'package:cuco/scenes/profile/profile_view.dart';
-import 'package:cuco/scenes/profile/profile_view_model.dart';
+﻿import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_mobile/scenes/profile/profile_view.dart';
+import 'package:cuco_mobile/scenes/profile/profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

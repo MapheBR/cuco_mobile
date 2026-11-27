@@ -1,7 +1,7 @@
-import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
-import 'package:cuco/data/models/shift.dart';
-import 'package:cuco/scenes/shift_detail/shift_detail_view.dart';
-import 'package:cuco/scenes/shift_detail/shift_detail_view_model.dart';
+﻿import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
+import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view.dart';
+import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

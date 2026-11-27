@@ -1,6 +1,6 @@
-import 'package:cuco_design_system/cuco_design_system.dart' as ds;
-import 'package:cuco/data/models/shift.dart';
-import 'package:cuco/scenes/home/home_view_model.dart';
+﻿import 'package:cuco_design_system/cuco_design_system.dart' as ds;
+import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/scenes/home/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';

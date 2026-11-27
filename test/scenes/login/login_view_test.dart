@@ -1,12 +1,12 @@
 ﻿import 'package:cuco_design_system/cuco_design_system.dart';
-import 'package:cuco/core/network/api_exception.dart';
-import 'package:cuco/data/models/auth_response.dart';
-import 'package:cuco/data/models/user.dart';
-import 'package:cuco/scenes/login/login_coordinator.dart';
-import 'package:cuco/scenes/login/login_factory.dart';
-import 'package:cuco/scenes/login/login_view.dart';
-import 'package:cuco/scenes/login/login_view_model.dart';
-import 'package:cuco/scenes/login/server_login.dart';
+import 'package:cuco_mobile/core/network/api_exception.dart';
+import 'package:cuco_mobile/data/models/auth_response.dart';
+import 'package:cuco_mobile/data/models/user.dart';
+import 'package:cuco_mobile/scenes/login/login_coordinator.dart';
+import 'package:cuco_mobile/scenes/login/login_factory.dart';
+import 'package:cuco_mobile/scenes/login/login_view.dart';
+import 'package:cuco_mobile/scenes/login/login_view_model.dart';
+import 'package:cuco_mobile/scenes/login/server_login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

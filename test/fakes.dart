@@ -1,16 +1,16 @@
-import 'package:cuco/core/network/api_exception.dart';
-import 'package:cuco/data/models/auth_response.dart';
-import 'package:cuco/data/models/shift.dart';
-import 'package:cuco/data/models/shift_page.dart';
-import 'package:cuco/data/models/shift_summary.dart';
-import 'package:cuco/data/models/user.dart';
-import 'package:cuco/data/services/auth_service.dart';
-import 'package:cuco/data/services/shift_service.dart';
-import 'package:cuco/scenes/home/home_coordinator.dart';
-import 'package:cuco/scenes/login/login_coordinator.dart';
-import 'package:cuco/scenes/login/server_login.dart';
-import 'package:cuco/scenes/profile/profile_coordinator.dart';
-import 'package:cuco/scenes/shift_detail/shift_detail_coordinator.dart';
+﻿import 'package:cuco_mobile/core/network/api_exception.dart';
+import 'package:cuco_mobile/data/models/auth_response.dart';
+import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/data/models/shift_page.dart';
+import 'package:cuco_mobile/data/models/shift_summary.dart';
+import 'package:cuco_mobile/data/models/user.dart';
+import 'package:cuco_mobile/data/services/auth_service.dart';
+import 'package:cuco_mobile/data/services/shift_service.dart';
+import 'package:cuco_mobile/scenes/home/home_coordinator.dart';
+import 'package:cuco_mobile/scenes/login/login_coordinator.dart';
+import 'package:cuco_mobile/scenes/login/server_login.dart';
+import 'package:cuco_mobile/scenes/profile/profile_coordinator.dart';
+import 'package:cuco_mobile/scenes/shift_detail/shift_detail_coordinator.dart';
 
 const fakeUser = User(
   id: 'user-1',

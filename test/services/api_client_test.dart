@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:cuco/core/network/api_client.dart';
-import 'package:cuco/core/network/api_exception.dart';
+import 'package:cuco_mobile/core/network/api_client.dart';
+import 'package:cuco_mobile/core/network/api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 

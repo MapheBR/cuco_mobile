@@ -1,4 +1,4 @@
-import 'package:cuco/shared/shift_formatter.dart';
+﻿import 'package:cuco_mobile/shared/shift_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

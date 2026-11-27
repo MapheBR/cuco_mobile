@@ -116,14 +116,25 @@ A galeria exibe: Tokens, Botões, Campos, Listas, Estados, Marca (logo + cuco vo
 
 ```sh
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+flutter run
 ```
 
-- **Emulador Android:** `http://10.0.2.2:3000/api/v1`
-- **iOS simulator / Windows / macOS / Linux / Web:** `http://localhost:3000/api/v1`
-- **Dispositivo físico:** use o IP da máquina na rede, ex.: `http://192.168.1.10:3000/api/v1`
+O padrão é escolhido automaticamente pela plataforma (`AppConfig.baseUrl`):
 
-> Se `API_BASE_URL` não for informado, o padrão é `http://10.0.2.2:3000/api/v1`.
+- **Web / desktop:** `http://localhost:3000/api/v1`
+- **Emulador Android:** `http://10.0.2.2:3000/api/v1`
+- **iOS simulator:** `http://localhost:3000/api/v1`
+- **Dispositivo físico:** use o IP da máquina na rede
+
+Para Web, se quiser explicitar:
+
+```sh
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+
+> O MockServer **precisa estar rodando** (`cd mock_server && npm start`). Se ele estiver parado, o login falha com `net::ERR_CONNECTION_TIMED_OUT` no navegador ou `network_error` no app.
+
+> Antes: o padrão era sempre `10.0.2.2`, que é inalcançável no navegador — era essa a causa do `ERR_CONNECTION_TIMED_OUT`. Agora o Web usa `localhost`.
 
 **Fluxo de demonstração:** entre → veja o resumo → filtre "Pendentes" → toque em um card → confirme a escala → abra o Perfil → saia.
 

@@ -29,7 +29,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 32));
 
     expect(find.byKey(const Key('splash_lockup')), findsOneWidget);
-    expect(find.text('CUCO'), findsOneWidget);
+    expect(find.byType(CucoLogoImage), findsOneWidget);
     expect(find.text('Gestão de escalas'), findsOneWidget);
     expect(find.text('Preparando sua próxima escala'), findsOneWidget);
     expect(find.byType(CucoLockupFloat), findsOneWidget);

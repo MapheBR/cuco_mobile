@@ -1,42 +1,40 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_colors.dart';
-import '../tokens/app_typography.dart';
+import 'cuco_logo_image.dart';
 
-/// The CUCO name only — no mascot.
+/// The CUCO name only — no bird.
 ///
-/// Regra de marca v4: fora da splash, a identificação visual é somente o
-/// nome CUCO. Tipografia arredondada, peso forte e espaçamento discreto.
+/// Regra de marca v4: fora da splash e da entrada, a identificação visual é
+/// somente o nome CUCO. A arte vem do arquivo da marca (letras arredondadas
+/// minúsculas), então a tipografia não depende de fonte instalada no aparelho.
 class CucoWordmark extends StatelessWidget {
   const CucoWordmark({
     super.key,
     this.fontSize = 24,
     this.onDark = false,
-    this.color,
+    this.semanticLabel = 'CUCO',
   });
 
+  /// Cap height of the wordmark in logical pixels.
   final double fontSize;
+
+  /// True for navy backgrounds, false for light surfaces.
   final bool onDark;
 
-  /// Optional override; defaults to navy on light and white on dark.
-  final Color? color;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final resolved =
-        color ?? (onDark ? Colors.white : AppColors.light.primary);
-    // Plain Text is already announced by screen readers. Wrapping it in an
-    // extra Semantics node makes it focusable on Flutter Web and draws the
-    // yellow focus underline over the wordmark.
-    return Text(
-      'CUCO',
-      style: AppTypography.titleLarge.copyWith(
-        fontSize: fontSize,
-        fontWeight: FontWeight.w900,
-        letterSpacing: fontSize * 0.06,
-        color: resolved,
-        height: 1,
-      ),
+    return Image.asset(
+      onDark
+          ? CucoBrandAssets.wordmarkOnDark
+          : CucoBrandAssets.wordmarkOnLight,
+      height: fontSize,
+      width: fontSize * CucoBrandAssets.wordmarkAspectRatio,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: semanticLabel,
+      gaplessPlayback: true,
     );
   }
 }

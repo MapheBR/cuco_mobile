@@ -14,6 +14,7 @@ export 'src/components/cuco_flying_bird.dart';
 export 'src/components/cuco_lockup.dart';
 export 'src/components/cuco_lockup_float.dart';
 export 'src/components/cuco_logo.dart';
+export 'src/components/cuco_logo_image.dart';
 export 'src/components/cuco_toast.dart';
 export 'src/components/cuco_splash.dart';
 export 'src/components/cuco_wordmark.dart';

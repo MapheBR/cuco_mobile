@@ -61,18 +61,15 @@ class _CucoLockupFloatState extends State<CucoLockupFloat>
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Logo CUCO flutuando',
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final offset = math.sin(_phase.value) * 5;
-          return Transform.translate(
-            offset: Offset(0, offset),
-            child: CucoLockup(width: widget.width),
-          );
-        },
-      ),
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final offset = math.sin(_phase.value) * 5;
+        return Transform.translate(
+          offset: Offset(0, offset),
+          child: CucoLockup(width: widget.width),
+        );
+      },
     );
   }
 }

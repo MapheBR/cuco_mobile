@@ -27,7 +27,10 @@ class CucoSplash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fraction = progress.clamp(0.0, 1.0).toDouble();
-    return ColoredBox(
+    // Material (not ColoredBox): without it the texts inherit Flutter's
+    // DefaultTextStyle.fallback(), which paints the yellow double underline
+    // of missing-style errors.
+    return Material(
       color: AppColors.light.primary,
       child: SafeArea(
         child: Center(

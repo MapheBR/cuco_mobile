@@ -4,7 +4,7 @@ import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
-import 'cuco_wordmark.dart';
+import 'cuco_logo_image.dart';
 
 /// Navy stage for the login scene: a quiet wordmark on top, light sheet below.
 ///
@@ -26,7 +26,10 @@ class AuthBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
+    // Material (not ColoredBox): a bare ColoredBox leaves the header texts
+    // without a DefaultTextStyle, so Flutter paints the yellow double
+    // underline of DefaultTextStyle.fallback() under every word.
+    return Material(
       color: AppColors.light.primary,
       child: SafeArea(
         child: Column(
@@ -36,9 +39,9 @@ class AuthBackdrop extends StatelessWidget {
               flex: 2,
               fit: FlexFit.loose,
               child: Center(
-                child: CucoWordmark(
+                child: CucoLogoImage(
                   key: logoKey,
-                  fontSize: 26,
+                  width: 168,
                   onDark: true,
                 ),
               ),

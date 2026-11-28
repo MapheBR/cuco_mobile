@@ -67,7 +67,6 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 ├── .opencode/
 │   ├── agents/                  # tech-lead, design-system-dev, flutter-mvvm-dev, qa-reviewer, tech-writer
 │   └── skills/                  # phased-delivery, flutter-design-system, flutter-mvvm-architecture, api-and-mock-server, perfect-docs
-├── assets/images/cuco-logo.svg  # logo vetorial da marca
 ├── lib/
 │   ├── main.dart
 │   ├── core/config/             # base URL via --dart-define
@@ -79,11 +78,12 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 ├── test/                        # ViewModels, models, services e testes de widget
 ├── mock_server/                 # servidor Node sem dependências
 └── packages/design_system/
-    ├── lib/src/tokens/          # cores, tipografia, espaçamento, raios, durações
-    ├── lib/src/theme/           # AppTheme + AppSemanticColors
-    ├── lib/src/components/      # componentes base + componentes CUCO
-    ├── test/                    # testes de widget
-    └── example/                 # Sample App (galeria interativa)
+│   ├── assets/brand/            # arte oficial CUCO (logo, wordmark e pássaro)
+│   ├── lib/src/tokens/          # cores, tipografia, espaçamento, raios, durações
+│   ├── lib/src/theme/           # AppTheme + AppSemanticColors
+│   ├── lib/src/components/      # componentes base + componentes CUCO
+│   ├── test/                    # testes de widget
+│   └── example/                 # Sample App (galeria interativa)
 ```
 
 ---
@@ -173,9 +173,9 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **64 testes do app + 47 testes do Design System passando**, incluindo splash, viewport pequeno (320×480) e constraint 1×1.
+Estado atual: **`flutter analyze` sem issues** e **70 testes do app + 54 testes do Design System passando**, incluindo splash, viewport pequeno (320×480), constraint 1×1, arte da marca e o regressivo do sublinhado em fundo navy.
 
-**Identidade v4:** a logo completa (cuco minimalista + wordmark) aparece só na splash; nas demais telas, apenas o nome CUCO. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
+**Identidade v4:** a arte oficial da marca (pássaro + wordmark `cuco`) vem de `packages/design_system/assets/brand/` e aparece na splash e na entrada do app; nas telas internas, apenas o wordmark. A logo é sempre a mesma — as formas não são redesenhadas em `CustomPainter` e a tipografia não depende de fonte instalada. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
 
 ---
 

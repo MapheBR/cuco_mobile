@@ -6,16 +6,14 @@ import 'data/models/user.dart';
 import 'scenes/attendance/attendance_factory.dart';
 import 'scenes/calendar/calendar_factory.dart';
 import 'scenes/forgot_password/forgot_password_factory.dart';
-import 'scenes/home/home_factory.dart';
 import 'scenes/login/login_factory.dart';
 import 'scenes/notifications/notifications_factory.dart';
-import 'scenes/profile/profile_factory.dart';
-import 'scenes/shifts/shifts_factory.dart';
 import 'scenes/shift_detail/shift_detail_factory.dart';
 import 'scenes/splash/splash_factory.dart';
-import 'scenes/swaps/swaps_factory.dart';
 import 'shared/app_navigator.dart';
 import 'shared/app_session.dart';
+import 'shared/main_shell.dart';
+import 'shared/main_tab_coordinator.dart';
 
 void main() => runApp(const CucoApp());
 
@@ -44,27 +42,39 @@ class CucoApp extends StatelessWidget {
         '/splash': (_) => SplashFactory.make(),
         '/login': (_) => LoginFactory.make(),
         '/forgot-password': (_) => ForgotPasswordFactory.make(),
-        '/home': (_) => HomeFactory.make(
-              session: appSession.value ??
-                  AppSession(
-                    user: const UserPreviewUser(),
-                    token: 'preview-token',
-                  ),
+        '/main': (context) => MainShell(
+              session: _currentSession(),
+              initialTab: (ModalRoute.of(context)?.settings.arguments
+                      as int?) ??
+                  MainTabs.home,
             ),
+        '/home': (_) =>
+            MainShell(session: _currentSession(), initialTab: MainTabs.home),
+        '/shifts': (_) =>
+            MainShell(session: _currentSession(), initialTab: MainTabs.shifts),
+        '/swaps': (_) =>
+            MainShell(session: _currentSession(), initialTab: MainTabs.swaps),
+        '/profile': (_) =>
+            MainShell(session: _currentSession(), initialTab: MainTabs.profile),
         '/calendar': (_) => CalendarFactory.make(),
-        '/shifts': (_) => ShiftsFactory.make(),
         '/notifications': (_) => NotificationsFactory.make(),
-        '/swaps': (_) => SwapsFactory.make(),
         '/attendance': (_) => AttendanceFactory.make(),
         '/shift-detail': (context) => ShiftDetailFactory.make(
               shift: (ModalRoute.of(context)?.settings.arguments as Shift?) ??
                   ShiftDetailFactory.previewShift,
             ),
-        '/profile': (_) => ProfileFactory.make(user: ProfileFactory.currentUser),
       },
     );
   }
 }
+
+/// Sessão usada quando o app é aberto direto num deep link.
+AppSession _currentSession() =>
+    appSession.value ??
+    const AppSession(
+      user: UserPreviewUser(),
+      token: 'preview-token',
+    );
 
 /// Preview user used when the app is opened directly on a deep link.
 class UserPreviewUser extends User {

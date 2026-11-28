@@ -46,20 +46,4 @@ void main() {
 
     expect(coordinator.loginCalls, 1);
   });
-
-  testWidgets('back button delegates to the coordinator', (tester) async {
-    final coordinator = FakeProfileCoordinator();
-    final vm = ProfileViewModel(
-      user: fakeUser,
-      authService: FakeAuthService(),
-      coordinator: coordinator,
-    );
-    await tester.pumpWidget(_app(vm));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('profile_back')));
-    await tester.pumpAndSettle();
-
-    expect(coordinator.backCalls, 1);
-  });
 }

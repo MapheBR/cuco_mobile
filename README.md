@@ -173,7 +173,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **75 testes do app + 54 testes do Design System passando**, incluindo splash, viewport pequeno (320×480), constraint 1×1, arte da marca, o regressivo do sublinhado em fundo navy e a nav bar fixa com as quatro abas funcionando.
+Estado atual: **`flutter analyze` sem issues** e **72 testes do app + 54 testes do Design System passando**, incluindo splash, viewport pequeno (320×480), constraint 1×1, arte da marca, o regressivo do sublinhado em fundo navy e a casca de abas persistente (barra estática, sem animação; só o conteúdo troca).
 
 **Identidade v4:** a arte oficial da marca (pássaro + wordmark `cuco`) vem de `packages/design_system/assets/brand/` e aparece na splash e na entrada do app; nas telas internas, apenas o wordmark. A logo é sempre a mesma — as formas não são redesenhadas em `CustomPainter` e a tipografia não depende de fonte instalada. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
 

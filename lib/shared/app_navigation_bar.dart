@@ -1,10 +1,11 @@
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
-/// Barra inferior compartilhada pelas quatro telas principais.
+/// Barra inferior estática das quatro abas principais.
 ///
-/// Fica sempre em `Scaffold.bottomNavigationBar`: não rola com o conteúdo e
-/// continua visível quando o teclado abre. A View apenas repassa o índice para
-/// o ViewModel, que delega a troca ao coordenador de abas.
+/// Não usa `NavigationBar`: o indicador de seleção do Material anima e a barra
+/// "pisca" toda vez que a aba muda. Aqui só a cor do índice selecionado muda —
+/// a barra em si nunca é recriada nem animada; apenas o conteúdo troca.
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     required this.selectedIndex,
@@ -15,33 +16,73 @@ class AppNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
 
+  static const List<IconData> _icons = <IconData>[
+    Icons.home_outlined,
+    Icons.list_alt_outlined,
+    Icons.swap_horiz_outlined,
+    Icons.person_outline,
+  ];
+
+  static const List<String> _labels = <String>[
+    'Início',
+    'Escalas',
+    'Trocas',
+    'Perfil',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Início',
+    final palette = AppColors.light;
+    return Semantics(
+      container: true,
+      child: Container(
+        key: const Key('app_navigation'),
+        height: 64,
+        color: palette.surface,
+        child: Row(
+          children: [
+            for (var index = 0; index < _labels.length; index++)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: index == selectedIndex,
+                  label: _labels[index],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onDestinationSelected(index),
+                    child: SizedBox.expand(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            _icons[index],
+                            size: 22,
+                            color: index == selectedIndex
+                                ? palette.primary
+                                : palette.onSurfaceMuted,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _labels[index],
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: index == selectedIndex
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: index == selectedIndex
+                                  ? palette.primary
+                                  : palette.onSurfaceMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
-        NavigationDestination(
-          icon: Icon(Icons.list_alt_outlined),
-          selectedIcon: Icon(Icons.list_alt),
-          label: 'Escalas',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.swap_horiz_outlined),
-          selectedIcon: Icon(Icons.swap_horiz),
-          label: 'Trocas',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
-          label: 'Perfil',
-        ),
-      ],
+      ),
     );
   }
 }

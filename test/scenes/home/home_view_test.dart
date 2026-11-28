@@ -44,7 +44,6 @@ void main() {
     expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.byType(NextShiftHero), findsOneWidget);
     expect(find.byType(StatStrip), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
 
     await _scrollTo(tester, find.byKey(const Key('shift_tile_shift-001')));
     expect(find.byKey(const Key('shift_tile_shift-001')), findsOneWidget);

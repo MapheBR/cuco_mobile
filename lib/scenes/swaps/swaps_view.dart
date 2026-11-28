@@ -1,8 +1,6 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../shared/app_navigation_bar.dart';
-import '../../shared/main_tab_coordinator.dart';
 import 'swaps_view_model.dart';
 
 /// Swap tracking scene with active/history filters and a request sheet.
@@ -39,11 +37,6 @@ class _SwapsViewState extends State<SwapsView> {
         final vm = widget.viewModel;
         return AppScaffold(
           title: 'Trocas',
-          bottom: AppNavigationBar(
-            key: const Key('swaps_navigation'),
-            selectedIndex: MainTabs.swaps,
-            onDestinationSelected: vm.openTab,
-          ),
           floatingActionButton: FloatingActionButton(
             key: const Key('swaps_request'),
             onPressed: _requestSwap,

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../shared/main_tab_coordinator.dart';
 import '../../data/models/user.dart';
 import '../../data/services/auth_service.dart';
 import 'profile_coordinator.dart';
@@ -37,7 +36,6 @@ class ProfileViewModel extends ChangeNotifier {
   User get user => _user;
   bool get isLoading => _isLoading;
 
-  void openTab(int index) => const MainTabCoordinator().open(index);
   String get initials => _user.name.isEmpty
       ? '?'
       : _user.name.split(' ').map((part) => part[0]).take(2).join().toUpperCase();

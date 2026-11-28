@@ -1,7 +1,6 @@
 import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:flutter/foundation.dart';
 
-import '../../shared/main_tab_coordinator.dart';
 import 'swaps_coordinator.dart';
 
 /// Presentation data of one swap request.
@@ -34,7 +33,6 @@ class SwapsViewModel extends ChangeNotifier {
   bool get showHistory => _showHistory;
   String? get lastRequest => _lastRequest;
 
-  void openTab(int index) => const MainTabCoordinator().open(index);
 
   /// Candidates supplied by the coordinator/data layer, not by the View.
   List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[

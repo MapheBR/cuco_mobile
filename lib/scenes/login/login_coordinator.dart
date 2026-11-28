@@ -1,27 +1,21 @@
-import 'package:flutter/material.dart';
-
 import '../../data/models/user.dart';
 import '../../shared/app_navigator.dart';
 import '../../shared/app_session.dart';
-import '../home/home_factory.dart';
 
-/// Navigation out of the login scene.
+/// Navegação fora da tela de login.
 abstract interface class LoginCoordinator {
   void goToHome(User user, String token);
   void goToForgotPassword();
 }
 
-/// Pushes the dashboard and stores the signed-in session.
+/// Guarda a sessão e abre a casca persistente das abas principais.
 class DefaultLoginCoordinator implements LoginCoordinator {
   const DefaultLoginCoordinator();
 
   @override
   void goToHome(User user, String token) {
-    final session = AppSession(user: user, token: token);
-    appSession.value = session;
-    AppNavigator.key.currentState?.pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => HomeFactory.make(session: session)),
-    );
+    appSession.value = AppSession(user: user, token: token);
+    AppNavigator.key.currentState?.pushReplacementNamed('/main');
   }
 
   @override

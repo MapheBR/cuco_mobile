@@ -1,8 +1,6 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../shared/app_navigation_bar.dart';
-import '../../shared/main_tab_coordinator.dart';
 import 'home_view_model.dart';
 
 /// Dashboard v4: next shift, shortcuts, stat bar and a four-tab navigation.
@@ -46,11 +44,6 @@ class _HomeViewState extends State<HomeView> {
               onTap: vm.openNotifications,
             ),
           ],
-          bottom: AppNavigationBar(
-            key: const Key('home_navigation'),
-            selectedIndex: MainTabs.home,
-            onDestinationSelected: vm.openTab,
-          ),
           body: RefreshIndicator(
             onRefresh: vm.refresh,
             child: ListView(

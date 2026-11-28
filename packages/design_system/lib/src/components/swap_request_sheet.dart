@@ -119,8 +119,9 @@ class _SwapSheetState extends State<_SwapSheet> {
               ),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
-              onPressed:
-                  _selected == null ? null : () => Navigator.pop(context, _selected),
+              onPressed: _selected == null
+                  ? null
+                  : () => Navigator.pop(context, _selected),
               child: const Text('Enviar solicitação'),
             ),
           ],

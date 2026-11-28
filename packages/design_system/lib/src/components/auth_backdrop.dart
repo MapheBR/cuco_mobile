@@ -12,11 +12,7 @@ import 'cuco_logo_image.dart';
 /// single calm brand mark so the form is the first thing to read. Both areas
 /// are [Flexible], so nothing overflows when the keyboard opens.
 class AuthBackdrop extends StatelessWidget {
-  const AuthBackdrop({
-    required this.child,
-    super.key,
-    this.logoKey,
-  });
+  const AuthBackdrop({required this.child, super.key, this.logoKey});
 
   /// The form rendered inside the bottom sheet.
   final Widget child;
@@ -39,11 +35,7 @@ class AuthBackdrop extends StatelessWidget {
               flex: 2,
               fit: FlexFit.loose,
               child: Center(
-                child: CucoLogoImage(
-                  key: logoKey,
-                  width: 168,
-                  onDark: true,
-                ),
+                child: CucoLogoImage(key: logoKey, width: 168, onDark: true),
               ),
             ),
             Flexible(

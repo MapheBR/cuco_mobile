@@ -20,6 +20,9 @@ import 'package:cuco_mobile/scenes/swaps/swaps_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fakes.dart';
+import '../fakes_prototype.dart';
+
 class _CalendarCoord implements CalendarCoordinator {
   @override
   void openShiftDetail(dynamic shift) {}
@@ -73,7 +76,10 @@ void main() {
     await tester.pumpWidget(
       _app(
         CalendarView(
-          viewModel: CalendarViewModel(coordinator: _CalendarCoord()),
+          viewModel: CalendarViewModel(
+            coordinator: _CalendarCoord(),
+            service: FakeShiftService(),
+          ),
         ),
       ),
     );
@@ -86,7 +92,14 @@ void main() {
   ) async {
     _smallViewport(tester);
     await tester.pumpWidget(
-      _app(ShiftsView(viewModel: ShiftsViewModel(coordinator: _ShiftsCoord()))),
+      _app(
+        ShiftsView(
+          viewModel: ShiftsViewModel(
+            coordinator: _ShiftsCoord(),
+            service: FakeShiftService(),
+          ),
+        ),
+      ),
     );
     await _pump(tester);
     expect(tester.takeException(), isNull);
@@ -95,7 +108,10 @@ void main() {
   testWidgets('notifications do not overflow on a small viewport', (
     tester,
   ) async {
-    final vm = NotificationsViewModel(coordinator: _NotificationsCoord());
+    final vm = NotificationsViewModel(
+      coordinator: _NotificationsCoord(),
+      service: const FakeNotificationService(),
+    );
     _smallViewport(tester);
     await tester.pumpWidget(_app(NotificationsView(viewModel: vm)));
     await _pump(tester);
@@ -105,7 +121,14 @@ void main() {
   testWidgets('swaps do not overflow on a small viewport', (tester) async {
     _smallViewport(tester);
     await tester.pumpWidget(
-      _app(SwapsView(viewModel: SwapsViewModel(coordinator: _SwapsCoord()))),
+      _app(
+        SwapsView(
+          viewModel: SwapsViewModel(
+            coordinator: _SwapsCoord(),
+            service: const FakeSwapService(),
+          ),
+        ),
+      ),
     );
     await _pump(tester);
     expect(tester.takeException(), isNull);
@@ -118,7 +141,10 @@ void main() {
     await tester.pumpWidget(
       _app(
         AttendanceView(
-          viewModel: AttendanceViewModel(coordinator: _AttendanceCoord()),
+          viewModel: AttendanceViewModel(
+            coordinator: _AttendanceCoord(),
+            service: const FakeAttendanceService(),
+          ),
         ),
       ),
     );
@@ -133,7 +159,10 @@ void main() {
     await tester.pumpWidget(
       _app(
         ForgotPasswordView(
-          viewModel: ForgotPasswordViewModel(coordinator: _ForgotCoord()),
+          viewModel: ForgotPasswordViewModel(
+            coordinator: _ForgotCoord(),
+            recovery: const FakePasswordRecoveryService(),
+          ),
         ),
       ),
     );

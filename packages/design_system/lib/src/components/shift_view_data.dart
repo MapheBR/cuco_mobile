@@ -7,19 +7,19 @@ enum ShiftFilter {
 
   /// pt-BR label shown in the filter bar.
   String get label => switch (this) {
-        ShiftFilter.all => 'Todas',
-        ShiftFilter.confirmed => 'Confirmadas',
-        ShiftFilter.pending => 'Pendentes',
-        ShiftFilter.cancelled => 'Canceladas',
-      };
+    ShiftFilter.all => 'Todas',
+    ShiftFilter.confirmed => 'Confirmadas',
+    ShiftFilter.pending => 'Pendentes',
+    ShiftFilter.cancelled => 'Canceladas',
+  };
 
   /// Maps a filter to the status it selects, or null for "all".
   ShiftStatus? get status => switch (this) {
-        ShiftFilter.all => null,
-        ShiftFilter.confirmed => ShiftStatus.confirmed,
-        ShiftFilter.pending => ShiftStatus.pending,
-        ShiftFilter.cancelled => ShiftStatus.cancelled,
-      };
+    ShiftFilter.all => null,
+    ShiftFilter.confirmed => ShiftStatus.confirmed,
+    ShiftFilter.pending => ShiftStatus.pending,
+    ShiftFilter.cancelled => ShiftStatus.cancelled,
+  };
 }
 
 /// Visual status of a shift inside the design system.

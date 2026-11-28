@@ -42,14 +42,8 @@ class AttendanceClock extends StatelessWidget {
               fontFeatures: AppTypography.tabularFigures,
             ),
           ),
-          Text(
-            entryLabel,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          Text(
-            workedLabel,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(entryLabel, style: Theme.of(context).textTheme.bodySmall),
+          Text(workedLabel, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppSpacing.lg),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -62,9 +56,8 @@ class AttendanceClock extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 locationLabel,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.light.confirmed,
-                    ),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: AppColors.light.confirmed),
               ),
             ],
           ),
@@ -119,7 +112,9 @@ class AttendanceClock extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.light.cancelled,
                 side: BorderSide(color: AppColors.light.cancelled),
-                shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.mdAll,
+                ),
               ),
               child: const Text('Registrar pausa'),
             ),
@@ -132,7 +127,9 @@ class AttendanceClock extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.light.accent,
                 foregroundColor: AppColors.light.primary,
-                shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.mdAll,
+                ),
               ),
               child: const Text('Registrar saída'),
             ),

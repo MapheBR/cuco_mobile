@@ -1,4 +1,4 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
+import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view.dart';
 import 'package:cuco_mobile/scenes/shift_detail/shift_detail_view_model.dart';
@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fakes.dart';
 
 Widget _app(ShiftDetailViewModel vm) => MaterialApp(
-      theme: AppTheme.light(),
-      home: ShiftDetailView(viewModel: vm),
-    );
+  theme: AppTheme.light(),
+  home: ShiftDetailView(viewModel: vm),
+);
 
 ShiftDetailViewModel _make({
   required Shift shift,
@@ -26,10 +26,7 @@ ShiftDetailViewModel _make({
 
 void main() {
   testWidgets('renders the shift details', (tester) async {
-    final vm = _make(
-      shift: fakeShift(),
-      service: FakeShiftService(),
-    );
+    final vm = _make(shift: fakeShift(), service: FakeShiftService());
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
 

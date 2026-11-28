@@ -11,7 +11,10 @@ class DefaultProfileCoordinator implements ProfileCoordinator {
 
   @override
   void goToLogin() {
-    AppNavigator.key.currentState?.pushNamedAndRemoveUntil('/login', (_) => false);
+    AppNavigator.key.currentState?.pushNamedAndRemoveUntil(
+      '/login',
+      (_) => false,
+    );
   }
 
   @override

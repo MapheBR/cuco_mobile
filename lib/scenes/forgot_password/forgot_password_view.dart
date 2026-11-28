@@ -43,33 +43,33 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 )
               : SingleChildScrollView(
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Esqueceu a senha?',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const Gap.xs(),
-                    Text(
-                      'Informe seu e-mail e enviaremos um link para criar uma nova senha.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const Gap.xl(),
-                    AppTextField(
-                      key: const Key('forgot_email'),
-                      label: 'E-mail',
-                      keyboardType: TextInputType.emailAddress,
-                      errorText: vm.emailError,
-                      onChanged: vm.onEmailChanged,
-                    ),
-                    const Gap.lg(),
-                    AppButton(
-                      key: const Key('forgot_submit'),
-                      label: 'Enviar link',
-                      isLoading: vm.isLoading,
-                      onPressed: vm.submit,
-                    ),
-                  ],
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Esqueceu a senha?',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const Gap.xs(),
+                      Text(
+                        'Informe seu e-mail e enviaremos um link para criar uma nova senha.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const Gap.xl(),
+                      AppTextField(
+                        key: const Key('forgot_email'),
+                        label: 'E-mail',
+                        keyboardType: TextInputType.emailAddress,
+                        errorText: vm.emailError,
+                        onChanged: vm.onEmailChanged,
+                      ),
+                      const Gap.lg(),
+                      AppButton(
+                        key: const Key('forgot_submit'),
+                        label: 'Enviar link',
+                        isLoading: vm.isLoading,
+                        onPressed: vm.submit,
+                      ),
+                    ],
                   ),
                 ),
         );

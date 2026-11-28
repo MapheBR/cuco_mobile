@@ -14,15 +14,15 @@ const _user = User(
 );
 
 Widget _shell({int initialTab = MainTabs.home}) => MaterialApp(
-      home: MainShell(
-        session: const AppSession(user: _user, token: 'token'),
-        initialTab: initialTab,
-        tabs: [
-          for (var i = 0; i < MainTabs.routes.length; i++)
-            SizedBox(key: Key('tab_$i')),
-        ],
-      ),
-    );
+  home: MainShell(
+    session: const AppSession(user: _user, token: 'token'),
+    initialTab: initialTab,
+    tabs: [
+      for (var i = 0; i < MainTabs.routes.length; i++)
+        SizedBox(key: Key('tab_$i')),
+    ],
+  ),
+);
 
 int _visibleTab(WidgetTester tester) =>
     tester.widget<IndexedStack>(find.byType(IndexedStack)).index ?? 0;
@@ -70,7 +70,10 @@ void main() {
       expect(find.byType(AppNavigationBar), findsOneWidget);
       // Todas as telas continuam montadas: nada é recriado ao trocar de aba.
       for (var tab = 0; tab < MainTabs.routes.length; tab++) {
-        expect(find.byKey(Key('tab_$tab'), skipOffstage: false), findsOneWidget);
+        expect(
+          find.byKey(Key('tab_$tab'), skipOffstage: false),
+          findsOneWidget,
+        );
       }
     }
   });

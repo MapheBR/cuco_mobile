@@ -26,9 +26,7 @@ class CucoWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      onDark
-          ? CucoBrandAssets.wordmarkOnDark
-          : CucoBrandAssets.wordmarkOnLight,
+      onDark ? CucoBrandAssets.wordmarkOnDark : CucoBrandAssets.wordmarkOnLight,
       height: fontSize,
       width: fontSize * CucoBrandAssets.wordmarkAspectRatio,
       fit: BoxFit.contain,

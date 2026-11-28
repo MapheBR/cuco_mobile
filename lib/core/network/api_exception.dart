@@ -29,7 +29,8 @@ class ApiException implements Exception {
         return ApiException(
           statusCode: statusCode,
           code: '${error['code'] ?? 'unknown_error'}',
-          message: '${error['message'] ?? 'Não foi possível completar a solicitação.'}',
+          message:
+              '${error['message'] ?? 'Não foi possível completar a solicitação.'}',
         );
       }
     }
@@ -41,14 +42,14 @@ class ApiException implements Exception {
   }
 
   static String _genericMessage(int statusCode) => switch (statusCode) {
-        400 => 'Requisição inválida.',
-        401 => 'Sua sessão expirou. Entre novamente.',
-        404 => 'Recurso não encontrado.',
-        409 => 'Esta operação não está disponível no momento.',
-        422 => 'Verifique os campos informados.',
-        >= 500 => 'Servidor indisponível. Tente novamente mais tarde.',
-        _ => 'Não foi possível completar a solicitação.',
-      };
+    400 => 'Requisição inválida.',
+    401 => 'Sua sessão expirou. Entre novamente.',
+    404 => 'Recurso não encontrado.',
+    409 => 'Esta operação não está disponível no momento.',
+    422 => 'Verifique os campos informados.',
+    >= 500 => 'Servidor indisponível. Tente novamente mais tarde.',
+    _ => 'Não foi possível completar a solicitação.',
+  };
 
   @override
   String toString() => 'ApiException($statusCode, $code): $message';

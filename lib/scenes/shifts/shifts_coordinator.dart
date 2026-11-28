@@ -10,7 +10,6 @@ class DefaultShiftsCoordinator implements ShiftsCoordinator {
 
   @override
   void openShiftDetail(Shift shift) {
-    AppNavigator.key.currentState
-        ?.pushNamed('/shift-detail', arguments: shift);
+    AppNavigator.key.currentState?.pushNamed('/shift-detail', arguments: shift);
   }
 }

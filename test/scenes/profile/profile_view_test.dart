@@ -1,15 +1,16 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:cuco_mobile/scenes/profile/profile_view.dart';
 import 'package:cuco_mobile/scenes/profile/profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes.dart';
+import '../../fakes_prototype.dart';
 
 Widget _app(ProfileViewModel vm) => MaterialApp(
-      theme: AppTheme.light(),
-      home: ProfileView(viewModel: vm),
-    );
+  theme: AppTheme.light(),
+  home: ProfileView(viewModel: vm),
+);
 
 void main() {
   testWidgets('renders the collaborator data', (tester) async {
@@ -17,6 +18,7 @@ void main() {
       user: fakeUser,
       authService: FakeAuthService(),
       coordinator: FakeProfileCoordinator(),
+      preferencesService: const FakePreferenceService(),
     );
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
@@ -33,6 +35,7 @@ void main() {
       user: fakeUser,
       authService: FakeAuthService(),
       coordinator: coordinator,
+      preferencesService: const FakePreferenceService(),
     );
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();

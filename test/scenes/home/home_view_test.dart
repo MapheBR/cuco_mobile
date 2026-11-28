@@ -1,4 +1,4 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
+import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/data/models/shift_page.dart';
 import 'package:cuco_mobile/scenes/home/home_view.dart';
@@ -7,11 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes.dart';
+import '../../fakes_prototype.dart';
 
 Widget _app(HomeViewModel vm) => MaterialApp(
-      theme: AppTheme.light(),
-      home: HomeView(viewModel: vm),
-    );
+  theme: AppTheme.light(),
+  home: HomeView(viewModel: vm),
+);
 
 HomeViewModel _make(FakeShiftService service, FakeHomeCoordinator coordinator) {
   return HomeViewModel(
@@ -19,6 +20,8 @@ HomeViewModel _make(FakeShiftService service, FakeHomeCoordinator coordinator) {
     authService: FakeAuthService(),
     user: fakeUser,
     coordinator: coordinator,
+    notifications: const FakeNotificationService(),
+    attendance: const FakeAttendanceService(),
   );
 }
 

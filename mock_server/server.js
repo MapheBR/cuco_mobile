@@ -14,6 +14,62 @@ const user = {
 const password = 'cuco123';
 const token = 'mock-jwt-user-1';
 
+// Estado do protótipo: notificações, trocas, ponto e preferências.
+const notifications = [
+  {
+    id: 'notice-1',
+    title: 'Escala publicada',
+    body: 'Sua escala de sábado foi publicada.',
+    type: 'shift',
+    read: false,
+    createdAt: dateOffset(-1),
+  },
+  {
+    id: 'notice-2',
+    title: 'Troca solicitada',
+    body: 'Carlos Mendes aceitou cobrir seu turno.',
+    type: 'swap',
+    read: false,
+    createdAt: dateOffset(0),
+  },
+  {
+    id: 'notice-3',
+    title: 'Ponto registrado',
+    body: 'Entrada registrada às 08:00.',
+    type: 'attendance',
+    read: true,
+    createdAt: dateOffset(0),
+  },
+];
+
+let swaps = [
+  {
+    id: 'swap-1',
+    title: 'Sábado 28',
+    status: 'awaiting',
+    subtitle: 'Para Carlos Mendes',
+    createdAt: dateOffset(-1),
+  },
+  {
+    id: 'swap-2',
+    title: 'Sábado 5',
+    status: 'accepted',
+    subtitle: 'Para Júlia Santos',
+    createdAt: dateOffset(-8),
+  },
+];
+
+let attendance = {
+  date: dateOffset(0),
+  entry: '08:00',
+  break: null,
+  exit: null,
+  worked: null,
+  location: 'Recepção',
+};
+
+const preferences = { reminder: true, swapAlert: true };
+
 function dateOffset(days) {
   const date = new Date();
   date.setHours(12, 0, 0, 0);
@@ -225,6 +281,25 @@ async function route(req, res) {
     });
   }
 
+  if (method === 'POST' && path === '/api/v1/auth/forgot-password') {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch (_) {
+      return fail(res, 400, 'invalid_json', 'Corpo da requisição inválido.');
+    }
+    const emailValid =
+      typeof body.email === 'string' &&
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email);
+    if (!emailValid) {
+      return fail(res, 422, 'validation_error', 'E-mail inválido.', ['email']);
+    }
+    // Resposta neutra: nunca revela se a conta existe.
+    return send(res, 202, {
+      message: 'Se houver uma conta para este e-mail, enviamos um link.',
+    });
+  }
+
   if (!path.startsWith('/api/v1/')) {
     return fail(res, 404, 'not_found', 'Rota não encontrada.');
   }
@@ -238,6 +313,119 @@ async function route(req, res) {
 
   if (method === 'GET' && path === '/api/v1/me') {
     return send(res, 200, user);
+  }
+
+  if (method === 'GET' && path === '/api/v1/me/preferences') {
+    return send(res, 200, preferences);
+  }
+
+  if (method === 'PATCH' && path === '/api/v1/me/preferences') {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch (_) {
+      return fail(res, 400, 'invalid_json', 'Corpo da requisição inválido.');
+    }
+    for (const key of ['reminder', 'swapAlert']) {
+      if (key in body && typeof body[key] !== 'boolean') {
+        return fail(res, 422, 'validation_error', `${key} deve ser booleano.`, [key]);
+      }
+    }
+    Object.assign(preferences, body);
+    return send(res, 200, preferences);
+  }
+
+  if (method === 'GET' && path === '/api/v1/notifications') {
+    return send(res, 200, {
+      items: notifications,
+      unreadCount: notifications.filter((item) => !item.read).length,
+    });
+  }
+
+  if (method === 'PATCH' && path === '/api/v1/notifications/read') {
+    notifications.forEach((item) => {
+      item.read = true;
+    });
+    return send(res, 200, { unreadCount: 0 });
+  }
+
+  const swapMatch = path.match(/^\/api\/v1\/swaps\/([^/]+)$/);
+
+  if (method === 'GET' && path === '/api/v1/swaps') {
+    return send(res, 200, { items: swaps });
+  }
+
+  if (method === 'POST' && path === '/api/v1/swaps') {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch (_) {
+      return fail(res, 400, 'invalid_json', 'Corpo da requisição inválido.');
+    }
+    if (
+      typeof body.title !== 'string' ||
+      !body.title.trim() ||
+      typeof body.subtitle !== 'string' ||
+      !body.subtitle.trim()
+    ) {
+      return fail(res, 422, 'validation_error', 'Título e destinatário são obrigatórios.', [
+        'title',
+        'subtitle',
+      ]);
+    }
+    const swap = {
+      id: `swap-${Date.now()}`,
+      title: body.title.trim(),
+      subtitle: body.subtitle.trim(),
+      status: 'awaiting',
+      createdAt: new Date().toISOString(),
+    };
+    swaps = [swap, ...swaps];
+    return send(res, 201, swap);
+  }
+
+  if (method === 'DELETE' && swapMatch) {
+    if (!swaps.some((item) => item.id === swapMatch[1])) {
+      return fail(res, 404, 'not_found', 'Troca não encontrada.');
+    }
+    swaps = swaps.filter((item) => item.id !== swapMatch[1]);
+    return send(res, 204);
+  }
+
+  if (method === 'GET' && path === '/api/v1/attendance/today') {
+    return send(res, 200, attendance);
+  }
+
+  if (method === 'POST' && path === '/api/v1/attendance/clock') {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch (_) {
+      return fail(res, 400, 'invalid_json', 'Corpo da requisição inválido.');
+    }
+    if (!['entry', 'break', 'exit'].includes(body.action)) {
+      return fail(res, 422, 'validation_error', 'Ação inválida.', ['action']);
+    }
+    const time =
+      typeof body.time === 'string' && /^\d{2}:\d{2}$/.test(body.time)
+        ? body.time
+        : new Date().toTimeString().slice(0, 5);
+    attendance = { ...attendance, [body.action]: time };
+    if (attendance.entry && attendance.exit) {
+      const minutes = (value) => {
+        const [hour, minute] = value.split(':').map(Number);
+        return hour * 60 + minute;
+      };
+      const worked = minutes(attendance.exit) - minutes(attendance.entry);
+      const hours = Math.max(0, worked) / 60;
+      attendance = {
+        ...attendance,
+        worked: `${String(Math.floor(hours)).padStart(2, '0')}h${String(
+          Math.round((hours % 1) * 60),
+        ).padStart(2, '0')}`,
+      };
+    }
+    return send(res, 200, attendance);
   }
 
   if (method === 'GET' && path === '/api/v1/shifts/summary') {

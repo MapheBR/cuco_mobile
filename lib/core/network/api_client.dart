@@ -10,11 +10,8 @@ import 'api_exception.dart';
 /// Services receive this client by injection, so ViewModel tests never open a
 /// socket.
 class ApiClient {
-  ApiClient({
-    required this.baseUrl,
-    http.Client? httpClient,
-    this.token,
-  }) : _http = httpClient ?? http.Client();
+  ApiClient({required this.baseUrl, http.Client? httpClient, this.token})
+    : _http = httpClient ?? http.Client();
 
   final String baseUrl;
   final String? token;
@@ -25,9 +22,9 @@ class ApiClient {
         ? baseUrl.substring(0, baseUrl.length - 1)
         : baseUrl;
     final suffix = path.startsWith('/') ? path : '/$path';
-    return Uri.parse('$base$suffix').replace(
-      queryParameters: query == null || query.isEmpty ? null : query,
-    );
+    return Uri.parse(
+      '$base$suffix',
+    ).replace(queryParameters: query == null || query.isEmpty ? null : query);
   }
 
   Map<String, String> _headers() {
@@ -51,8 +48,7 @@ class ApiClient {
   Future<Map<String, dynamic>> patch(String path, {Object? body}) =>
       _request('PATCH', path, body: body);
 
-  Future<Map<String, dynamic>> delete(String path) =>
-      _request('DELETE', path);
+  Future<Map<String, dynamic>> delete(String path) => _request('DELETE', path);
 
   Future<Map<String, dynamic>> _request(
     String method,

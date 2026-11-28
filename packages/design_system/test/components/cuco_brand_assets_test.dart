@@ -21,8 +21,10 @@ void main() {
         wrap(const CucoLogoImage(width: 200, onDark: true)),
       );
 
-      expect(_assetOf(tester, find.byType(CucoLogoImage)),
-          CucoBrandAssets.logoOnDark);
+      expect(
+        _assetOf(tester, find.byType(CucoLogoImage)),
+        CucoBrandAssets.logoOnDark,
+      );
       expect(tester.getSize(find.byType(CucoLogoImage)).width, 200);
       expect(
         tester.getSize(find.byType(CucoLogoImage)).height,
@@ -35,17 +37,19 @@ void main() {
         wrap(const CucoLogoImage(width: 120, onDark: false)),
       );
 
-      expect(_assetOf(tester, find.byType(CucoLogoImage)),
-          CucoBrandAssets.logoOnLight);
+      expect(
+        _assetOf(tester, find.byType(CucoLogoImage)),
+        CucoBrandAssets.logoOnLight,
+      );
     });
 
     testWidgets('CucoLockup repassa a largura e a variante', (tester) async {
-      await tester.pumpWidget(
-        wrap(const CucoLockup(width: 240, onDark: true)),
-      );
+      await tester.pumpWidget(wrap(const CucoLockup(width: 240, onDark: true)));
 
-      expect(_assetOf(tester, find.byType(CucoLockup)),
-          CucoBrandAssets.logoOnDark);
+      expect(
+        _assetOf(tester, find.byType(CucoLockup)),
+        CucoBrandAssets.logoOnDark,
+      );
       expect(tester.getSize(find.byType(CucoLockup)).width, 240);
     });
 
@@ -56,8 +60,10 @@ void main() {
         wrap(const CucoWordmark(fontSize: 20, onDark: true)),
       );
 
-      expect(_assetOf(tester, find.byType(CucoWordmark)),
-          CucoBrandAssets.wordmarkOnDark);
+      expect(
+        _assetOf(tester, find.byType(CucoWordmark)),
+        CucoBrandAssets.wordmarkOnDark,
+      );
       expect(tester.getSize(find.byType(CucoWordmark)).height, 20);
       expect(
         tester.getSize(find.byType(CucoWordmark)).width,
@@ -72,8 +78,10 @@ void main() {
         wrap(const CucoMarkImage(height: 30, onDark: false)),
       );
 
-      expect(_assetOf(tester, find.byType(CucoMarkImage)),
-          CucoBrandAssets.markOnLight);
+      expect(
+        _assetOf(tester, find.byType(CucoMarkImage)),
+        CucoBrandAssets.markOnLight,
+      );
       expect(tester.getSize(find.byType(CucoMarkImage)).height, 30);
     });
   });

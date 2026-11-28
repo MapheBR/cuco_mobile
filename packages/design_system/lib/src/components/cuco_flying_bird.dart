@@ -40,10 +40,7 @@ class _CucoFlyingBirdState extends State<CucoFlyingBird>
       vsync: this,
       duration: const Duration(milliseconds: 2400),
     );
-    _phase = Tween<double>(
-      begin: 0,
-      end: math.pi * 2,
-    ).animate(_controller);
+    _phase = Tween<double>(begin: 0, end: math.pi * 2).animate(_controller);
     if (widget.isFlying) _controller.repeat();
   }
 

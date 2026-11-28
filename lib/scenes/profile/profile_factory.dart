@@ -4,6 +4,7 @@ import '../../core/config/app_config.dart';
 import '../../core/network/api_client.dart';
 import '../../data/models/user.dart';
 import '../../data/services/auth_service.dart';
+import '../../data/services/preference_service.dart';
 import '../../shared/app_session.dart';
 import 'profile_coordinator.dart';
 import 'profile_view.dart';
@@ -21,12 +22,12 @@ abstract final class ProfileFactory {
 
   static Widget make({required User user}) {
     final session = appSession.value;
+    final client = ApiClient(baseUrl: AppConfig.baseUrl, token: session?.token);
     final viewModel = ProfileViewModel(
       user: user,
-      authService: HttpAuthService(
-        ApiClient(baseUrl: AppConfig.baseUrl, token: session?.token),
-      ),
+      authService: HttpAuthService(client),
       coordinator: const DefaultProfileCoordinator(),
+      preferencesService: PreferenceService(client),
     );
     return ProfileView(viewModel: viewModel);
   }

@@ -4,10 +4,7 @@ import '../models/user.dart';
 
 /// Authentication operations used by the login and profile scenes.
 abstract interface class AuthService {
-  Future<AuthResponse> login({
-    required String email,
-    required String password,
-  });
+  Future<AuthResponse> login({required String email, required String password});
 
   Future<User> currentUser();
 

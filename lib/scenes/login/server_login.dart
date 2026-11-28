@@ -49,8 +49,6 @@ class ServerLoginImpl implements ServerLogin {
 /// Factory helper for the real backend.
 abstract final class ServerLoginFactory {
   static ServerLogin http({required String baseUrl}) {
-    return ServerLoginImpl(
-      HttpAuthService(ApiClient(baseUrl: baseUrl)),
-    );
+    return ServerLoginImpl(HttpAuthService(ApiClient(baseUrl: baseUrl)));
   }
 }

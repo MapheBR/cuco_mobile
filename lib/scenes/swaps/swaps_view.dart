@@ -78,9 +78,7 @@ class _SwapsViewState extends State<SwapsView> {
                     statusLabel: item.statusLabel,
                     subtitle: item.subtitle,
                     status: item.status,
-                    onCancel: item.canCancel
-                        ? () => vm.cancel(item.id)
-                        : null,
+                    onCancel: item.canCancel ? () => vm.cancel(item.id) : null,
                   ),
                 ),
             ],

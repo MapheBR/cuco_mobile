@@ -4,11 +4,7 @@ import '../tokens/app_colors.dart';
 
 /// Bell with an unread badge. Badge uses navy text on orange for contrast.
 class NotificationBell extends StatelessWidget {
-  const NotificationBell({
-    required this.unreadCount,
-    super.key,
-    this.onTap,
-  });
+  const NotificationBell({required this.unreadCount, super.key, this.onTap});
 
   final int unreadCount;
   final VoidCallback? onTap;

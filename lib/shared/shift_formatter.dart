@@ -94,11 +94,7 @@ abstract final class ShiftFormatter {
   }
 
   /// Fraction of a shift already elapsed (0..1) at [now].
-  static double timeFraction(
-    String start,
-    String end, {
-    DateTime? now,
-  }) {
+  static double timeFraction(String start, String end, {DateTime? now}) {
     final from = _parseTime(start);
     final to = _parseTime(end);
     if (from == null || to == null) return 0;

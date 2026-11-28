@@ -22,11 +22,9 @@ class ShiftPage {
     final rawItems = json['items'];
     final items = rawItems is List
         ? rawItems
-            .whereType<Map>()
-            .map(
-              (item) => Shift.fromJson(Map<String, dynamic>.from(item)),
-            )
-            .toList()
+              .whereType<Map>()
+              .map((item) => Shift.fromJson(Map<String, dynamic>.from(item)))
+              .toList()
         : <Shift>[];
     return ShiftPage(
       items: items,
@@ -38,10 +36,10 @@ class ShiftPage {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'items': items.map((shift) => shift.toJson()).toList(),
-        'page': page,
-        'perPage': perPage,
-        'total': total,
-        'totalPages': totalPages,
-      };
+    'items': items.map((shift) => shift.toJson()).toList(),
+    'page': page,
+    'perPage': perPage,
+    'total': total,
+    'totalPages': totalPages,
+  };
 }

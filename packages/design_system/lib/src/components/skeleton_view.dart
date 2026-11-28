@@ -22,9 +22,19 @@ class SkeletonView extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
-              Expanded(child: Container(height: 36, decoration: _box(base, AppRadius.pillAll))),
+              Expanded(
+                child: Container(
+                  height: 36,
+                  decoration: _box(base, AppRadius.pillAll),
+                ),
+              ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Container(height: 36, decoration: _box(base, AppRadius.pillAll))),
+              Expanded(
+                child: Container(
+                  height: 36,
+                  decoration: _box(base, AppRadius.pillAll),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

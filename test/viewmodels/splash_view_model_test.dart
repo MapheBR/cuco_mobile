@@ -7,6 +7,9 @@ class _FakeSplashCoordinator implements SplashCoordinator {
 
   @override
   void goToLogin() => calls++;
+
+  @override
+  void goToHome() => calls++;
 }
 
 void main() {

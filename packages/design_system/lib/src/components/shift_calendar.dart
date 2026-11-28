@@ -125,7 +125,10 @@ class _DayCell extends StatelessWidget {
                   width: 5,
                   height: 5,
                   margin: const EdgeInsets.only(top: 2),
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
                 ),
             ],
           ),

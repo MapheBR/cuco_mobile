@@ -40,17 +40,17 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 
 | Cena | Arquivos | O que faz |
 |---|---|---|
-| Splash | `lib/scenes/splash/` | **Logo completa** flutuando + barra de progresso e timer |
-| Login | `lib/scenes/login/` | Wordmark CUCO, campos com rótulo, "Esqueci minha senha" |
-| Recuperar senha | `lib/scenes/forgot_password/` | Envio de link e confirmação neutra |
-| Início | `lib/scenes/home/` | Próximo turno/Em turno, atalhos, stat bar, sino e 4 abas |
-| Calendário | `lib/scenes/calendar/` | Visão mensal com marcadores por status |
-| Escalas | `lib/scenes/shifts/` | Lista com filtros e agrupamento por semana |
-| Notificações | `lib/scenes/notifications/` | Avisos de escala e troca, "marcar lidas" |
-| Detalhe | `lib/scenes/shift_detail/` | Ticket do turno, confirmação, Trocar e Ponto |
-| Ponto | `lib/scenes/attendance/` | Relógio do servidor, pausa e saída |
-| Trocas | `lib/scenes/swaps/` | Acompanhamento e solicitação em folha inferior |
-| Perfil | `lib/scenes/profile/` | Preferências, LGPD, ajuda e saída confirmada |
+| Splash | `lib/scenes/splash/` | **Logo oficial completa** flutuando + progresso; com sessão, abre o Início |
+| Login | `lib/scenes/login/` | **Logo oficial completa**, campos com rótulo, "Esqueci minha senha" |
+| Recuperar senha | `lib/scenes/forgot_password/` | Envio real de link (`POST /auth/forgot-password`), resposta neutra |
+| Início | `lib/scenes/home/` | Próximo turno, atalhos, stat bar, sino real e 4 abas em casca persistente |
+| Calendário | `lib/scenes/calendar/` | Visão mensal com marcadores vindos da API; toque abre o detalhe |
+| Escalas | `lib/scenes/shifts/` | Lista da API com filtros aplicados e agrupamento por semana |
+| Notificações | `lib/scenes/notifications/` | Avisos da API, "marcar lidas" sincronizado com o sino |
+| Detalhe | `lib/scenes/shift_detail/` | Ticket do turno, confirmação real, Trocar e Ponto |
+| Ponto | `lib/scenes/attendance/` | Entrada, pausa e saída registradas no servidor |
+| Trocas | `lib/scenes/swaps/` | Consulta, solicitação e cancelamento reais em folha inferior |
+| Perfil | `lib/scenes/profile/` | Preferências persistidas no servidor e saída confirmada |
 
 ---
 
@@ -63,7 +63,13 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 │   ├── 01-tema-e-prototipo.md
 │   ├── 02-design-system.md
 │   ├── 03-api-contracts.md
-│   └── 04-arquitetura-mvvm.md
+│   ├── 04-arquitetura-mvvm.md
+│   ├── ANALISE-ECC-PROTOTIPO.md
+│   ├── DESIGN-SYSTEM.md
+│   ├── PADROES-PROJETO.md
+│   ├── WIREFRAMES.md
+│   ├── wireframes.html
+│   └── wireframes-v6.html
 ├── .opencode/
 │   ├── agents/                  # tech-lead, design-system-dev, flutter-mvvm-dev, qa-reviewer, tech-writer
 │   └── skills/                  # phased-delivery, flutter-design-system, flutter-mvvm-architecture, api-and-mock-server, perfect-docs
@@ -130,7 +136,7 @@ O padrão é escolhido automaticamente pela plataforma (`AppConfig.baseUrl`):
 
 - **Web / desktop:** `http://localhost:3000/api/v1`
 - **Emulador Android:** `http://10.0.2.2:3000/api/v1`
-- **iOS simulator:** `http://localhost:3000/api/v1`
+- **iOS simulator:** `http://10.0.2.2:3000/api/v1` — o código só distingue Web; em qualquer outro plataforma usa `10.0.2.2`. Se precisar de `localhost` no iOS, passe `--dart-define=API_BASE_URL=...`.
 - **Dispositivo físico:** use o IP da máquina na rede
 
 Para Web, se quiser explicitar:
@@ -173,7 +179,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **72 testes do app + 54 testes do Design System passando**, incluindo splash, viewport pequeno (320×480), constraint 1×1, arte da marca, o regressivo do sublinhado em fundo navy e a casca de abas persistente (barra estática, sem animação; só o conteúdo troca).
+Estado atual: **`flutter analyze` sem issues** e **81 testes do app + 56 testes do Design System passando**. Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo e ViewModels com dados reais. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima. Ver [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) para o estado de cada fase.
 
 **Identidade v4:** a arte oficial da marca (pássaro + wordmark `cuco`) vem de `packages/design_system/assets/brand/` e aparece na splash e na entrada do app; nas telas internas, apenas o wordmark. A logo é sempre a mesma — as formas não são redesenhadas em `CustomPainter` e a tipografia não depende de fonte instalada. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
 
@@ -189,7 +195,12 @@ Estado atual: **`flutter analyze` sem issues** e **72 testes do app + 54 testes 
 | [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
 | [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
 | [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |
-| [`docs/05-direcao-visual.md`](docs/05-direcao-visual.md) | Direção da reforma: paleta, tipografia, wireframes e revisão anti-default |
+| [`docs/05-direcao-visual.md`](docs/05-direcao-visual.md) | **Legado:** direção visual v3 (paleta antiga) — não usar como referência |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | **Referência atual:** tokens, marca, componentes e acessibilidade |
+| [`docs/PADROES-PROJETO.md`](docs/PADROES-PROJETO.md) | **Referência atual:** MVVM, Factory/Coordinator, DI, testes, segurança e Git |
+| [`docs/WIREFRAMES.md`](docs/WIREFRAMES.md) | **Índice:** v4/v6, 22 telas e mapa tela → arquivo → status |
+| [`docs/wireframes-v6.html`](docs/wireframes-v6.html) | **Wireframes v6** (22 telas/estados, padrões de experiência) |
+| [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) | Análise ECC, auditoria do protótipo e plano do sprint funcional |
 | `.opencode/skills/frontend-design/SKILL.md` | Skill de design visual aplicada na reforma |
 
 ---

@@ -37,45 +37,45 @@ class SwapCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.lgAll,
         child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(title, style: theme.textTheme.titleSmall),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(title, style: theme.textTheme.titleSmall),
                   ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.14),
-                    borderRadius: AppRadius.pillAll,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.14),
+                      borderRadius: AppRadius.pillAll,
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: theme.textTheme.labelSmall?.copyWith(color: color),
+                    ),
                   ),
-                  child: Text(
-                    statusLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(color: color),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              subtitle,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.semanticColors.muted,
+                ],
               ),
-            ),
-            if (onCancel != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              AppButtonLikeCancel(onTap: onCancel!),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.semanticColors.muted,
+                ),
+              ),
+              if (onCancel != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                AppButtonLikeCancel(onTap: onCancel!),
+              ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );

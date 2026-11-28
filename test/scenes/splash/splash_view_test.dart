@@ -10,12 +10,15 @@ class _FakeSplashCoordinator implements SplashCoordinator {
 
   @override
   void goToLogin() => calls++;
+
+  @override
+  void goToHome() => calls++;
 }
 
 Widget _app(SplashViewModel vm) => MaterialApp(
-      theme: AppTheme.light(),
-      home: SplashView(viewModel: vm),
-    );
+  theme: AppTheme.light(),
+  home: SplashView(viewModel: vm),
+);
 
 void main() {
   testWidgets('shows the complete lockup and the CUCO wordmark', (

@@ -49,10 +49,8 @@ class ShiftStatusChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: textColor,
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: textColor, fontWeight: FontWeight.w700),
         ),
       ),
     );

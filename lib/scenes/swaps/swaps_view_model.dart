@@ -1,6 +1,7 @@
 import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:flutter/foundation.dart';
 
+import '../../data/services/swap_service.dart';
 import 'swaps_coordinator.dart';
 
 /// Presentation data of one swap request.
@@ -23,75 +24,118 @@ class SwapItem {
 }
 
 class SwapsViewModel extends ChangeNotifier {
-  SwapsViewModel({required this.coordinator});
+  SwapsViewModel({required this.coordinator, required this.service}) {
+    load();
+  }
 
   final SwapsCoordinator coordinator;
+  final SwapService service;
 
   bool _showHistory = false;
   String? _lastRequest;
+  String? _errorMessage;
+  List<SwapItem> _items = <SwapItem>[];
 
   bool get showHistory => _showHistory;
   String? get lastRequest => _lastRequest;
+  String? get errorMessage => _errorMessage;
 
-
-  /// Candidates supplied by the coordinator/data layer, not by the View.
+  /// Candidates supplied by the data layer, not by the View.
   List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[
-        ds.SwapCandidate(
-          id: 'Carlos Mendes',
-          name: 'Carlos Mendes',
-          initials: 'CM',
-          available: true,
-        ),
-        ds.SwapCandidate(
-          id: 'Julia Santos',
-          name: 'Julia Santos',
-          initials: 'JS',
-          available: false,
-        ),
-      ];
-
-  final List<SwapItem> _items = <SwapItem>[
-    const SwapItem(
-      id: 's1',
-      title: 'Sábado 28',
-      statusLabel: 'Aguardando aceite',
-      subtitle: 'Para Carlos Mendes',
-      status: ds.SwapStatus.awaiting,
-      canCancel: true,
+    ds.SwapCandidate(
+      id: 'Carlos Mendes',
+      name: 'Carlos Mendes',
+      initials: 'CM',
+      available: true,
     ),
-    const SwapItem(
-      id: 's2',
-      title: 'Sábado 5',
-      statusLabel: 'Aguardando gestor',
-      subtitle: 'Carlos aceitou. Falta aprovação.',
-      status: ds.SwapStatus.awaiting,
-    ),
-    const SwapItem(
-      id: 's3',
-      title: 'Quarta 2',
-      statusLabel: 'Recusada',
-      subtitle: 'Motivo: sem cobertura para o horário.',
-      status: ds.SwapStatus.rejected,
+    ds.SwapCandidate(
+      id: 'Julia Santos',
+      name: 'Julia Santos',
+      initials: 'JS',
+      available: false,
     ),
   ];
 
-  List<SwapItem> get items => _showHistory
-      ? _items.where((item) => item.status != ds.SwapStatus.awaiting).toList()
-      : _items.where((item) => item.status == ds.SwapStatus.awaiting).toList();
+  List<SwapItem> get items {
+    final visible = _showHistory
+        ? _items.where((item) => item.status != ds.SwapStatus.awaiting)
+        : _items.where((item) => item.status == ds.SwapStatus.awaiting);
+    return visible.toList(growable: false);
+  }
+
+  static ds.SwapStatus _status(String value) => switch (value) {
+    'accepted' => ds.SwapStatus.approved,
+    'rejected' => ds.SwapStatus.rejected,
+    _ => ds.SwapStatus.awaiting,
+  };
+
+  static String _statusLabel(String value) => switch (value) {
+    'accepted' => 'Aceita',
+    'rejected' => 'Recusada',
+    _ => 'Aguardando aceite',
+  };
+
+  Future<void> load() async {
+    try {
+      final data = await service.list();
+      _items = data
+          .map(
+            (item) => SwapItem(
+              id: item.id,
+              title: item.title,
+              subtitle: item.subtitle,
+              statusLabel: _statusLabel(item.status),
+              status: _status(item.status),
+              canCancel: item.status == 'awaiting',
+            ),
+          )
+          .toList(growable: false);
+      _errorMessage = null;
+    } catch (_) {
+      _errorMessage = 'Não foi possível carregar as trocas.';
+    }
+    notifyListeners();
+  }
 
   void setHistory(bool value) {
     _showHistory = value;
     notifyListeners();
   }
 
-  void cancel(String id) {
-    _items.removeWhere((item) => item.id == id);
+  Future<void> cancel(String id) async {
+    try {
+      await service.cancel(id);
+      _items = _items.where((item) => item.id != id).toList();
+      _lastRequest = 'Solicitação cancelada.';
+    } catch (_) {
+      _lastRequest = 'Não foi possível cancelar. Tente novamente.';
+    }
     notifyListeners();
   }
 
-  void requestSwap(String? candidateId) {
+  Future<void> requestSwap(String? candidateId) async {
     if (candidateId == null) return;
-    _lastRequest = 'Solicitação enviada para $candidateId.';
+    try {
+      final created = await service.create(
+        title: 'Próximo turno',
+        subtitle: 'Para $candidateId',
+      );
+      _items = <SwapItem>[
+        SwapItem(
+          id: created.id,
+          title: created.title,
+          subtitle: created.subtitle,
+          statusLabel: _statusLabel(created.status),
+          status: _status(created.status),
+          canCancel: true,
+        ),
+        ..._items,
+      ];
+      _showHistory = false;
+      _lastRequest = 'Solicitação enviada para $candidateId.';
+    } catch (_) {
+      _lastRequest = 'Não foi possível enviar. Tente novamente.';
+    }
     notifyListeners();
   }
 

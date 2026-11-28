@@ -13,8 +13,8 @@ abstract final class LoginFactory {
     LoginCoordinator? coordinator,
   }) {
     final viewModel = LoginViewModel(
-      serverLogin: serverLogin ??
-          ServerLoginFactory.http(baseUrl: AppConfig.baseUrl),
+      serverLogin:
+          serverLogin ?? ServerLoginFactory.http(baseUrl: AppConfig.baseUrl),
       coordinator: coordinator ?? const DefaultLoginCoordinator(),
     );
     return LoginView(viewModel: viewModel);

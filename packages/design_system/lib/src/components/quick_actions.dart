@@ -88,9 +88,9 @@ class _Action extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ],
           ),

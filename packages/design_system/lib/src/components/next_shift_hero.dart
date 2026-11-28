@@ -67,7 +67,9 @@ class NextShiftHero extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Flexible(child: CucoWordmark(fontSize: 13, onDark: true)),
+                      const Flexible(
+                        child: CucoWordmark(fontSize: 13, onDark: true),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),

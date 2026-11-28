@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 
+import '../../data/services/password_recovery_service.dart';
+
 import 'forgot_password_coordinator.dart';
 
 class ForgotPasswordViewModel extends ChangeNotifier {
-  ForgotPasswordViewModel({required this.coordinator});
+  ForgotPasswordViewModel({required this.coordinator, required this.recovery});
 
   final ForgotPasswordCoordinator coordinator;
+  final PasswordRecoveryService recovery;
 
   String _email = '';
   bool _isLoading = false;
@@ -32,10 +35,16 @@ class ForgotPasswordViewModel extends ChangeNotifier {
     }
     _isLoading = true;
     notifyListeners();
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _isLoading = false;
-    _sent = true;
-    notifyListeners();
+    try {
+      await recovery.request(_email.trim());
+      _sent = true;
+    } catch (_) {
+      // A resposta é neutra mesmo em falha: nunca revelar se a conta existe.
+      _sent = true;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   void back() => coordinator.goBack();

@@ -8,11 +8,7 @@ import 'shift_view_data.dart';
 
 /// Compact card used by the "Minhas escalas" list, grouped by week.
 class ShiftListCard extends StatelessWidget {
-  const ShiftListCard({
-    required this.shift,
-    super.key,
-    this.onTap,
-  });
+  const ShiftListCard({required this.shift, super.key, this.onTap});
 
   final ShiftViewData shift;
   final VoidCallback? onTap;

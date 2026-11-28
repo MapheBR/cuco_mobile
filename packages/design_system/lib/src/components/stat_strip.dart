@@ -28,7 +28,9 @@ class StatStrip extends StatelessWidget {
       label: 'Total $total, confirmadas $confirmed, horas $hours',
       child: Row(
         children: [
-          Expanded(child: _Stat(value: total, label: 'escalas', color: null)),
+          Expanded(
+            child: _Stat(value: total, label: 'escalas', color: null),
+          ),
           _divider(semantic),
           Expanded(
             child: _Stat(

@@ -1,4 +1,4 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'data/models/shift.dart';
@@ -43,11 +43,11 @@ class CucoApp extends StatelessWidget {
         '/login': (_) => LoginFactory.make(),
         '/forgot-password': (_) => ForgotPasswordFactory.make(),
         '/main': (context) => MainShell(
-              session: _currentSession(),
-              initialTab: (ModalRoute.of(context)?.settings.arguments
-                      as int?) ??
-                  MainTabs.home,
-            ),
+          session: _currentSession(),
+          initialTab:
+              (ModalRoute.of(context)?.settings.arguments as int?) ??
+              MainTabs.home,
+        ),
         '/home': (_) =>
             MainShell(session: _currentSession(), initialTab: MainTabs.home),
         '/shifts': (_) =>
@@ -60,9 +60,10 @@ class CucoApp extends StatelessWidget {
         '/notifications': (_) => NotificationsFactory.make(),
         '/attendance': (_) => AttendanceFactory.make(),
         '/shift-detail': (context) => ShiftDetailFactory.make(
-              shift: (ModalRoute.of(context)?.settings.arguments as Shift?) ??
-                  ShiftDetailFactory.previewShift,
-            ),
+          shift:
+              (ModalRoute.of(context)?.settings.arguments as Shift?) ??
+              ShiftDetailFactory.previewShift,
+        ),
       },
     );
   }
@@ -71,10 +72,7 @@ class CucoApp extends StatelessWidget {
 /// Sessão usada quando o app é aberto direto num deep link.
 AppSession _currentSession() =>
     appSession.value ??
-    const AppSession(
-      user: UserPreviewUser(),
-      token: 'preview-token',
-    );
+    const AppSession(user: UserPreviewUser(), token: 'preview-token');
 
 /// Preview user used when the app is opened directly on a deep link.
 class UserPreviewUser extends User {

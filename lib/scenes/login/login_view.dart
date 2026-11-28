@@ -1,4 +1,4 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'login_view_model.dart';
@@ -63,9 +63,8 @@ class _LoginViewState extends State<LoginView> {
                     child: Text(
                       vm.errorMessage!,
                       key: const Key('login_error'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: semantic.cancelled,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: semantic.cancelled),
                     ),
                   ),
                 ],

@@ -9,11 +9,7 @@ import 'cuco_lockup.dart';
 /// Only the splash animates the brand. With "reduce motion" the caller sets
 /// [isFloating] to false and the lockup stays still.
 class CucoLockupFloat extends StatefulWidget {
-  const CucoLockupFloat({
-    super.key,
-    this.width = 260,
-    this.isFloating = true,
-  });
+  const CucoLockupFloat({super.key, this.width = 260, this.isFloating = true});
 
   final double width;
   final bool isFloating;
@@ -34,10 +30,7 @@ class _CucoLockupFloatState extends State<CucoLockupFloat>
       vsync: this,
       duration: const Duration(milliseconds: 2600),
     );
-    _phase = Tween<double>(
-      begin: 0,
-      end: math.pi * 2,
-    ).animate(_controller);
+    _phase = Tween<double>(begin: 0, end: math.pi * 2).animate(_controller);
     if (widget.isFloating) _controller.repeat();
   }
 

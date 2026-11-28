@@ -32,10 +32,8 @@ class ShiftDetailViewModel extends ChangeNotifier {
   String? _successMessage;
 
   /// How much of the shift has elapsed, used by the time rail.
-  double get progress => ShiftFormatter.timeFraction(
-        _shift.startTime,
-        _shift.endTime,
-      );
+  double get progress =>
+      ShiftFormatter.timeFraction(_shift.startTime, _shift.endTime);
 
   void openSwap() => _coordinator.openSwap();
   void openAttendance() => _coordinator.openAttendance();

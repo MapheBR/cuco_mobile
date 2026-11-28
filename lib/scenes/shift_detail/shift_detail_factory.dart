@@ -28,10 +28,7 @@ abstract final class ShiftDetailFactory {
 
   static Widget make({required Shift shift}) {
     final session = appSession.value;
-    final client = ApiClient(
-      baseUrl: AppConfig.baseUrl,
-      token: session?.token,
-    );
+    final client = ApiClient(baseUrl: AppConfig.baseUrl, token: session?.token);
     final viewModel = ShiftDetailViewModel(
       shift: shift,
       shiftService: HttpShiftService(client),

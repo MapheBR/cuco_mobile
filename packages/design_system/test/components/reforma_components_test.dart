@@ -58,7 +58,9 @@ void main() {
       expect(find.text('Recepção — Turno da manhã'), findsOneWidget);
     });
 
-    testWidgets('AuthBackdrop renders the form and stable keys', (tester) async {
+    testWidgets('AuthBackdrop renders the form and stable keys', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(
           AuthBackdrop(
@@ -93,9 +95,8 @@ void main() {
 
     test('CucoMarkPainter onDark variant repaints', () {
       expect(
-        const CucoMarkPainter(onDark: true).shouldRepaint(
-          const CucoMarkPainter(onDark: false),
-        ),
+        const CucoMarkPainter(onDark: true)
+            .shouldRepaint(const CucoMarkPainter(onDark: false)),
         isTrue,
       );
     });

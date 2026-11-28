@@ -1,4 +1,4 @@
-﻿import 'package:cuco_mobile/scenes/login/login_view_model.dart';
+import 'package:cuco_mobile/scenes/login/login_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';
@@ -8,10 +8,7 @@ void main() {
     test('validates e-mail and password before calling the server', () async {
       final server = FakeLoginServer();
       final coordinator = FakeLoginCoordinator();
-      final vm = LoginViewModel(
-        serverLogin: server,
-        coordinator: coordinator,
-      );
+      final vm = LoginViewModel(serverLogin: server, coordinator: coordinator);
 
       vm.onEmailChanged('invalido');
       vm.onPasswordChanged('123');
@@ -26,10 +23,7 @@ void main() {
     test('logs in and delegates navigation on success', () async {
       final server = FakeLoginServer();
       final coordinator = FakeLoginCoordinator();
-      final vm = LoginViewModel(
-        serverLogin: server,
-        coordinator: coordinator,
-      );
+      final vm = LoginViewModel(serverLogin: server, coordinator: coordinator);
 
       vm.onEmailChanged('ana@cuco.com.br');
       vm.onPasswordChanged('cuco123');
@@ -48,10 +42,7 @@ void main() {
         error: const ApiError('E-mail ou senha incorretos.'),
       );
       final coordinator = FakeLoginCoordinator();
-      final vm = LoginViewModel(
-        serverLogin: server,
-        coordinator: coordinator,
-      );
+      final vm = LoginViewModel(serverLogin: server, coordinator: coordinator);
 
       vm.onEmailChanged('ana@cuco.com.br');
       vm.onPasswordChanged('errada123');

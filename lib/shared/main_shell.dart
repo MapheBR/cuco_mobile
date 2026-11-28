@@ -40,12 +40,14 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _index = widget.initialTab.clamp(0, MainTabs.routes.length - 1);
-    _tabs = widget._tabsOverride ?? <Widget>[
-      HomeFactory.make(session: widget.session),
-      ShiftsFactory.make(),
-      SwapsFactory.make(),
-      ProfileFactory.make(user: widget.session.user),
-    ];
+    _tabs =
+        widget._tabsOverride ??
+        <Widget>[
+          HomeFactory.make(session: widget.session),
+          ShiftsFactory.make(),
+          SwapsFactory.make(),
+          ProfileFactory.make(user: widget.session.user),
+        ];
   }
 
   void _select(int index) {

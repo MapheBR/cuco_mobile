@@ -28,11 +28,11 @@ class ShiftSummary {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'total': total,
-        'confirmed': confirmed,
-        'pending': pending,
-        'cancelled': cancelled,
-        'totalHours': totalHours,
-        'weekHours': weekHours,
-      };
+    'total': total,
+    'confirmed': confirmed,
+    'pending': pending,
+    'cancelled': cancelled,
+    'totalHours': totalHours,
+    'weekHours': weekHours,
+  };
 }

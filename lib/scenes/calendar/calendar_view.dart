@@ -44,23 +44,29 @@ class _CalendarViewState extends State<CalendarView> {
           ],
           body: SingleChildScrollView(
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ShiftCalendar(
-                year: vm.month.year,
-                month: vm.month.month,
-                markers: vm.markers,
-                selectedDay: vm.selectedDay,
-                onDaySelected: vm.selectDay,
-              ),
-              const Divider(),
-              Text(
-                vm.selectedDayLabel,
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-              const Gap.sm(),
-              ShiftListCard(shift: vm.selectedShift),
-            ],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ShiftCalendar(
+                  year: vm.month.year,
+                  month: vm.month.month,
+                  markers: vm.markers,
+                  selectedDay: vm.selectedDay,
+                  onDaySelected: vm.selectDay,
+                ),
+                const Divider(),
+                Text(
+                  vm.selectedDayLabel,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                const Gap.sm(),
+                if (vm.selectedShift == null)
+                  const StateView.empty(message: 'Nenhuma escala neste dia.')
+                else
+                  ShiftListCard(
+                    shift: vm.selectedShift!,
+                    onTap: vm.openSelectedShift,
+                  ),
+              ],
             ),
           ),
         );

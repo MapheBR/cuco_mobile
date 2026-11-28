@@ -16,11 +16,11 @@ void main() {
     // Regressão: sem um Material ancestral, o Flutter cai no
     // DefaultTextStyle.fallback() e pinta um sublinhado amarelo duplo embaixo
     // de cada palavra. Não é artefato de debug: aparece no app inteiro.
-    testWidgets('CucoSplash não herda o sublinhado de fallback', (tester) async {
+    testWidgets('CucoSplash não herda o sublinhado de fallback', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: CucoSplash(progress: 0.4, isFloating: false),
-        ),
+        const MaterialApp(home: CucoSplash(progress: 0.4, isFloating: false)),
       );
 
       for (final label in [
@@ -40,9 +40,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: AuthBackdrop(child: AuthHeadline()),
-        ),
+        const MaterialApp(home: AuthBackdrop(child: AuthHeadline())),
       );
 
       final style = _paintedStyle(tester, 'Seu turno começa aqui.');

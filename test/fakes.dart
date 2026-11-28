@@ -1,4 +1,4 @@
-﻿import 'package:cuco_mobile/core/network/api_exception.dart';
+import 'package:cuco_mobile/core/network/api_exception.dart';
 import 'package:cuco_mobile/data/models/auth_response.dart';
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/data/models/shift_page.dart';
@@ -46,7 +46,10 @@ Shift fakeShift({
 }
 
 final fakeShiftPage = ShiftPage(
-  items: [fakeShift(), fakeShift(id: 'shift-002', status: ShiftStatus.pending)],
+  items: [
+    fakeShift(),
+    fakeShift(id: 'shift-002', status: ShiftStatus.pending),
+  ],
   page: 1,
   perPage: 20,
   total: 2,
@@ -100,10 +103,10 @@ class FakeShiftService implements ShiftService {
     ShiftSummary? summary,
     Shift? detail,
     this.error,
-  })  : _page = page ?? fakeShiftPage,
-        _summary = summary ?? fakeSummary,
-        // ignore: prefer_initializing_formals
-        _detail = detail;
+  }) : _page = page ?? fakeShiftPage,
+       _summary = summary ?? fakeSummary,
+       // ignore: prefer_initializing_formals
+       _detail = detail;
 
   final ShiftPage _page;
   final ShiftSummary _summary;

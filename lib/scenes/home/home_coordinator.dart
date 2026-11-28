@@ -24,8 +24,7 @@ class DefaultHomeCoordinator implements HomeCoordinator {
 
   @override
   void openShiftDetail(Shift shift) {
-    AppNavigator.key.currentState
-        ?.pushNamed('/shift-detail', arguments: shift);
+    AppNavigator.key.currentState?.pushNamed('/shift-detail', arguments: shift);
   }
 
   @override
@@ -36,8 +35,10 @@ class DefaultHomeCoordinator implements HomeCoordinator {
 
   @override
   void goToLogin() {
-    AppNavigator.key.currentState
-        ?.pushNamedAndRemoveUntil('/login', (_) => false);
+    AppNavigator.key.currentState?.pushNamedAndRemoveUntil(
+      '/login',
+      (_) => false,
+    );
   }
 
   @override

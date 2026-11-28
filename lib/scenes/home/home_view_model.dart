@@ -7,6 +7,8 @@ import '../../data/models/shift_page.dart';
 import '../../data/models/shift_summary.dart';
 import '../../data/models/user.dart';
 import '../../data/services/auth_service.dart';
+import '../../data/services/attendance_service.dart';
+import '../../data/services/notification_service.dart';
 import '../../data/services/shift_service.dart';
 import '../../shared/shift_formatter.dart';
 import 'home_coordinator.dart';
@@ -18,12 +20,16 @@ class HomeViewModel extends ChangeNotifier {
     required this._authService,
     required this._user,
     required this._coordinator,
+    required this.notifications,
+    required this.attendance,
   });
 
   final ShiftService _shiftService;
   final AuthService _authService;
   final User _user;
   final HomeCoordinator _coordinator;
+  final NotificationService notifications;
+  final AttendanceService attendance;
 
   ShiftPage _page = const ShiftPage(
     items: <Shift>[],
@@ -47,11 +53,13 @@ class HomeViewModel extends ChangeNotifier {
   String get monthLabel => ShiftFormatter.monthLabel();
   bool get isEmpty => _page.isEmpty;
 
-  /// Mocked unread count for the notification bell.
-  int get unreadCount => 3;
+  int _unreadCount = 0;
+  bool _isOnShift = false;
 
-  /// True when the user is in a shift right now (hero switches to "Em turno").
-  bool get isOnShift => false;
+  int get unreadCount => _unreadCount;
+
+  /// True while there is an entry without an exit in today's attendance.
+  bool get isOnShift => _isOnShift;
 
   void openCalendar() => _coordinator.openCalendar();
   void openShifts() => _coordinator.openShifts();
@@ -69,8 +77,7 @@ class HomeViewModel extends ChangeNotifier {
         .toList();
     if (candidates.isEmpty) return null;
     candidates.sort(
-      (a, b) =>
-          '${a.date}${a.startTime}'.compareTo('${b.date}${b.startTime}'),
+      (a, b) => '${a.date}${a.startTime}'.compareTo('${b.date}${b.startTime}'),
     );
     return candidates.first;
   }
@@ -98,19 +105,18 @@ class HomeViewModel extends ChangeNotifier {
 
   String get totalLabel => '${_page.total}';
   String get confirmedLabel => '${_summary?.confirmed ?? 0}';
-  String get hoursLabel =>
-      ShiftFormatter.hours(_summary?.totalHours ?? 0);
+  String get hoursLabel => ShiftFormatter.hours(_summary?.totalHours ?? 0);
 
   List<ds.ShiftViewData> get shifts =>
       _page.items.map(_toViewData).toList(growable: false);
 
   /// Maps the visual filter to the domain status expected by the service.
   ShiftStatus? get _apiStatus => switch (_filter) {
-        ds.ShiftFilter.all => null,
-        ds.ShiftFilter.confirmed => ShiftStatus.confirmed,
-        ds.ShiftFilter.pending => ShiftStatus.pending,
-        ds.ShiftFilter.cancelled => ShiftStatus.cancelled,
-      };
+    ds.ShiftFilter.all => null,
+    ds.ShiftFilter.confirmed => ShiftStatus.confirmed,
+    ds.ShiftFilter.pending => ShiftStatus.pending,
+    ds.ShiftFilter.cancelled => ShiftStatus.cancelled,
+  };
 
   /// Loads list and summary. Failures are exposed as [errorMessage].
   Future<void> load() async {
@@ -121,9 +127,14 @@ class HomeViewModel extends ChangeNotifier {
       final results = await Future.wait<Object>([
         _shiftService.listShifts(status: _apiStatus),
         _shiftService.summary(),
+        notifications.list(),
+        attendance.today(),
       ]);
       _page = results[0] as ShiftPage;
       _summary = results[1] as ShiftSummary;
+      _unreadCount = (results[2] as NotificationSnapshot).unreadCount;
+      final today = results[3] as AttendanceData;
+      _isOnShift = today.entry != null && today.exit == null;
     } on ApiException catch (error) {
       _errorMessage = error.message;
     } catch (_) {

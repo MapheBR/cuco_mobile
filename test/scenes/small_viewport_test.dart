@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';
+import '../fakes_prototype.dart';
 
 Widget _app(Widget home) => MaterialApp(theme: AppTheme.light(), home: home);
 
@@ -27,6 +28,9 @@ Future<void> _pump(WidgetTester tester, [int times = 6]) async {
 class _FakeSplashCoordinator implements SplashCoordinator {
   @override
   void goToLogin() {}
+
+  @override
+  void goToHome() {}
 }
 
 void _smallViewport(WidgetTester tester) {
@@ -42,9 +46,7 @@ void main() {
       coordinator: _FakeSplashCoordinator(),
       duration: const Duration(seconds: 5),
     );
-    await tester.pumpWidget(
-      _app(SplashView(viewModel: vm)),
-    );
+    await tester.pumpWidget(_app(SplashView(viewModel: vm)));
     await _pump(tester);
 
     expect(tester.takeException(), isNull);
@@ -70,6 +72,8 @@ void main() {
       authService: FakeAuthService(),
       user: fakeUser,
       coordinator: FakeHomeCoordinator(),
+      notifications: const FakeNotificationService(),
+      attendance: const FakeAttendanceService(),
     );
     await tester.pumpWidget(_app(HomeView(viewModel: vm)));
     await _pump(tester);
@@ -96,6 +100,7 @@ void main() {
       user: fakeUser,
       authService: FakeAuthService(),
       coordinator: FakeProfileCoordinator(),
+      preferencesService: const FakePreferenceService(),
     );
     await tester.pumpWidget(_app(ProfileView(viewModel: vm)));
     await _pump(tester);

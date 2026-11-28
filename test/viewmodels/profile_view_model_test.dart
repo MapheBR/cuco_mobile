@@ -1,7 +1,8 @@
-﻿import 'package:cuco_mobile/scenes/profile/profile_view_model.dart';
+import 'package:cuco_mobile/scenes/profile/profile_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';
+import '../fakes_prototype.dart';
 
 void main() {
   group('ProfileViewModel', () {
@@ -10,6 +11,7 @@ void main() {
         user: fakeUser,
         authService: FakeAuthService(),
         coordinator: FakeProfileCoordinator(),
+        preferencesService: const FakePreferenceService(),
       );
 
       expect(vm.initials, 'AR');
@@ -22,6 +24,7 @@ void main() {
         user: fakeUser,
         authService: auth,
         coordinator: coordinator,
+        preferencesService: const FakePreferenceService(),
       );
 
       await vm.signOut();
@@ -37,6 +40,7 @@ void main() {
         user: fakeUser,
         authService: FakeAuthService(error: ApiError('offline')),
         coordinator: coordinator,
+        preferencesService: const FakePreferenceService(),
       );
 
       await vm.signOut();
@@ -50,6 +54,7 @@ void main() {
         user: fakeUser,
         authService: FakeAuthService(),
         coordinator: coordinator,
+        preferencesService: const FakePreferenceService(),
       );
 
       vm.back();

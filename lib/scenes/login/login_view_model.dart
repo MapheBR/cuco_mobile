@@ -9,10 +9,7 @@ import 'server_login.dart';
 /// Injected dependencies keep the ViewModel testable without network or
 /// widget tree — the same pattern started in class.
 class LoginViewModel extends ChangeNotifier {
-  LoginViewModel({
-    required this._serverLogin,
-    required this._coordinator,
-  });
+  LoginViewModel({required this._serverLogin, required this._coordinator});
 
   final ServerLogin _serverLogin;
   final LoginCoordinator _coordinator;

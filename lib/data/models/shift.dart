@@ -15,10 +15,10 @@ enum ShiftStatus {
 
   /// pt-BR label used by the UI through the ViewModel.
   String get label => switch (this) {
-        ShiftStatus.confirmed => 'Confirmada',
-        ShiftStatus.pending => 'Pendente',
-        ShiftStatus.cancelled => 'Cancelada',
-      };
+    ShiftStatus.confirmed => 'Confirmada',
+    ShiftStatus.pending => 'Pendente',
+    ShiftStatus.cancelled => 'Cancelada',
+  };
 }
 
 /// Immutable DTO mirroring one item of `GET /api/v1/shifts`.
@@ -70,18 +70,18 @@ class Shift {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'title': title,
-        'sector': sector,
-        'date': date,
-        'startTime': startTime,
-        'endTime': endTime,
-        'status': status.wireValue,
-        'collaboratorId': collaboratorId,
-        'collaboratorName': collaboratorName,
-        'notes': notes,
-        'createdAt': createdAt,
-      };
+    'id': id,
+    'title': title,
+    'sector': sector,
+    'date': date,
+    'startTime': startTime,
+    'endTime': endTime,
+    'status': status.wireValue,
+    'collaboratorId': collaboratorId,
+    'collaboratorName': collaboratorName,
+    'notes': notes,
+    'createdAt': createdAt,
+  };
 
   Shift copyWith({
     String? id,

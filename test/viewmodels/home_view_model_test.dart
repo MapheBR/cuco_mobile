@@ -1,9 +1,10 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart' as ds;
+import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/scenes/home/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';
+import '../fakes_prototype.dart';
 
 HomeViewModel _make({
   required FakeShiftService service,
@@ -15,6 +16,8 @@ HomeViewModel _make({
     authService: auth ?? FakeAuthService(),
     user: fakeUser,
     coordinator: coordinator ?? FakeHomeCoordinator(),
+    notifications: const FakeNotificationService(),
+    attendance: const FakeAttendanceService(),
   );
 }
 
@@ -73,7 +76,9 @@ void main() {
     });
 
     test('load exposes an error message when the service fails', () async {
-      final vm = _make(service: FakeShiftService(error: ApiError('Falha na API')));
+      final vm = _make(
+        service: FakeShiftService(error: ApiError('Falha na API')),
+      );
 
       await vm.load();
 
@@ -84,10 +89,7 @@ void main() {
 
     test('openShift delegates the selected shift to the coordinator', () async {
       final coordinator = FakeHomeCoordinator();
-      final vm = _make(
-        service: FakeShiftService(),
-        coordinator: coordinator,
-      );
+      final vm = _make(service: FakeShiftService(), coordinator: coordinator);
       await vm.load();
 
       vm.openShift('shift-002');
@@ -96,18 +98,21 @@ void main() {
       expect(coordinator.openedShift?.status, ShiftStatus.pending);
     });
 
-    test('signOut delegates to the coordinator even when logout fails', () async {
-      final coordinator = FakeHomeCoordinator();
-      final vm = _make(
-        service: FakeShiftService(),
-        coordinator: coordinator,
-        auth: FakeAuthService(error: ApiError('servidor fora')),
-      );
+    test(
+      'signOut delegates to the coordinator even when logout fails',
+      () async {
+        final coordinator = FakeHomeCoordinator();
+        final vm = _make(
+          service: FakeShiftService(),
+          coordinator: coordinator,
+          auth: FakeAuthService(error: ApiError('servidor fora')),
+        );
 
-      await vm.signOut();
+        await vm.signOut();
 
-      expect(coordinator.loginCalls, 1);
-      expect(vm.isSigningOut, isFalse);
-    });
+        expect(coordinator.loginCalls, 1);
+        expect(vm.isSigningOut, isFalse);
+      },
+    );
   });
 }

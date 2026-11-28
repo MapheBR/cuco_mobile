@@ -9,9 +9,13 @@ class SplashViewModel extends ChangeNotifier {
   SplashViewModel({
     required this.coordinator,
     this.duration = const Duration(milliseconds: 2200),
+    this.hasSession = false,
   });
 
   final SplashCoordinator coordinator;
+
+  /// When the user is already signed in, skip the login screen.
+  final bool hasSession;
 
   /// How long the mascot stays before the login scene.
   final Duration duration;
@@ -27,7 +31,11 @@ class SplashViewModel extends ChangeNotifier {
     _timer = Timer(duration, () {
       _isFinished = true;
       notifyListeners();
-      coordinator.goToLogin();
+      if (hasSession) {
+        coordinator.goToHome();
+      } else {
+        coordinator.goToLogin();
+      }
     });
   }
 

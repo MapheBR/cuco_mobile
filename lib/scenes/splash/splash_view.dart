@@ -41,10 +41,7 @@ class _SplashViewState extends State<SplashView> {
             final reduceMotion = MediaQuery.disableAnimationsOf(context);
             return Semantics(
               label: 'Carregando CUCO',
-              child: CucoSplash(
-                progress: value,
-                isFloating: !reduceMotion,
-              ),
+              child: CucoSplash(progress: value, isFloating: !reduceMotion),
             );
           },
         );

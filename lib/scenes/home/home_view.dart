@@ -72,36 +72,38 @@ class _HomeViewState extends State<HomeView> {
                   )
                 else ...[
                   if (vm.nextShift != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: vm.isOnShift
-                          ? Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppSpacing.lg),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      'Em turno',
-                                      style: theme.textTheme.titleLarge,
-                                    ),
-                                    const Gap.md(),
-                                    AppButton(
-                                      label: 'Registrar saída',
-                                      onPressed: vm.openAttendance,
-                                    ),
-                                  ],
+                    AppEntrance(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: vm.isOnShift
+                            ? Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.lg),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        'Em turno',
+                                        style: theme.textTheme.titleLarge,
+                                      ),
+                                      const Gap.md(),
+                                      AppButton(
+                                        label: 'Registrar saída',
+                                        onPressed: vm.openAttendance,
+                                      ),
+                                    ],
+                                  ),
                                 ),
+                              )
+                            : NextShiftHero(
+                                key: const Key('home_next_shift'),
+                                shift: vm.nextShift!,
+                                dayLabel: vm.nextShiftDayLabel,
+                                dateLabel: vm.nextShiftDateLabel,
+                                onTap: () => vm.openShift(vm.nextShift!.id),
                               ),
-                            )
-                          : NextShiftHero(
-                              key: const Key('home_next_shift'),
-                              shift: vm.nextShift!,
-                              dayLabel: vm.nextShiftDayLabel,
-                              dateLabel: vm.nextShiftDateLabel,
-                              onTap: () => vm.openShift(vm.nextShift!.id),
-                            ),
+                      ),
                     ),
                   QuickActions(
                     key: const Key('home_quick_actions'),
@@ -123,14 +125,17 @@ class _HomeViewState extends State<HomeView> {
                       message: 'Nenhuma escala encontrada para este filtro.',
                     )
                   else
-                    for (final shift in vm.shifts)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: ShiftTimelineTile(
-                          key: Key('shift_tile_${shift.id}'),
-                          shift: shift,
-                          isLast: shift == vm.shifts.last,
-                          onTap: () => vm.openShift(shift.id),
+                    for (var i = 0; i < vm.shifts.length; i++)
+                      AppEntrance(
+                        index: i,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: ShiftTimelineTile(
+                            key: Key('shift_tile_${vm.shifts[i].id}'),
+                            shift: vm.shifts[i],
+                            isLast: i == vm.shifts.length - 1,
+                            onTap: () => vm.openShift(vm.shifts[i].id),
+                          ),
                         ),
                       ),
                 ],

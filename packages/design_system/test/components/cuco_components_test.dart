@@ -35,7 +35,9 @@ void main() {
     testWidgets('CucoFlyingBird renders without animation when stopped', (
       tester,
     ) async {
-      await tester.pumpWidget(wrap(const CucoFlyingBird(size: 90, isFlying: false)));
+      await tester.pumpWidget(
+        wrap(const CucoFlyingBird(size: 90, isFlying: false)),
+      );
 
       expect(find.byType(CustomPaint), findsWidgets);
       expect(find.byType(CucoFlyingBird), findsOneWidget);
@@ -44,10 +46,7 @@ void main() {
     testWidgets('ShiftStatusChip shows the supplied label', (tester) async {
       await tester.pumpWidget(
         wrap(
-          const ShiftStatusChip(
-            status: ShiftStatus.pending,
-            label: 'Pendente',
-          ),
+          const ShiftStatusChip(status: ShiftStatus.pending, label: 'Pendente'),
         ),
       );
 

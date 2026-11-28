@@ -3,6 +3,7 @@ library;
 
 export 'src/components/app_avatar.dart';
 export 'src/components/app_button.dart';
+export 'src/components/app_entrance.dart';
 export 'src/components/auth_backdrop.dart';
 export 'src/components/app_scaffold.dart';
 export 'src/components/app_text_field.dart';

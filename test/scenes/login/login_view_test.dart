@@ -1,4 +1,4 @@
-﻿import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:cuco_mobile/core/network/api_exception.dart';
 import 'package:cuco_mobile/data/models/auth_response.dart';
 import 'package:cuco_mobile/data/models/user.dart';
@@ -169,7 +169,10 @@ void main() {
       find.byKey(const Key('login_email')),
       'ana@cuco.com.br',
     );
-    await tester.enterText(find.byKey(const Key('login_password')), 'errada123');
+    await tester.enterText(
+      find.byKey(const Key('login_password')),
+      'errada123',
+    );
     await tester.tap(find.byKey(const Key('login_submit')));
     await _pump(tester);
 

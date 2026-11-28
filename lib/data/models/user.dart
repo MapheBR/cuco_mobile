@@ -26,18 +26,13 @@ class User {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'name': name,
-        'email': email,
-        'role': role,
-      };
+    'id': id,
+    'name': name,
+    'email': email,
+    'role': role,
+  };
 
-  User copyWith({
-    String? id,
-    String? name,
-    String? email,
-    String? role,
-  }) {
+  User copyWith({String? id, String? name, String? email, String? role}) {
     return User(
       id: id ?? this.id,
       name: name ?? this.name,

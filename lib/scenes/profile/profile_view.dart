@@ -18,8 +18,7 @@ class _ProfileViewState extends State<ProfileView> {
     final confirmed = await showCucoConfirmSheet(
       context: context,
       title: 'Sair da conta?',
-      message:
-          'Você precisará entrar de novo para ver suas escalas. Notificações pendentes serão mantidas.',
+      message: 'Você precisará entrar de novo para ver suas escalas. Notificações pendentes serão mantidas.',
       confirmLabel: 'Sair',
       danger: true,
     );
@@ -44,46 +43,46 @@ class _ProfileViewState extends State<ProfileView> {
           title: 'Perfil',
           body: SingleChildScrollView(
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Gap.lg(),
-              Center(
-                child: AppAvatar(
-                  key: const Key('profile_avatar'),
-                  name: vm.user.name,
-                  size: 76,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Gap.lg(),
+                Center(
+                  child: AppAvatar(
+                    key: const Key('profile_avatar'),
+                    name: vm.user.name,
+                    size: 76,
+                  ),
                 ),
-              ),
-              const Gap.md(),
-              Text(
-                vm.user.name,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium?.copyWith(fontSize: 21),
-              ),
-              const Gap.xxs(),
-              Text(
-                '${vm.user.email}\nColaboradora',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.semanticColors.muted,
+                const Gap.md(),
+                Text(
+                  vm.user.name,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineMedium?.copyWith(fontSize: 21),
                 ),
-              ),
-              const Gap.xl(),
-              SettingsCard(
-                reminder: vm.reminder,
-                swapAlert: vm.swapAlert,
-                onReminderChanged: vm.setReminder,
-                onSwapAlertChanged: vm.setSwapAlert,
-              ),
-              const Gap.lg(),
-              AppButton.secondary(
-                key: const Key('profile_sign_out'),
-                label: 'Sair da conta',
-                icon: Icons.logout,
-                isLoading: vm.isLoading,
-                onPressed: _confirmSignOut,
-              ),
-            ],
+                const Gap.xxs(),
+                Text(
+                  '${vm.user.email}\nColaboradora',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.semanticColors.muted,
+                  ),
+                ),
+                const Gap.xl(),
+                SettingsCard(
+                  reminder: vm.reminder,
+                  swapAlert: vm.swapAlert,
+                  onReminderChanged: vm.setReminder,
+                  onSwapAlertChanged: vm.setSwapAlert,
+                ),
+                const Gap.lg(),
+                AppButton.secondary(
+                  key: const Key('profile_sign_out'),
+                  label: 'Sair da conta',
+                  icon: Icons.logout,
+                  isLoading: vm.isLoading,
+                  onPressed: _confirmSignOut,
+                ),
+              ],
             ),
           ),
         );

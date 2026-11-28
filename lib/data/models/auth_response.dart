@@ -30,9 +30,9 @@ class AuthResponse {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'token': token,
-        'tokenType': tokenType,
-        'expiresIn': expiresIn,
-        'user': user.toJson(),
-      };
+    'token': token,
+    'tokenType': tokenType,
+    'expiresIn': expiresIn,
+    'user': user.toJson(),
+  };
 }

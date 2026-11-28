@@ -42,6 +42,8 @@ class _AttendanceViewState extends State<AttendanceView> {
                 clockLabel: vm.clockLabel,
                 entryLabel: vm.entryLabel,
                 workedLabel: vm.workedLabel,
+                locationLabel: vm.locationLabel,
+                breakLabel: vm.breakLabel,
                 onPause: vm.registerPause,
                 onExit: vm.registerExit,
               ),

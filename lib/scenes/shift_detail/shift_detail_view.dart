@@ -85,6 +85,7 @@ class _ShiftDetailViewState extends State<ShiftDetailView> {
                 start: shift.startTime,
                 end: shift.endTime,
                 color: statusColor,
+                progress: vm.progress,
               ),
               const Gap.xl(),
               const Divider(),
@@ -181,11 +182,13 @@ class _TimeRail extends StatelessWidget {
     required this.start,
     required this.end,
     required this.color,
+    required this.progress,
   });
 
   final String start;
   final String end;
   final Color color;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +216,7 @@ class _TimeRail extends StatelessWidget {
               ),
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
-                widthFactor: 0.75,
+                widthFactor: progress,
                 child: Container(
                   decoration: BoxDecoration(
                     color: color,

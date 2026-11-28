@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
 
-/// Animated CUCO mascot for the login scene.
+/// LEGACY (v3) mascot animation. Kept only for old tests/gallery; v4 uses
+/// [CucoLockupFloat] on the splash and never shows the bird elsewhere.
 ///
 /// The loop uses a continuous sine phase instead of `repeat(reverse: true)`:
 /// flapping, floating, tilt and speed lines stay smooth at the loop boundary.

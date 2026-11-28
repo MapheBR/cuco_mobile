@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../shared/shift_formatter.dart';
 import '../../data/models/shift.dart';
 import '../../data/services/shift_service.dart';
 import 'shift_detail_coordinator.dart';
@@ -29,6 +30,12 @@ class ShiftDetailViewModel extends ChangeNotifier {
   /// Toast shown after a successful confirmation.
   String? get successMessage => _successMessage;
   String? _successMessage;
+
+  /// How much of the shift has elapsed, used by the time rail.
+  double get progress => ShiftFormatter.timeFraction(
+        _shift.startTime,
+        _shift.endTime,
+      );
 
   void openSwap() => _coordinator.openSwap();
   void openAttendance() => _coordinator.openAttendance();

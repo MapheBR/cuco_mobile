@@ -34,7 +34,11 @@ class CucoToast extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFF9EE6C0), size: 20),
+            const Icon(
+              Icons.check_circle,
+              color: Color(0xFF6DD0A2),
+              size: 20,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(

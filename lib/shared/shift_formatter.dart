@@ -93,6 +93,24 @@ abstract final class ShiftFormatter {
     return minutes / 60;
   }
 
+  /// Fraction of a shift already elapsed (0..1) at [now].
+  static double timeFraction(
+    String start,
+    String end, {
+    DateTime? now,
+  }) {
+    final from = _parseTime(start);
+    final to = _parseTime(end);
+    if (from == null || to == null) return 0;
+    final current = now ?? DateTime.now();
+    final minutes = current.hour * 60 + current.minute;
+    var total = to - from;
+    if (total <= 0) total += 24 * 60;
+    var elapsed = minutes - from;
+    if (elapsed < 0) elapsed += 24 * 60;
+    return (elapsed / total).clamp(0.0, 1.0).toDouble();
+  }
+
   static int? _parseTime(String value) {
     final parts = value.split(':');
     if (parts.length != 2) return null;

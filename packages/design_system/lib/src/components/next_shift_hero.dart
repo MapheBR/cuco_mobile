@@ -130,6 +130,7 @@ class NextShiftHero extends StatelessWidget {
                     status: shift.status,
                     label: shift.statusLabel,
                     compact: true,
+                    onDark: true,
                   ),
                 ],
               ),

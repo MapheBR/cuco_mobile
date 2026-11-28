@@ -47,7 +47,7 @@ class AuthBackdrop extends StatelessWidget {
               flex: 8,
               fit: FlexFit.tight,
               child: Material(
-                color: Theme.of(context).colorScheme.surface,
+                color: AppColors.light.surface,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppRadius.xl),
                 ),

@@ -39,7 +39,8 @@ class ShiftListCard extends StatelessWidget {
                       Text(shift.title, style: theme.textTheme.titleSmall),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        '${shift.dateLabel} · ${shift.timeLabel}',
+                        '${shift.dateLabel}\n${shift.timeLabel}',
+                        maxLines: 2,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: context.semanticColors.muted,
                         ),

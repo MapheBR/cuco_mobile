@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Preference rows of the profile scene, including LGPD and help entries.
+/// Preference switches of the profile scene.
+///
+/// Rows without a real action were removed: a chevron that does nothing is
+/// worse than no row at all.
 class SettingsCard extends StatelessWidget {
   const SettingsCard({
     required this.reminder,
     required this.swapAlert,
     required this.onReminderChanged,
     required this.onSwapAlertChanged,
-    required this.onPrivacy,
-    required this.onHelp,
     super.key,
   });
 
@@ -16,8 +17,6 @@ class SettingsCard extends StatelessWidget {
   final bool swapAlert;
   final ValueChanged<bool> onReminderChanged;
   final ValueChanged<bool> onSwapAlertChanged;
-  final VoidCallback onPrivacy;
-  final VoidCallback onHelp;
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +33,6 @@ class SettingsCard extends StatelessWidget {
             value: swapAlert,
             title: const Text('Aviso de troca recebida'),
             onChanged: onSwapAlertChanged,
-          ),
-          const Divider(height: 1),
-          ListTile(
-            title: const Text('Privacidade e dados (LGPD)'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onPrivacy,
-          ),
-          const Divider(height: 1),
-          ListTile(
-            title: const Text('Ajuda e contato com o gestor'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onHelp,
           ),
         ],
       ),

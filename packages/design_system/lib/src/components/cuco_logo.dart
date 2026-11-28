@@ -6,10 +6,10 @@ import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
-/// CUCO wordmark: the mascot drawn as vector art plus the product name.
+/// LEGACY (v3): bird with a clock. Kept only for old tests and the gallery.
 ///
-/// No image asset or external package is needed — the mark is painted with
-/// the palette tokens. Set [onDark] to use the light variant on navy surfaces.
+/// The v4 brand rule says the complete lockup belongs to the splash only —
+/// use [CucoLockup] there and [CucoWordmark] on every other screen.
 class CucoLogo extends StatelessWidget {
   const CucoLogo({
     super.key,

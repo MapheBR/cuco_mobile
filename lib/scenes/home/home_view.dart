@@ -161,6 +161,7 @@ class _HomeViewState extends State<HomeView> {
                         child: ShiftTimelineTile(
                           key: Key('shift_tile_${shift.id}'),
                           shift: shift,
+                          isLast: shift == vm.shifts.last,
                           onTap: () => vm.openShift(shift.id),
                         ),
                       ),

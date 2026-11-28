@@ -2,6 +2,7 @@ import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/shift.dart';
+import '../../shared/shift_formatter.dart';
 import 'shifts_coordinator.dart';
 
 /// Filtered, week-grouped shift list state.
@@ -17,6 +18,24 @@ class ShiftsViewModel extends ChangeNotifier {
   ds.ShiftFilter get filter => _filter;
   String? get errorMessage => _errorMessage;
   List<Shift> get shifts => List<Shift>.unmodifiable(_shifts);
+  String get weekLabel => 'Semana de 28 nov';
+
+  /// Presentation-ready items — the View never builds DTOs.
+  List<ds.ShiftViewData> get items => _shifts.map(_toViewData).toList();
+
+  ds.ShiftViewData _toViewData(Shift shift) => ds.ShiftViewData(
+        id: shift.id,
+        title: shift.title,
+        sector: shift.sector,
+        dateLabel: ShiftFormatter.dateLabel(shift.date),
+        timeLabel: ShiftFormatter.timeRange(shift.startTime, shift.endTime),
+        statusLabel: shift.status.label,
+        status: switch (shift.status) {
+          ShiftStatus.confirmed => ds.ShiftStatus.confirmed,
+          ShiftStatus.pending => ds.ShiftStatus.pending,
+          ShiftStatus.cancelled => ds.ShiftStatus.cancelled,
+        },
+      );
 
   void load() {
     _shifts = <Shift>[
@@ -56,4 +75,13 @@ class ShiftsViewModel extends ChangeNotifier {
   }
 
   void openShift(Shift shift) => coordinator.openShiftDetail(shift);
+
+  void openShiftById(String id) {
+    for (final shift in _shifts) {
+      if (shift.id == id) {
+        coordinator.openShiftDetail(shift);
+        return;
+      }
+    }
+  }
 }

@@ -30,7 +30,7 @@ class CucoLockup extends StatelessWidget {
           SizedBox(
             width: markWidth,
             height: markWidth * 0.7,
-            child: CustomPaint(painter: const CucoMarkV4Painter()),
+            child: CustomPaint(painter: CucoMarkV4Painter(onDark: onDark)),
           ),
           SizedBox(width: width * 0.02),
           CucoWordmark(
@@ -45,7 +45,10 @@ class CucoLockup extends StatelessWidget {
 
 /// Paints the minimal bird in a 120x84 logical box.
 class CucoMarkV4Painter extends CustomPainter {
-  const CucoMarkV4Painter();
+  const CucoMarkV4Painter({this.onDark = true});
+
+  /// True for navy backgrounds; false for light surfaces.
+  final bool onDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -54,9 +57,11 @@ class CucoMarkV4Painter extends CustomPainter {
     canvas.save();
     canvas.scale(scaleX, scaleY);
 
-    final white = Paint()..color = Colors.white;
+    final white = Paint()
+      ..color = onDark ? Colors.white : AppColors.light.primary;
     final orange = Paint()..color = AppColors.light.accent;
-    final navy = Paint()..color = AppColors.light.primary;
+    final navy = Paint()
+      ..color = onDark ? AppColors.light.primary : Colors.white;
 
     // Wing speed lines.
     _bar(canvas, const Rect.fromLTWH(0, 24, 62, 9), white);
@@ -101,5 +106,6 @@ class CucoMarkV4Painter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CucoMarkV4Painter oldDelegate) => false;
+  bool shouldRepaint(covariant CucoMarkV4Painter oldDelegate) =>
+      oldDelegate.onDark != onDark;
 }

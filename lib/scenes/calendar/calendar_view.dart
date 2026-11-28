@@ -42,7 +42,8 @@ class _CalendarViewState extends State<CalendarView> {
               onPressed: vm.nextMonth,
             ),
           ],
-          body: Column(
+          body: SingleChildScrollView(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ShiftCalendar(
@@ -58,18 +59,9 @@ class _CalendarViewState extends State<CalendarView> {
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               const Gap.sm(),
-              ShiftListCard(
-                shift: ShiftViewData(
-                  id: 'shift-001',
-                  title: 'Recepção',
-                  sector: 'Turno da manhã',
-                  dateLabel: '28 nov',
-                  timeLabel: '08:00 – 16:00',
-                  statusLabel: 'Confirmada',
-                  status: ShiftStatus.confirmed,
-                ),
-              ),
+              ShiftListCard(shift: vm.selectedShift),
             ],
+            ),
           ),
         );
       },

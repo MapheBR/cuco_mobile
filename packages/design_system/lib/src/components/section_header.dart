@@ -36,12 +36,14 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (actionLabel != null)
-            GestureDetector(
-              onTap: onAction,
-              child: Text(
-                actionLabel!,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.primary,
+            Semantics(
+              button: true,
+              label: actionLabel,
+              child: SizedBox(
+                height: 44,
+                child: TextButton(
+                  onPressed: onAction,
+                  child: Text(actionLabel!),
                 ),
               ),
             ),

@@ -32,6 +32,19 @@ class CalendarViewModel extends ChangeNotifier {
         5: ds.ShiftStatus.pending,
       };
 
+  /// Shift of the selected day, supplied by the data layer.
+  ds.ShiftViewData get selectedShift => ds.ShiftViewData(
+        id: 'shift-001',
+        title: 'Recepção',
+        sector: 'Turno da manhã',
+        dateLabel: ShiftFormatter.dateLabel(
+          '${_month.year}-${_month.month.toString().padLeft(2, '0')}-${_selectedDay.toString().padLeft(2, '0')}',
+        ),
+        timeLabel: '08:00 – 16:00',
+        statusLabel: 'Confirmada',
+        status: ds.ShiftStatus.confirmed,
+      );
+
   void previousMonth() {
     _month = DateTime(_month.year, _month.month - 1);
     _selectedDay = 1;

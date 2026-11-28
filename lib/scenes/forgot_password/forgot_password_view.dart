@@ -41,7 +41,8 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   actionLabel: 'Voltar ao login',
                   onAction: vm.goToLogin,
                 )
-              : Column(
+              : SingleChildScrollView(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
@@ -69,6 +70,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       onPressed: vm.submit,
                     ),
                   ],
+                  ),
                 ),
         );
       },

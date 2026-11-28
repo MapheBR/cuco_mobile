@@ -14,6 +14,7 @@ Future<bool?> showCucoConfirmSheet({
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    showDragHandle: false, // the sheet draws its own handle below
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

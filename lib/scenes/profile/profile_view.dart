@@ -14,9 +14,6 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  bool _reminder = true;
-  bool _swapAlert = true;
-
   Future<void> _confirmSignOut() async {
     final confirmed = await showCucoConfirmSheet(
       context: context,
@@ -71,7 +68,7 @@ class _ProfileViewState extends State<ProfileView> {
               ),
               const Gap.xxs(),
               Text(
-                '${vm.user.email} · Colaboradora',
+                '${vm.user.email}\nColaboradora',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: context.semanticColors.muted,
@@ -79,14 +76,10 @@ class _ProfileViewState extends State<ProfileView> {
               ),
               const Gap.xl(),
               SettingsCard(
-                reminder: _reminder,
-                swapAlert: _swapAlert,
-                onReminderChanged: (value) =>
-                    setState(() => _reminder = value),
-                onSwapAlertChanged: (value) =>
-                    setState(() => _swapAlert = value),
-                onPrivacy: () {},
-                onHelp: () {},
+                reminder: vm.reminder,
+                swapAlert: vm.swapAlert,
+                onReminderChanged: vm.setReminder,
+                onSwapAlertChanged: vm.setSwapAlert,
               ),
               const Gap.lg(),
               AppButton.secondary(

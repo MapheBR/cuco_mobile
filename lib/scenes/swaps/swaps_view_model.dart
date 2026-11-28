@@ -33,6 +33,22 @@ class SwapsViewModel extends ChangeNotifier {
   bool get showHistory => _showHistory;
   String? get lastRequest => _lastRequest;
 
+  /// Candidates supplied by the coordinator/data layer, not by the View.
+  List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[
+        ds.SwapCandidate(
+          id: 'Carlos Mendes',
+          name: 'Carlos Mendes',
+          initials: 'CM',
+          available: true,
+        ),
+        ds.SwapCandidate(
+          id: 'Julia Santos',
+          name: 'Julia Santos',
+          initials: 'JS',
+          available: false,
+        ),
+      ];
+
   final List<SwapItem> _items = <SwapItem>[
     const SwapItem(
       id: 's1',

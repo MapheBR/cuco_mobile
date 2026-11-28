@@ -17,7 +17,13 @@ import 'scenes/swaps/swaps_factory.dart';
 import 'shared/app_navigator.dart';
 import 'shared/app_session.dart';
 
-void main() => runApp(const CucoApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Flutter Web draws a yellow focus ring around the root view on load.
+  // Touch mode keeps keyboard focus working without the visual artifact.
+  FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+  runApp(const CucoApp());
+}
 
 /// Root widget: identidade v4, splash-first flow and named routes used by
 /// every scene coordinator.
@@ -31,6 +37,10 @@ class CucoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+
+      // As wireframes v4 são claras. Sem isto, o tema segue o sistema
+      // operacional e o login/sheet abrem escuros (bug visualreportado).
+      themeMode: ThemeMode.light,
       navigatorKey: AppNavigator.key,
       initialRoute: '/splash',
       onGenerateInitialRoutes: (initialRoute) => [

@@ -14,12 +14,16 @@ class AttendanceClock extends StatelessWidget {
     required this.onPause,
     required this.onExit,
     super.key,
+    this.locationLabel = 'Local confirmado',
+    this.breakLabel = 'previsto 12:00',
   });
 
   /// Server time (not device time), e.g. "10:42".
   final String clockLabel;
   final String workedLabel;
   final String entryLabel;
+  final String locationLabel;
+  final String breakLabel;
   final VoidCallback onPause;
   final VoidCallback onExit;
 
@@ -29,7 +33,7 @@ class AttendanceClock extends StatelessWidget {
       label: 'Registro de ponto. $clockLabel. $workedLabel',
       child: Column(
         children: [
-          Text('Em turno · Recepção', style: Theme.of(context).textTheme.labelSmall),
+          Text('Em turno', style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: AppSpacing.md),
           Text(
             clockLabel,
@@ -39,19 +43,27 @@ class AttendanceClock extends StatelessWidget {
             ),
           ),
           Text(
-            '$entryLabel · $workedLabel',
+            entryLabel,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          Text(
+            workedLabel,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.lg),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.location_on, color: Color(0xFF1F7A52), size: 16),
+              Icon(
+                Icons.location_on,
+                color: AppColors.light.confirmed,
+                size: 16,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                'Local confirmado',
+                locationLabel,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFF1F7A52),
+                      color: AppColors.light.confirmed,
                     ),
               ),
             ],
@@ -59,18 +71,44 @@ class AttendanceClock extends StatelessWidget {
           const Divider(),
           const SizedBox(height: AppSpacing.sm),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Entrada', style: Theme.of(context).textTheme.bodySmall),
-              Text(entryLabel, style: Theme.of(context).textTheme.titleSmall),
+              Flexible(
+                child: Text(
+                  'Entrada',
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  entryLabel,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Pausa (almoço)', style: Theme.of(context).textTheme.bodySmall),
-              Text('previsto 12:00', style: Theme.of(context).textTheme.bodySmall),
+              Flexible(
+                child: Text(
+                  'Pausa (almoço)',
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  breakLabel,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -79,8 +117,8 @@ class AttendanceClock extends StatelessWidget {
             child: OutlinedButton(
               onPressed: onPause,
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFB42E2E),
-                side: const BorderSide(color: Color(0xFFB42E2E)),
+                foregroundColor: AppColors.light.cancelled,
+                side: BorderSide(color: AppColors.light.cancelled),
                 shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
               ),
               child: const Text('Registrar pausa'),

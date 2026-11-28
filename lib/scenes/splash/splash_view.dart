@@ -38,9 +38,13 @@ class _SplashViewState extends State<SplashView> {
           duration: widget.viewModel.duration,
           curve: Curves.easeOutCubic,
           builder: (context, value, _) {
+            final reduceMotion = MediaQuery.disableAnimationsOf(context);
             return Semantics(
               label: 'Carregando CUCO',
-              child: CucoSplash(progress: value),
+              child: CucoSplash(
+                progress: value,
+                isFloating: !reduceMotion,
+              ),
             );
           },
         );

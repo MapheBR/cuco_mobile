@@ -40,17 +40,18 @@ class _NotificationsViewState extends State<NotificationsView> {
               child: const Text('Marcar lidas'),
             ),
           ],
-          body: Column(
-            children: [
-              for (final notice in vm.notices)
-                NotificationTile(
-                  key: Key('notice_${notice.id}'),
-                  icon: notice.icon,
-                  title: notice.title,
-                  subtitle: notice.subtitle,
-                  unread: notice.unread,
-                ),
-            ],
+          body: ListView.builder(
+            itemCount: vm.notices.length,
+            itemBuilder: (context, index) {
+              final notice = vm.notices[index];
+              return NotificationTile(
+                key: Key('notice_${notice.id}'),
+                icon: notice.icon,
+                title: notice.title,
+                subtitle: notice.subtitle,
+                unread: notice.unread,
+              );
+            },
           ),
         );
       },

@@ -85,9 +85,9 @@ class _DayCell extends StatelessWidget {
     if (day < 1 || day > daysInMonth) return const SizedBox(height: 44);
 
     final color = switch (status) {
-      ShiftStatus.confirmed => const Color(0xFF1F7A52),
-      ShiftStatus.pending => const Color(0xFFFF7A00),
-      ShiftStatus.cancelled => AppColors.light.primary,
+      ShiftStatus.confirmed => AppColors.light.confirmed,
+      ShiftStatus.pending => AppColors.light.accent,
+      ShiftStatus.cancelled => AppColors.light.cancelled,
       null => null,
     };
 
@@ -115,7 +115,7 @@ class _DayCell extends StatelessWidget {
                 child: Text(
                   '$day',
                   style: textStyle?.copyWith(
-                    color: selected ? Colors.white : null,
+                    color: selected ? AppColors.light.onPrimary : null,
                     fontWeight: selected ? FontWeight.w700 : null,
                   ),
                 ),

@@ -23,20 +23,7 @@ class _SwapsViewState extends State<SwapsView> {
   Future<void> _requestSwap() async {
     final id = await showSwapRequestSheet(
       context: context,
-      candidates: const [
-        SwapCandidate(
-          id: 'Carlos Mendes',
-          name: 'Carlos Mendes',
-          initials: 'CM',
-          available: true,
-        ),
-        SwapCandidate(
-          id: 'Julia Santos',
-          name: 'Julia Santos',
-          initials: 'JS',
-          available: false,
-        ),
-      ],
+      candidates: widget.viewModel.candidates,
     );
     if (!mounted) return;
     widget.viewModel.requestSwap(id);
@@ -56,10 +43,11 @@ class _SwapsViewState extends State<SwapsView> {
             tooltip: 'Solicitar troca',
             child: const Icon(Icons.add),
           ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          body: ListView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             children: [
-              Row(
+              Wrap(
+                spacing: AppSpacing.sm,
                 children: [
                   FilterChip(
                     key: const Key('swaps_active'),
@@ -67,7 +55,6 @@ class _SwapsViewState extends State<SwapsView> {
                     selected: !vm.showHistory,
                     onSelected: (_) => vm.setHistory(false),
                   ),
-                  const Gap.sm(),
                   FilterChip(
                     key: const Key('swaps_history'),
                     label: const Text('Histórico'),

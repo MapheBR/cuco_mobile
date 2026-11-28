@@ -22,18 +22,44 @@ Future<String?> showSwapRequestSheet({
   required BuildContext context,
   required List<SwapCandidate> candidates,
 }) {
-  final selected = ValueNotifier<String?>(
-    candidates.where((c) => c.available).firstOrNull?.id,
-  );
-
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: false,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (context) => SafeArea(
+    builder: (context) => _SwapSheet(candidates: candidates),
+  );
+}
+
+class _SwapSheet extends StatefulWidget {
+  const _SwapSheet({required this.candidates});
+
+  final List<SwapCandidate> candidates;
+
+  @override
+  State<_SwapSheet> createState() => _SwapSheetState();
+}
+
+class _SwapSheetState extends State<_SwapSheet> {
+  String? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final candidate in widget.candidates) {
+      if (candidate.available) {
+        _selected = candidate.id;
+        break;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -55,56 +81,51 @@ Future<String?> showSwapRequestSheet({
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),
-            ValueListenableBuilder<String?>(
-              valueListenable: selected,
-              builder: (context, value, _) => Column(
-                children: [
-                  for (final candidate in candidates)
-                    ListTile(
-                      onTap: candidate.available
-                          ? () => selected.value = candidate.id
-                          : null,
-                      title: Text(candidate.name),
-                      subtitle: Text(
-                        candidate.available ? 'Disponível' : 'Conflito no dia',
-                      ),
-                      trailing: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: value == candidate.id
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outline,
-                            width: 2,
-                          ),
-                        ),
-                        child: value == candidate.id
-                            ? Center(
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              )
-                            : null,
-                      ),
+            for (final candidate in widget.candidates)
+              ListTile(
+                selected: _selected == candidate.id,
+                onTap: candidate.available
+                    ? () => setState(() => _selected = candidate.id)
+                    : null,
+                title: Text(candidate.name),
+                subtitle: Text(
+                  candidate.available ? 'Disponível' : 'Conflito no dia',
+                ),
+                trailing: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _selected == candidate.id
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outline,
+                      width: 2,
                     ),
-                ],
+                  ),
+                  child: _selected == candidate.id
+                      ? Center(
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
               ),
-            ),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
-              onPressed: () => Navigator.pop(context, selected.value),
+              onPressed:
+                  _selected == null ? null : () => Navigator.pop(context, _selected),
               child: const Text('Enviar solicitação'),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

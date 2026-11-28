@@ -17,6 +17,21 @@ class ProfileViewModel extends ChangeNotifier {
   final ProfileCoordinator _coordinator;
 
   bool _isLoading = false;
+  bool _reminder = true;
+  bool _swapAlert = true;
+
+  bool get reminder => _reminder;
+  bool get swapAlert => _swapAlert;
+
+  void setReminder(bool value) {
+    _reminder = value;
+    notifyListeners();
+  }
+
+  void setSwapAlert(bool value) {
+    _swapAlert = value;
+    notifyListeners();
+  }
 
   User get user => _user;
   bool get isLoading => _isLoading;

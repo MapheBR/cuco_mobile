@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_typography.dart';
 
 /// The CUCO name only — no mascot.
 ///
@@ -24,18 +25,17 @@ class CucoWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved =
         color ?? (onDark ? Colors.white : AppColors.light.primary);
-    return Semantics(
-      label: 'CUCO',
-      child: Text(
-        'CUCO',
-        style: TextStyle(
-          fontFamily: 'Arial Rounded MT Bold',
-          fontSize: fontSize,
-          fontWeight: FontWeight.w900,
-          letterSpacing: fontSize * 0.06,
-          color: resolved,
-          height: 1,
-        ),
+    // Plain Text is already announced by screen readers. Wrapping it in an
+    // extra Semantics node makes it focusable on Flutter Web and draws the
+    // yellow focus underline over the wordmark.
+    return Text(
+      'CUCO',
+      style: AppTypography.titleLarge.copyWith(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w900,
+        letterSpacing: fontSize * 0.06,
+        color: resolved,
+        height: 1,
       ),
     );
   }

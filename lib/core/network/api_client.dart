@@ -10,6 +10,15 @@ import 'api_exception.dart';
 /// Services receive this client by injection, so ViewModel tests never open a
 /// socket.
 class ApiClient {
+  /// Callback global para 401 em rotas autenticadas. Configurado no boot;
+  /// nulo em testes e em clientes que não representam a sessão do app.
+  static void Function()? onUnauthorized;
+
+  static const Set<String> _publicAuthPaths = <String>{
+    '/auth/login',
+    '/auth/forgot-password',
+  };
+
   ApiClient({required this.baseUrl, http.Client? httpClient, this.token})
     : _http = httpClient ?? http.Client();
 
@@ -85,6 +94,10 @@ class ApiClient {
       final decoded = jsonDecode(response.body);
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
       return <String, dynamic>{'data': decoded};
+    }
+
+    if (response.statusCode == 401 && !_publicAuthPaths.contains(path)) {
+      onUnauthorized?.call();
     }
 
     Object? decoded;

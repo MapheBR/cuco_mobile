@@ -9,7 +9,6 @@ import 'package:cuco_mobile/scenes/login/login_view_model.dart';
 import 'package:cuco_mobile/scenes/login/server_login.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 class _LoginCoord implements LoginCoordinator {
   @override
   void goToHome(User user, String token) {}

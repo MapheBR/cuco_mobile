@@ -36,6 +36,26 @@ class _LoginViewState extends State<LoginView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AuthHeadline(),
+                if (vm.notice != null) ...[
+                  const Gap.lg(),
+                  Container(
+                    key: const Key('session_expired_notice'),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: AppRadius.mdAll,
+                    ),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        vm.notice!,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const Gap.xl(),
                 AppTextField(
                   key: const Key('login_email'),

@@ -179,7 +179,7 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **90 testes do app + 56 testes do Design System passando**, mais **1 E2E** (`integration_test/app_test.dart`). Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo, ViewModels com dados reais, persistência de sessão e estados v6. Token JWT fica **somente** no `flutter_secure_storage`; `shared_preferences` guarda apenas o último e-mail. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima.
+Estado atual: **`flutter analyze` sem issues** e **95 testes do app + 56 testes do Design System passando**, mais **1 E2E** (`integration_test/app_test.dart`). Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo, ViewModels com dados reais, persistência de sessão, expiração por 401 e estados v6. Token JWT fica **somente** no `flutter_secure_storage`; `shared_preferences` guarda apenas o último e-mail. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima.
 
 ### Teste E2E (fluxo crítico)
 
@@ -190,6 +190,51 @@ flutter test integration_test/app_test.dart -d flutter-tester \
 ```
 
 O E2E usa storages em memória (injeção em `main()`) e o MockServer real: Login → Home → Registrar ponto. Web e desktop exigem recursos de plataforma não disponíveis neste ambiente; `flutter-tester` é o alvo suportado.
+
+### Teste manual da persistência de sessão (professor)
+
+O E2E **não** exercita o plugin `flutter_secure_storage` (usa storages em memória). Para validar o plugin de verdade, faça o passo a passo abaixo.
+
+**Preparação (uma vez):**
+
+```sh
+cd mock_server && npm start          # deixe esta janela aberta
+```
+
+**Chrome (Web):**
+
+1. Na raiz do projeto:
+   ```sh
+   flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+   ```
+2. Entre com `ana@cuco.com.br` / `cuco123`. Confirme que a Home abre.
+3. Pressione **F5** (ou Ctrl+R). Resultado esperado: a app abre **direto na Home**, sem splash e sem pedir login.
+4. Abra DevTools (F12) → **Application → Storage → Local Storage → http://localhost:8080**. O token fica em uma chave `flutter.SecureStorage...` cifrada. **Não** deve existir nenhuma chave com o JWT em claro (nem em `shared_preferences`/`Local Storage`).
+5. No app, va em **Perfil → Sair da conta → Confirmar**. Pressione **F5**. Resultado esperado: tela de login.
+6. (Opcional) Para simular token expirado: altere `mock_server/server.js` temporariamente para devolver 401 em `GET /me`, reinicie o servidor e dê F5. Resultado esperado: login com o aviso **"Sessão expirada, faça login novamente."**
+
+**Emulador Android:**
+
+1. Inicie um emulador e confirme com `adb devices`.
+2. Descubra o ID (`adb devices`) e rode:
+   ```sh
+   flutter run -d <id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+   ```
+3. Entre com as mesmas credenciais.
+4. Force o encerramento e reabra:
+   ```sh
+   adb shell am force-stop com.example.carteira_digital
+   adb shell monkey -p com.example.carteira_digital -c android.intent.category.LAUNCHER 1
+   ```
+   Resultado esperado: Home direto, sem login.
+5. No Perfil, saia da conta, force o encerramento novamente e reabra: deve aparecer o login.
+6. Para inspecionar o storage seguro (Android 11+ com depuração):
+   ```sh
+   adb shell run-as com.example.carteira_digital ls -R files | grep -i secure
+   ```
+   O arquivo existe e não contém o token em texto plano.
+
+**Bloqueio por 5 tentativas:** faça 5 logins com senha errada no MockServer; o 5º responde `423 too_many_attempts` e a tela mostra o aviso de bloqueio por 60 s.
 
 Ver [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) e [`docs/SPRINT-2-PLANO.md`](docs/SPRINT-2-PLANO.md).
 

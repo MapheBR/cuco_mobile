@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -43,6 +45,17 @@ Future<void> main({
     auth: HttpAuthService(ApiClient(baseUrl: AppConfig.baseUrl)),
   ).restore();
   if (restored != null) appSession.value = restored;
+
+  // Qualquer 401 em rota autenticada encerra a sessão e volta ao login.
+  ApiClient.onUnauthorized = () {
+    if (appSession.value == null) return;
+    unawaited(SessionManager.clear());
+    sessionNotice.value = kSessionExpiredMessage;
+    final navigator = AppNavigator.key.currentState;
+    if (navigator != null) {
+      navigator.pushNamedAndRemoveUntil('/login', (_) => false);
+    }
+  };
 
   runApp(CucoApp(initialRoute: restored != null ? '/main' : '/splash'));
 }

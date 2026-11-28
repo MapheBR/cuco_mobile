@@ -21,7 +21,10 @@ class SessionBootstrap {
       final user = await auth.currentUser(token: token);
       return AppSession(user: user, token: token);
     } on ApiException catch (error) {
-      if (error.isUnauthorized) await storage.clear();
+      if (error.isUnauthorized) {
+        await storage.clear();
+        sessionNotice.value = kSessionExpiredMessage;
+      }
       return null;
     } catch (_) {
       return null;

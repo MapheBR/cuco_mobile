@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../shared/app_session.dart';
 import 'login_coordinator.dart';
 import 'server_login.dart';
 
@@ -11,7 +12,15 @@ import 'server_login.dart';
 /// Injected dependencies keep the ViewModel testable without network or
 /// widget tree — the same pattern started in class.
 class LoginViewModel extends ChangeNotifier {
-  LoginViewModel({required this._serverLogin, required this._coordinator});
+  LoginViewModel({required this._serverLogin, required this._coordinator}) {
+    _notice = sessionNotice.value;
+    sessionNotice.addListener(_onNoticeChanged);
+  }
+
+  void _onNoticeChanged() {
+    _notice = sessionNotice.value;
+    notifyListeners();
+  }
 
   final ServerLogin _serverLogin;
   final LoginCoordinator _coordinator;
@@ -21,6 +30,7 @@ class LoginViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isLocked = false;
   String? _errorMessage;
+  String? _notice;
   String? _emailError;
   String? _passwordError;
 
@@ -30,6 +40,8 @@ class LoginViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get emailError => _emailError;
   String? get passwordError => _passwordError;
+  String? get notice => _notice;
+
   bool get canSubmit => !_isLoading && !_isLocked;
 
   /// True after repeated failures: v6 exige aviso de bloqueio temporário.
@@ -74,6 +86,7 @@ class LoginViewModel extends ChangeNotifier {
       );
       _isLoading = false;
       notifyListeners();
+      sessionNotice.value = null;
       _coordinator.goToHome(response.user, response.token);
     } on ApiException catch (error) {
       _isLoading = false;
@@ -101,5 +114,11 @@ class LoginViewModel extends ChangeNotifier {
     if (value.isEmpty) return 'Informe sua senha.';
     if (value.length < 6) return 'A senha deve ter pelo menos 6 caracteres.';
     return null;
+  }
+
+  @override
+  void dispose() {
+    sessionNotice.removeListener(_onNoticeChanged);
+    super.dispose();
   }
 }

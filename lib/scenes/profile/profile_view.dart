@@ -1,6 +1,8 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/app_navigation_bar.dart';
+import '../../shared/main_tab_coordinator.dart';
 import 'profile_view_model.dart';
 
 /// Profile scene v4: name only, preference switches and a confirmed sign-out.
@@ -42,6 +44,11 @@ class _ProfileViewState extends State<ProfileView> {
 
         return AppScaffold(
           title: 'Perfil',
+          bottom: AppNavigationBar(
+            key: const Key('profile_navigation'),
+            selectedIndex: MainTabs.profile,
+            onDestinationSelected: vm.openTab,
+          ),
           leading: IconButton(
             key: const Key('profile_back'),
             icon: const Icon(Icons.arrow_back),

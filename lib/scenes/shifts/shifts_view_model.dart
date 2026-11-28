@@ -2,6 +2,7 @@ import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/shift.dart';
+import '../../shared/main_tab_coordinator.dart';
 import '../../shared/shift_formatter.dart';
 import 'shifts_coordinator.dart';
 
@@ -75,6 +76,7 @@ class ShiftsViewModel extends ChangeNotifier {
   }
 
   void openShift(Shift shift) => coordinator.openShiftDetail(shift);
+  void openTab(int index) => const MainTabCoordinator().open(index);
 
   void openShiftById(String id) {
     for (final shift in _shifts) {

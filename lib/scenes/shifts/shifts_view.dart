@@ -1,6 +1,8 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/app_navigation_bar.dart';
+import '../../shared/main_tab_coordinator.dart';
 import 'shifts_view_model.dart';
 
 /// "Minhas escalas": filter chips and cards grouped by week. Scrollable so
@@ -35,6 +37,11 @@ class _ShiftsViewState extends State<ShiftsView> {
         final vm = widget.viewModel;
         return AppScaffold(
           title: 'Minhas escalas',
+          bottom: AppNavigationBar(
+            key: const Key('shifts_navigation'),
+            selectedIndex: MainTabs.shifts,
+            onDestinationSelected: vm.openTab,
+          ),
           body: ListView(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             children: [

@@ -8,6 +8,7 @@ import '../../data/models/shift_summary.dart';
 import '../../data/models/user.dart';
 import '../../data/services/auth_service.dart';
 import '../../data/services/shift_service.dart';
+import '../../shared/main_tab_coordinator.dart';
 import '../../shared/shift_formatter.dart';
 import 'home_coordinator.dart';
 
@@ -54,6 +55,7 @@ class HomeViewModel extends ChangeNotifier {
   bool get isOnShift => false;
 
   void openCalendar() => _coordinator.openCalendar();
+  void openTab(int index) => const MainTabCoordinator().open(index);
   void openShifts() => _coordinator.openShifts();
   void openSwaps() => _coordinator.openSwaps();
   void openNotifications() => _coordinator.openNotifications();

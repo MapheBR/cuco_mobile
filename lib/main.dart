@@ -1,8 +1,16 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/bootstrap/session_bootstrap.dart';
+import 'core/config/app_config.dart';
+import 'core/network/api_client.dart';
 import 'data/models/shift.dart';
 import 'data/models/user.dart';
+import 'data/services/auth_service.dart';
+import 'data/services/preferences_storage.dart';
+import 'data/services/session_storage.dart';
 import 'scenes/attendance/attendance_factory.dart';
 import 'scenes/calendar/calendar_factory.dart';
 import 'scenes/forgot_password/forgot_password_factory.dart';
@@ -14,13 +22,38 @@ import 'shared/app_navigator.dart';
 import 'shared/app_session.dart';
 import 'shared/main_shell.dart';
 import 'shared/main_tab_coordinator.dart';
+import 'shared/session_manager.dart';
 
-void main() => runApp(const CucoApp());
+/// Inicializa o storage real e restaura a sessão antes de renderizar.
+/// Com token válido o app abre direto na Home; sem token, na splash.
+Future<void> main({
+  SessionStorage? sessionStorage,
+  PreferencesStorage? preferencesStorage,
+}) async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  SessionManager.storage =
+      sessionStorage ?? SecureSessionStorage(const FlutterSecureStorage());
+  SessionManager.preferences =
+      preferencesStorage ??
+      SharedPreferencesStorage(await SharedPreferences.getInstance());
+
+  final restored = await SessionBootstrap(
+    storage: SessionManager.storage,
+    auth: HttpAuthService(ApiClient(baseUrl: AppConfig.baseUrl)),
+  ).restore();
+  if (restored != null) appSession.value = restored;
+
+  runApp(CucoApp(initialRoute: restored != null ? '/main' : '/splash'));
+}
 
 /// Root widget: identidade v4, splash-first flow and named routes used by
 /// every scene coordinator.
 class CucoApp extends StatelessWidget {
-  const CucoApp({super.key});
+  const CucoApp({super.key, this.initialRoute = '/splash'});
+
+  /// Rota inicial decidida pelo bootstrap: `/main` com sessão, `/splash` sem.
+  final String initialRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +67,7 @@ class CucoApp extends StatelessWidget {
       // operacional e o login/sheet abrem escuros (bug visualreportado).
       themeMode: ThemeMode.light,
       navigatorKey: AppNavigator.key,
-      initialRoute: '/splash',
-      onGenerateInitialRoutes: (initialRoute) => [
-        MaterialPageRoute<void>(builder: (_) => SplashFactory.make()),
-      ],
+      initialRoute: initialRoute,
       routes: <String, WidgetBuilder>{
         '/splash': (_) => SplashFactory.make(),
         '/login': (_) => LoginFactory.make(),

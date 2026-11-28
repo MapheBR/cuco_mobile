@@ -41,8 +41,8 @@ O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/0
 | Cena | Arquivos | O que faz |
 |---|---|---|
 | Splash | `lib/scenes/splash/` | **Logo oficial completa** flutuando + progresso; com sessão, abre o Início |
-| Login | `lib/scenes/login/` | **Logo oficial completa**, campos com rótulo, "Esqueci minha senha" |
-| Recuperar senha | `lib/scenes/forgot_password/` | Envio real de link (`POST /auth/forgot-password`), resposta neutra |
+| Login | `lib/scenes/login/` | **Logo oficial completa**, campos com rótulo, bloqueio após 5 tentativas |
+| Recuperar senha | `lib/scenes/forgot_password/` | Envio real de link + tela "Verifique seu e-mail" com reenvio em 45 s |
 | Início | `lib/scenes/home/` | Próximo turno, atalhos, stat bar, sino real e 4 abas em casca persistente |
 | Calendário | `lib/scenes/calendar/` | Visão mensal com marcadores vindos da API; toque abre o detalhe |
 | Escalas | `lib/scenes/shifts/` | Lista da API com filtros aplicados e agrupamento por semana |
@@ -179,7 +179,19 @@ cd packages/design_system && flutter analyze && flutter test
 cd packages/design_system/example && flutter analyze
 ```
 
-Estado atual: **`flutter analyze` sem issues** e **81 testes do app + 56 testes do Design System passando**. Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo e ViewModels com dados reais. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima. Ver [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) para o estado de cada fase.
+Estado atual: **`flutter analyze` sem issues** e **90 testes do app + 56 testes do Design System passando**, mais **1 E2E** (`integration_test/app_test.dart`). Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo, ViewModels com dados reais, persistência de sessão e estados v6. Token JWT fica **somente** no `flutter_secure_storage`; `shared_preferences` guarda apenas o último e-mail. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima.
+
+### Teste E2E (fluxo crítico)
+
+```sh
+cd mock_server && npm start
+flutter test integration_test/app_test.dart -d flutter-tester \
+  --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+
+O E2E usa storages em memória (injeção em `main()`) e o MockServer real: Login → Home → Registrar ponto. Web e desktop exigem recursos de plataforma não disponíveis neste ambiente; `flutter-tester` é o alvo suportado.
+
+Ver [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) e [`docs/SPRINT-2-PLANO.md`](docs/SPRINT-2-PLANO.md).
 
 **Identidade v4:** a arte oficial da marca (pássaro + wordmark `cuco`) vem de `packages/design_system/assets/brand/` e aparece na splash e na entrada do app; nas telas internas, apenas o wordmark. A logo é sempre a mesma — as formas não são redesenhadas em `CustomPainter` e a tipografia não depende de fonte instalada. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
 
@@ -200,7 +212,8 @@ Estado atual: **`flutter analyze` sem issues** e **81 testes do app + 56 testes 
 | [`docs/PADROES-PROJETO.md`](docs/PADROES-PROJETO.md) | **Referência atual:** MVVM, Factory/Coordinator, DI, testes, segurança e Git |
 | [`docs/WIREFRAMES.md`](docs/WIREFRAMES.md) | **Índice:** v4/v6, 22 telas e mapa tela → arquivo → status |
 | [`docs/wireframes-v6.html`](docs/wireframes-v6.html) | **Wireframes v6** (22 telas/estados, padrões de experiência) |
-| [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) | Análise ECC, auditoria do protótipo e plano do sprint funcional |
+| [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) | Análise ECC, auditoria do protótipo e plano do Sprint 1 |
+| [`docs/SPRINT-2-PLANO.md`](docs/SPRINT-2-PLANO.md) | Plano do Sprint 2: sessão persistida, E2E e estados v6 |
 | `.opencode/skills/frontend-design/SKILL.md` | Skill de design visual aplicada na reforma |
 
 ---

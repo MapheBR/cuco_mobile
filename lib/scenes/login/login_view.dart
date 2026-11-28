@@ -56,6 +56,18 @@ class _LoginViewState extends State<LoginView> {
                   autofillHints: const [AutofillHints.password],
                   onChanged: vm.onPasswordChanged,
                 ),
+                if (vm.isLocked) ...[
+                  const Gap.sm(),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      'Bloqueio temporário: aguarde alguns minutos antes de tentar novamente.',
+                      key: const Key('login_lockout'),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: semantic.cancelled),
+                    ),
+                  ),
+                ],
                 if (vm.errorMessage != null) ...[
                   const Gap.md(),
                   Semantics(

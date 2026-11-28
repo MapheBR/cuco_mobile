@@ -62,9 +62,9 @@ Status segundo a auditoria em [`ANALISE-ECC-PROTOTIPO.md`](ANALISE-ECC-PROTOTIPO
 | 01 | Splash | `lib/scenes/splash/splash_view.dart` | **Real** — animação + decisão por sessão |
 | 01b | Splash estático | `packages/design_system/lib/src/components/cuco_splash.dart` | Real — `MediaQuery.disableAnimationsOf` |
 | 02 | Login | `lib/scenes/login/login_view.dart` | **Real** — `POST /auth/login` |
-| 02b | Login com erro | `login_view_model.dart` + `AppTextField.errorText` | **Real** (mensagem genérica; sem bloqueio após 5 tentativas) |
+| 02b | Login com erro | `login_view_model.dart` + `AppTextField.errorText` | **Real** (mensagem genérica + bloqueio após 5 tentativas) |
 | 03 | Recuperar senha | `lib/scenes/forgot_password/` | **Real** — `POST /auth/forgot-password` |
-| 04 | Link enviado | `forgot_password_view.dart` | **Real** — confirmação neutra da API |
+| 04 | Link enviado | `lib/scenes/forgot_password/link_sent_view.dart` | **Real** — tela própria com reenvio em 45 s |
 | 05 | Início | `lib/scenes/home/home_view.dart` | **Real** — lista/resumo, sino e ponto vivos |
 | 06 | Calendário | `lib/scenes/calendar/` | **Real** — marcadores vindos da API, card abre detalhe |
 | 07 | Escalas | `lib/scenes/shifts/` | **Real** — lista da API com filtros |

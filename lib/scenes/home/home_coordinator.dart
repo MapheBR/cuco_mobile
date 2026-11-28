@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import '../../data/models/shift.dart';
 import '../../data/models/user.dart';
 import '../../shared/app_navigator.dart';
+import '../../shared/session_manager.dart';
 
 /// Navigation out of the dashboard scene (v4: four tabs + shortcuts).
 abstract interface class HomeCoordinator {
@@ -35,6 +38,7 @@ class DefaultHomeCoordinator implements HomeCoordinator {
 
   @override
   void goToLogin() {
+    unawaited(SessionManager.clear());
     AppNavigator.key.currentState?.pushNamedAndRemoveUntil(
       '/login',
       (_) => false,

@@ -6,7 +6,7 @@ import '../models/user.dart';
 abstract interface class AuthService {
   Future<AuthResponse> login({required String email, required String password});
 
-  Future<User> currentUser();
+  Future<User> currentUser({String? token});
 
   Future<void> logout();
 }
@@ -30,8 +30,9 @@ class HttpAuthService implements AuthService {
   }
 
   @override
-  Future<User> currentUser() async {
-    final body = await _client.get('/me');
+  Future<User> currentUser({String? token}) async {
+    final client = token == null ? _client : _client.withToken(token);
+    final body = await client.get('/me');
     return User.fromJson(body);
   }
 

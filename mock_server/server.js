@@ -13,6 +13,11 @@ const user = {
 };
 const password = 'cuco123';
 const token = 'mock-jwt-user-1';
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_WINDOW_MS = 60 * 1000;
+
+// Tentativas por e-mail: reiniciam após a janela de bloqueio.
+const failedAttempts = new Map();
 
 // Estado do protótipo: notificações, trocas, ponto e preferências.
 const notifications = [
@@ -271,8 +276,25 @@ async function route(req, res) {
       return fail(res, 422, 'validation_error', 'E-mail ou senha inválidos.');
     }
     if (body.email.toLowerCase() !== user.email || body.password !== password) {
+      const email = body.email.toLowerCase();
+      const now = Date.now();
+      let attempt = failedAttempts.get(email);
+      if (attempt == null || now - attempt.firstAt > LOCKOUT_WINDOW_MS) {
+        attempt = { count: 0, firstAt: now };
+      }
+      attempt.count += 1;
+      failedAttempts.set(email, attempt);
+      if (attempt.count >= MAX_LOGIN_ATTEMPTS) {
+        return fail(
+          res,
+          423,
+          'too_many_attempts',
+          'Muitas tentativas. Tente novamente em alguns minutos.',
+        );
+      }
       return fail(res, 401, 'invalid_credentials', 'E-mail ou senha incorretos.');
     }
+    failedAttempts.delete(body.email.toLowerCase());
     return send(res, 200, {
       token,
       tokenType: 'Bearer',

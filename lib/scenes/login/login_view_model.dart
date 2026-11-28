@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_exception.dart';
@@ -17,6 +19,7 @@ class LoginViewModel extends ChangeNotifier {
   String _email = '';
   String _password = '';
   bool _isLoading = false;
+  bool _isLocked = false;
   String? _errorMessage;
   String? _emailError;
   String? _passwordError;
@@ -27,7 +30,10 @@ class LoginViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get emailError => _emailError;
   String? get passwordError => _passwordError;
-  bool get canSubmit => !_isLoading;
+  bool get canSubmit => !_isLoading && !_isLocked;
+
+  /// True after repeated failures: v6 exige aviso de bloqueio temporário.
+  bool get isLocked => _isLocked;
 
   /// Delegate password recovery navigation to the coordinator.
   void goToForgotPassword() => _coordinator.goToForgotPassword();
@@ -71,6 +77,9 @@ class LoginViewModel extends ChangeNotifier {
       _coordinator.goToHome(response.user, response.token);
     } on ApiException catch (error) {
       _isLoading = false;
+      if (error.statusCode == 423 || error.code == 'too_many_attempts') {
+        _isLocked = true;
+      }
       _errorMessage = error.message;
       notifyListeners();
     } catch (_) {

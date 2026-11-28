@@ -84,7 +84,7 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<User> currentUser() async {
+  Future<User> currentUser({String? token}) async {
     currentUserCalls++;
     if (error != null) throw error!;
     return fakeUser;

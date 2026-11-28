@@ -17,6 +17,9 @@ class ApiClient {
   final String? token;
   final http.Client _http;
 
+  ApiClient withToken(String token) =>
+      ApiClient(baseUrl: baseUrl, token: token, httpClient: _http);
+
   Uri _uri(String path, [Map<String, String>? query]) {
     final base = baseUrl.endsWith('/')
         ? baseUrl.substring(0, baseUrl.length - 1)

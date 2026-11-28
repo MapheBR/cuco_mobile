@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import '../../shared/app_navigator.dart';
+import '../../shared/session_manager.dart';
 
 /// Navegação fora da cena de perfil.
 abstract interface class ProfileCoordinator {
@@ -11,6 +14,7 @@ class DefaultProfileCoordinator implements ProfileCoordinator {
 
   @override
   void goToLogin() {
+    unawaited(SessionManager.clear());
     AppNavigator.key.currentState?.pushNamedAndRemoveUntil(
       '/login',
       (_) => false,

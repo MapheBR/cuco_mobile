@@ -2,6 +2,7 @@ import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'forgot_password_view_model.dart';
+import 'link_sent_view.dart';
 
 /// Password recovery scene with a neutral confirmation message.
 class ForgotPasswordView extends StatefulWidget {
@@ -35,11 +36,12 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             onPressed: vm.back,
           ),
           body: vm.sent
-              ? StateView.empty(
-                  message:
-                      'Se houver uma conta para ${vm.email}, o link chega em alguns minutos.',
-                  actionLabel: 'Voltar ao login',
-                  onAction: vm.goToLogin,
+              ? LinkSentView(
+                  key: const Key('link_sent_view'),
+                  email: vm.sentEmail,
+                  resendIn: vm.resendIn,
+                  onResend: vm.resend,
+                  onBackToLogin: vm.goToLogin,
                 )
               : SingleChildScrollView(
                   child: Column(

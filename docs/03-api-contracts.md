@@ -1,6 +1,6 @@
-﻿# 03 â€” Contratos da API (CUCO)
+﻿# 03 — Contratos da API (CUCO)
 
-**Base URL:** `http://localhost:3000/api/v1` (desktop) Â· `http://10.0.2.2:3000/api/v1` (emulador Android)
+**Base URL:** `http://localhost:3000/api/v1` (desktop) · `http://10.0.2.2:3000/api/v1` (emulador Android)
 
 O app sobrescreve a base URL por build flag:
 
@@ -8,10 +8,10 @@ O app sobrescreve a base URL por build flag:
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```
 
-## ConvenÃ§Ãµes
+## Convenções
 
-- `Content-Type: application/json` em todas as requisiÃ§Ãµes com corpo.
-- AutenticaÃ§Ã£o via `Authorization: Bearer <token>` (exceto login e health).
+- `Content-Type: application/json` em todas as requisições com corpo.
+- Autenticação via `Authorization: Bearer <token>` (exceto login e health).
 - Todas as respostas de erro seguem o formato:
 
 ```json
@@ -23,13 +23,13 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 }
 ```
 
-- O MockServer aplica ~300ms de delay para que os estados de loading apareÃ§am na UI.
+- O MockServer aplica ~300ms de delay para que os estados de loading apareçam na UI.
 
 ---
 
 ## 1. Health check
 
-**`GET /health`** â€” pÃºblica, sem autenticaÃ§Ã£o.
+**`GET /health`** — pública, sem autenticação.
 
 **Response 200**
 ```json
@@ -40,14 +40,14 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 ## 2. Login
 
-**`POST /api/v1/auth/login`** â€” pÃºblica.
+**`POST /api/v1/auth/login`** — pública.
 
 ### Request
 
-| Campo | Tipo | ObrigatÃ³rio | Regra |
+| Campo | Tipo | Obrigatório | Regra |
 |---|---|---|---|
-| `email` | string | sim | formato de e-mail vÃ¡lido |
-| `password` | string | sim | mÃ­nimo 6 caracteres |
+| `email` | string | sim | formato de e-mail válido |
+| `password` | string | sim | mínimo 6 caracteres |
 
 ```json
 { "email": "ana@cuco.com.br", "password": "cuco123" }
@@ -55,12 +55,12 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 ### Response 200
 
-| Campo | Tipo | DescriÃ§Ã£o |
+| Campo | Tipo | Descrição |
 |---|---|---|
 | `token` | string | JWT mock (opaco para o app) |
 | `tokenType` | string | sempre `"Bearer"` |
-| `expiresIn` | int | segundos atÃ© expirar (3600) |
-| `user` | object | usuÃ¡rio autenticado |
+| `expiresIn` | int | segundos até expirar (3600) |
+| `user` | object | usuário autenticado |
 
 ```json
 {
@@ -80,26 +80,34 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 | Status | `code` | Quando |
 |---|---|---|
-| 422 | `validation_error` | e-mail invÃ¡lido ou senha curta |
-| 401 | `invalid_credentials` | credenciais nÃ£o conferem |
+| 422 | `validation_error` | e-mail inválido ou senha curta |
+| 401 | `invalid_credentials` | credenciais não conferem |
+| 423 | `too_many_attempts` | 5 tentativas falhas em menos de 60 s |
+
+Após 5 falhas com o mesmo e-mail, o servidor bloqueia novas tentativas por 60 segundos. A mensagem é genérica e não revela se a conta existe.
 
 ```json
-{ "error": { "code": "invalid_credentials", "message": "E-mail ou senha incorretos." } }
+{
+  "error": {
+    "code": "too_many_attempts",
+    "message": "Muitas tentativas. Tente novamente em alguns minutos."
+  }
+}
 ```
 
 ---
 
 ## 3. Logout
 
-**`POST /api/v1/auth/logout`** â€” requer Bearer.
+**`POST /api/v1/auth/logout`** — requer Bearer.
 
-**Response 204** â€” sem corpo.
+**Response 204** — sem corpo.
 
 ---
 
-## 4. UsuÃ¡rio atual
+## 4. Usuário atual
 
-**`GET /api/v1/me`** â€” requer Bearer.
+**`GET /api/v1/me`** — requer Bearer.
 
 **Response 200**
 ```json
@@ -113,24 +121,24 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 **Response 401**
 ```json
-{ "error": { "code": "unauthorized", "message": "Token ausente ou invÃ¡lido." } }
+{ "error": { "code": "unauthorized", "message": "Token ausente ou inválido." } }
 ```
 
 ---
 
 ## 5. Listar escalas
 
-**`GET /api/v1/shifts`** â€” requer Bearer.
+**`GET /api/v1/shifts`** — requer Bearer.
 
 ### Query params
 
-| ParÃ¢metro | Tipo | PadrÃ£o | DescriÃ§Ã£o |
+| Parâmetro | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `status` | string | `all` | `all`, `confirmed`, `pending`, `cancelled` |
-| `from` | `YYYY-MM-DD` | â€” | filtro inÃ­cio |
-| `to` | `YYYY-MM-DD` | â€” | filtro fim |
-| `page` | int | `1` | pÃ¡gina (1-based) |
-| `perPage` | int | `20` | itens por pÃ¡gina (mÃ¡x. 50) |
+| `from` | `YYYY-MM-DD` | — | filtro início |
+| `to` | `YYYY-MM-DD` | — | filtro fim |
+| `page` | int | `1` | página (1-based) |
+| `perPage` | int | `20` | itens por página (máx. 50) |
 
 ### Response 200
 
@@ -139,15 +147,15 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
   "items": [
     {
       "id": "shift-001",
-      "title": "RecepÃ§Ã£o â€” Turno da manhÃ£",
-      "sector": "RecepÃ§Ã£o",
+      "title": "Recepção — Turno da manhã",
+      "sector": "Recepção",
       "date": "2026-11-28",
       "startTime": "08:00",
       "endTime": "16:00",
       "status": "confirmed",
       "collaboratorId": "user-1",
       "collaboratorName": "Ana Ribeiro",
-      "notes": "Levar crachÃ¡.",
+      "notes": "Levar crachá.",
       "createdAt": "2026-11-20T10:00:00Z"
     }
   ],
@@ -158,21 +166,21 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 }
 ```
 
-> `items` Ã© uma lista; quando nÃ£o hÃ¡ resultados, vem `[]` (nÃ£o `null`).
+> `items` é uma lista; quando não há resultados, vem `[]` (não `null`).
 
 ---
 
 ## 6. Resumo do dashboard
 
-**`GET /api/v1/shifts/summary`** â€” requer Bearer.
+**`GET /api/v1/shifts/summary`** — requer Bearer.
 
 **Response 200**
 
-| Campo | Tipo | DescriÃ§Ã£o |
+| Campo | Tipo | Descrição |
 |---|---|---|
 | `total` | int | total de escalas do colaborador |
 | `confirmed` | int | escalas confirmadas |
-| `pending` | int | escalas aguardando confirmaÃ§Ã£o |
+| `pending` | int | escalas aguardando confirmação |
 | `cancelled` | int | escalas canceladas |
 | `totalHours` | double | horas somadas de todas as escalas |
 | `weekHours` | double | horas da semana corrente |
@@ -192,26 +200,26 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 ## 7. Detalhe da escala
 
-**`GET /api/v1/shifts/:id`** â€” requer Bearer.
+**`GET /api/v1/shifts/:id`** — requer Bearer.
 
-**Response 200** â€” mesmo objeto de `items` acima.
+**Response 200** — mesmo objeto de `items` acima.
 
 **Response 404**
 ```json
-{ "error": { "code": "not_found", "message": "Escala nÃ£o encontrada." } }
+{ "error": { "code": "not_found", "message": "Escala não encontrada." } }
 ```
 
 ---
 
 ## 8. Criar escala
 
-**`POST /api/v1/shifts`** â€” requer Bearer.
+**`POST /api/v1/shifts`** — requer Bearer.
 
-### Request â€” campos obrigatÃ³rios: `title`, `sector`, `date`, `startTime`, `endTime`
+### Request — campos obrigatórios: `title`, `sector`, `date`, `startTime`, `endTime`
 
 ```json
 {
-  "title": "Coverage â€” Turno da tarde",
+  "title": "Coverage — Turno da tarde",
   "sector": "Suporte",
   "date": "2026-12-01",
   "startTime": "13:00",
@@ -221,14 +229,14 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 }
 ```
 
-**Response 201** â€” objeto da escala criada (`id` gerado pelo servidor, `status` padrÃ£o `pending`).
+**Response 201** — objeto da escala criada (`id` gerado pelo servidor, `status` padrão `pending`).
 
 **Response 422**
 ```json
 {
   "error": {
     "code": "validation_error",
-    "message": "Campos obrigatÃ³rios ausentes: title, startTime",
+    "message": "Campos obrigatórios ausentes: title, startTime",
     "details": ["title", "startTime"]
   }
 }
@@ -238,42 +246,42 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 
 ## 9. Atualizar escala
 
-**`PATCH /api/v1/shifts/:id`** â€” requer Bearer. Corpo parcial com os mesmos campos do item.
+**`PATCH /api/v1/shifts/:id`** — requer Bearer. Corpo parcial com os mesmos campos do item.
 
-**Response 200** â€” objeto atualizado. **Response 404** â€” `not_found`. **Response 400** â€” JSON malformado.
+**Response 200** — objeto atualizado. **Response 404** — `not_found`. **Response 400** — JSON malformado.
 
-> O MockServer mescla campos sem validar o corpo; nÃ£o devolve 422 nesta rota. O cliente deve enviar apenas campos conhecidos.
+> O MockServer mescla campos sem validar o corpo; não devolve 422 nesta rota. O cliente deve enviar apenas campos conhecidos.
 
 ---
 
 ## 10. Confirmar escala
 
-**`POST /api/v1/shifts/:id/confirm`** â€” requer Bearer. Sem corpo.
+**`POST /api/v1/shifts/:id/confirm`** — requer Bearer. Sem corpo.
 
-**Response 200** â€” escala com `status: "confirmed"`.
+**Response 200** — escala com `status: "confirmed"`.
 
 | Status | `code` | Quando |
 |---|---|---|
 | 404 | `not_found` | id inexistente |
-| 409 | `invalid_state` | escala jÃ¡ confirmada ou cancelada |
+| 409 | `invalid_state` | escala já confirmada ou cancelada |
 
 ---
 
 ## 11. Excluir escala
 
-**`DELETE /api/v1/shifts/:id`** â€” requer Bearer.
+**`DELETE /api/v1/shifts/:id`** — requer Bearer.
 
-**Response 204** â€” sem corpo. **Response 404** â€” `not_found`.
+**Response 204** — sem corpo. **Response 404** — `not_found`.
 
 ---
 
 ## 12. Recuperar senha
 
-**`POST /api/v1/auth/forgot-password`** â€” pÃºblica, sem Bearer.
+**`POST /api/v1/auth/forgot-password`** — pública, sem Bearer.
 
-| Campo | Tipo | ObrigatÃ³rio | Regra |
+| Campo | Tipo | Obrigatório | Regra |
 |---|---|---|---|
-| `email` | string | sim | formato de e-mail vÃ¡lido |
+| `email` | string | sim | formato de e-mail válido |
 
 ```json
 { "email": "ana@cuco.com.br" }
@@ -283,20 +291,20 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 ```json
 { "message": "Se houver uma conta para este e-mail, enviamos um link." }
 ```
-**Response 422** â€” `validation_error` com `details: ["email"]`. A resposta nunca revela se a conta existe.
+**Response 422** — `validation_error` com `details: ["email"]`. A resposta nunca revela se a conta existe.
 
 ---
 
-## 13. NotificaÃ§Ãµes
+## 13. Notificações
 
-**`GET /api/v1/notifications`** â€” requer Bearer.
+**`GET /api/v1/notifications`** — requer Bearer.
 
 **Response 200**
 
-| Campo | Tipo | DescriÃ§Ã£o |
+| Campo | Tipo | Descrição |
 |---|---|---|
 | `items` | array | `id`, `title`, `body`, `type` (`shift`/`swap`/`attendance`), `read` |
-| `unreadCount` | int | total de itens nÃ£o lidos |
+| `unreadCount` | int | total de itens não lidos |
 
 ```json
 {
@@ -304,7 +312,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
     {
       "id": "notice-1",
       "title": "Escala publicada",
-      "body": "Sua escala de sÃ¡bado foi publicada.",
+      "body": "Sua escala de sábado foi publicada.",
       "type": "shift",
       "read": false
     }
@@ -313,40 +321,40 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 }
 ```
 
-**`PATCH /api/v1/notifications/read`** â€” requer Bearer, sem corpo.
+**`PATCH /api/v1/notifications/read`** — requer Bearer, sem corpo.
 
-**Response 200** â€” `{ "unreadCount": 0 }`.
+**Response 200** — `{ "unreadCount": 0 }`.
 
 ---
 
 ## 14. Trocas
 
-**`GET /api/v1/swaps`** â€” requer Bearer. **Response 200** â€” `{ "items": [...] }`, cada item com `id`, `title`, `subtitle`, `status` (`awaiting`/`accepted`/`rejected`), `createdAt`.
+**`GET /api/v1/swaps`** — requer Bearer. **Response 200** — `{ "items": [...] }`, cada item com `id`, `title`, `subtitle`, `status` (`awaiting`/`accepted`/`rejected`), `createdAt`.
 
-**`POST /api/v1/swaps`** â€” requer Bearer.
+**`POST /api/v1/swaps`** — requer Bearer.
 
-| Campo | Tipo | ObrigatÃ³rio |
+| Campo | Tipo | Obrigatório |
 |---|---|---|
 | `title` | string | sim |
-| `subtitle` | string | sim (destinatÃ¡rio) |
+| `subtitle` | string | sim (destinatário) |
 
 ```json
-{ "title": "PrÃ³ximo turno", "subtitle": "Para Carlos Mendes" }
+{ "title": "Próximo turno", "subtitle": "Para Carlos Mendes" }
 ```
 
-**Response 201** â€” item criado com `status: "awaiting"`. **Response 422** â€” `validation_error` com `details` dos campos ausentes.
+**Response 201** — item criado com `status: "awaiting"`. **Response 422** — `validation_error` com `details` dos campos ausentes.
 
-**`DELETE /api/v1/swaps/:id`** â€” requer Bearer. **Response 204**. **Response 404** â€” `not_found`.
+**`DELETE /api/v1/swaps/:id`** — requer Bearer. **Response 204**. **Response 404** — `not_found`.
 
 ---
 
 ## 15. Registro de ponto
 
-**`GET /api/v1/attendance/today`** â€” requer Bearer.
+**`GET /api/v1/attendance/today`** — requer Bearer.
 
 **Response 200**
 
-| Campo | Tipo | DescriÃ§Ã£o |
+| Campo | Tipo | Descrição |
 |---|---|---|
 | `date` | string | `AAAA-MM-DD` |
 | `entry` | string? | `HH:mm` |
@@ -355,59 +363,59 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 | `worked` | string? | `HHhMM` calculado pelo servidor |
 | `location` | string | local confirmado |
 
-**`POST /api/v1/attendance/clock`** â€” requer Bearer.
+**`POST /api/v1/attendance/clock`** — requer Bearer.
 
-| Campo | Tipo | ObrigatÃ³rio | Regra |
+| Campo | Tipo | Obrigatório | Regra |
 |---|---|---|---|
 | `action` | string | sim | `entry`, `break` ou `exit` |
-| `time` | string | nÃ£o | `HH:mm`; se ausente, o servidor usa a hora atual |
+| `time` | string | não | `HH:mm`; se ausente, o servidor usa a hora atual |
 
 ```json
 { "action": "exit", "time": "16:00" }
 ```
 
-**Response 200** â€” estado atualizado. **Response 422** â€” `validation_error` com `details: ["action"]`.
+**Response 200** — estado atualizado. **Response 422** — `validation_error` com `details: ["action"]`.
 
 ---
 
-## 16. PreferÃªncias
+## 16. Preferências
 
-**`GET /api/v1/me/preferences`** â€” requer Bearer. **Response 200** â€” `{ "reminder": true, "swapAlert": true }`.
+**`GET /api/v1/me/preferences`** — requer Bearer. **Response 200** — `{ "reminder": true, "swapAlert": true }`.
 
-**`PATCH /api/v1/me/preferences`** â€” requer Bearer.
+**`PATCH /api/v1/me/preferences`** — requer Bearer.
 
 ```json
 { "reminder": false, "swapAlert": true }
 ```
 
-**Response 200** â€” preferÃªncias mescladas. **Response 422** â€” campo nÃ£o booleano.
+**Response 200** — preferências mescladas. **Response 422** — campo não booleano.
 
 ---
 
 ## Matriz de status codes
 
-| Rota | 200 | 201 | 202 | 204 | 400 | 401 | 404 | 409 | 422 |
-|---|---|---|---|---|---|---|---|---|---|
-| `GET /health` | ✓ | | | | | | | | |
-| `POST /auth/login` | ✓ | | | | | ✓ | | | ✓ |
-| `POST /auth/logout` | | | | ✓ | | ✓ | | | |
-| `GET /me` | ✓ | | | | | ✓ | | | |
-| `POST /auth/forgot-password` | | | ✓ | | | | | | ✓ |
-| `GET /notifications` | ✓ | | | | | ✓ | | | |
-| `PATCH /notifications/read` | ✓ | | | | | ✓ | | | |
-| `GET /swaps` | ✓ | | | | | ✓ | | | |
-| `POST /swaps` | | ✓ | | | | ✓ | | | ✓ |
-| `DELETE /swaps/:id` | | | | ✓ | | ✓ | ✓ | | |
-| `GET /attendance/today` | ✓ | | | | | ✓ | | | |
-| `POST /attendance/clock` | ✓ | | | | | ✓ | | | ✓ |
-| `GET /me/preferences` | ✓ | | | | | ✓ | | | |
-| `PATCH /me/preferences` | ✓ | | | | | ✓ | | | ✓ |
-| `GET /shifts` | ✓ | | | | | ✓ | | | |
-| `GET /shifts/summary` | ✓ | | | | | ✓ | | | |
-| `GET /shifts/:id` | ✓ | | | | | ✓ | ✓ | | |
-| `POST /shifts` | | ✓ | | | | ✓ | | | ✓ |
-| `PATCH /shifts/:id` | ✓ | | | | | ✓ | ✓ | | |
-| `POST /shifts/:id/confirm` | ✓ | | | | | ✓ | ✓ | ✓ | |
-| `DELETE /shifts/:id` | | | | ✓ | | ✓ | ✓ | | |
+| Rota | 200 | 201 | 202 | 204 | 400 | 401 | 404 | 409 | 422 | 423 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `GET /health` | ✓ | | | | | | | | | |
+| `POST /auth/login` | ✓ | | | | | ✓ | | | ✓ | ✓ |
+| `POST /auth/logout` | | | | ✓ | | ✓ | | | | |
+| `GET /me` | ✓ | | | | | ✓ | | | | |
+| `POST /auth/forgot-password` | | | ✓ | | | | | | ✓ | |
+| `GET /notifications` | ✓ | | | | | ✓ | | | | |
+| `PATCH /notifications/read` | ✓ | | | | | ✓ | | | | |
+| `GET /swaps` | ✓ | | | | | ✓ | | | | |
+| `POST /swaps` | | ✓ | | | | ✓ | | | ✓ | |
+| `DELETE /swaps/:id` | | | | ✓ | | ✓ | ✓ | | | |
+| `GET /attendance/today` | ✓ | | | | | ✓ | | | | |
+| `POST /attendance/clock` | ✓ | | | | | ✓ | | | ✓ | |
+| `GET /me/preferences` | ✓ | | | | | ✓ | | | | |
+| `PATCH /me/preferences` | ✓ | | | | | ✓ | | | ✓ | |
+| `GET /shifts` | ✓ | | | | | ✓ | | | | |
+| `GET /shifts/summary` | ✓ | | | | | ✓ | | | | |
+| `GET /shifts/:id` | ✓ | | | | | ✓ | ✓ | | | |
+| `POST /shifts` | | ✓ | | | | ✓ | | | ✓ | |
+| `PATCH /shifts/:id` | ✓ | | | | | ✓ | ✓ | | | |
+| `POST /shifts/:id/confirm` | ✓ | | | | | ✓ | ✓ | ✓ | | |
+| `DELETE /shifts/:id` | | | | ✓ | | ✓ | ✓ | | | |
 
-> A constante `400` estÃ¡ reservada para JSON malformado em qualquer rota com corpo.
+> A constante `400` está reservada para JSON malformado em qualquer rota com corpo.

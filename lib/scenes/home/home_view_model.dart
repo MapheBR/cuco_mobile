@@ -10,6 +10,7 @@ import '../../data/services/auth_service.dart';
 import '../../data/services/attendance_service.dart';
 import '../../data/services/notification_service.dart';
 import '../../data/services/shift_service.dart';
+import '../../shared/app_events.dart';
 import '../../shared/shift_formatter.dart';
 import 'home_coordinator.dart';
 
@@ -22,7 +23,21 @@ class HomeViewModel extends ChangeNotifier {
     required this._coordinator,
     required this.notifications,
     required this.attendance,
-  });
+  }) {
+    notificationRevision.addListener(_onNotificationRevision);
+  }
+
+  void _onNotificationRevision() => _refreshUnreadCount();
+
+  Future<void> _refreshUnreadCount() async {
+    try {
+      final snapshot = await notifications.list();
+      _unreadCount = snapshot.unreadCount;
+      notifyListeners();
+    } catch (_) {
+      // Silencioso: o sino mantém o último valor conhecido.
+    }
+  }
 
   final ShiftService _shiftService;
   final AuthService _authService;
@@ -211,5 +226,11 @@ class HomeViewModel extends ChangeNotifier {
       collaboratorName: shift.collaboratorName,
       notes: shift.notes,
     );
+  }
+
+  @override
+  void dispose() {
+    notificationRevision.removeListener(_onNotificationRevision);
+    super.dispose();
   }
 }

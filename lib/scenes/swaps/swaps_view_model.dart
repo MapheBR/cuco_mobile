@@ -2,6 +2,7 @@ import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:flutter/foundation.dart';
 
 import '../../data/services/swap_service.dart';
+import '../../shared/app_events.dart';
 import 'swaps_coordinator.dart';
 
 /// Presentation data of one swap request.
@@ -25,8 +26,11 @@ class SwapItem {
 
 class SwapsViewModel extends ChangeNotifier {
   SwapsViewModel({required this.coordinator, required this.service}) {
+    swapRevision.addListener(_onSwapRevision);
     load();
   }
+
+  void _onSwapRevision() => load();
 
   final SwapsCoordinator coordinator;
   final SwapService service;
@@ -97,6 +101,7 @@ class SwapsViewModel extends ChangeNotifier {
       await service.cancel(id);
       _items = _items.where((item) => item.id != id).toList();
       _lastRequest = 'Solicitação cancelada.';
+      swapRevision.value++;
     } catch (_) {
       _lastRequest = 'Não foi possível cancelar. Tente novamente.';
     }
@@ -123,6 +128,7 @@ class SwapsViewModel extends ChangeNotifier {
       ];
       _showHistory = false;
       _lastRequest = 'Solicitação enviada para $candidateId.';
+      swapRevision.value++;
     } catch (_) {
       _lastRequest = 'Não foi possível enviar. Tente novamente.';
     }
@@ -130,4 +136,10 @@ class SwapsViewModel extends ChangeNotifier {
   }
 
   void back() => coordinator.goBack();
+
+  @override
+  void dispose() {
+    swapRevision.removeListener(_onSwapRevision);
+    super.dispose();
+  }
 }

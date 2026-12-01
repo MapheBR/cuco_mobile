@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/services/notification_service.dart';
+import '../../shared/app_events.dart';
 import 'notifications_coordinator.dart';
 
 /// Presentation data of one notification.
@@ -83,6 +84,7 @@ class NotificationsViewModel extends ChangeNotifier {
       _unreadCount = await service.markAllRead();
       _notices = _notices.map((n) => n.copyWith(unread: false)).toList();
       notifyListeners();
+      notificationRevision.value++;
     } catch (_) {
       _errorMessage = 'Não foi possível marcar como lidas.';
       notifyListeners();

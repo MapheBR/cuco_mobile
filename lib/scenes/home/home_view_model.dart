@@ -55,17 +55,32 @@ class HomeViewModel extends ChangeNotifier {
 
   int _unreadCount = 0;
   bool _isOnShift = false;
+  String? _exitMessage;
 
   int get unreadCount => _unreadCount;
 
   /// True while there is an entry without an exit in today's attendance.
   bool get isOnShift => _isOnShift;
 
+  String? get exitMessage => _exitMessage;
+
   void openCalendar() => _coordinator.openCalendar();
   void openShifts() => _coordinator.openShifts();
   void openSwaps() => _coordinator.openSwaps();
   void openNotifications() => _coordinator.openNotifications();
   void openAttendance() => _coordinator.openAttendance();
+
+  /// Registra a saída do turno em andamento no servidor.
+  Future<void> registerExit() async {
+    try {
+      final data = await attendance.clock('exit');
+      _isOnShift = false;
+      _exitMessage = 'Saída registrada às ${data.exit}.';
+    } catch (_) {
+      _exitMessage = 'Não foi possível registrar a saída. Tente novamente.';
+    }
+    notifyListeners();
+  }
 
   /// "quinta, 27 de novembro" — shown under the greeting.
   String get todayLabel => ShiftFormatter.fullDayLabel(DateTime.now());

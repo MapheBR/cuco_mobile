@@ -90,7 +90,7 @@ class _HomeViewState extends State<HomeView> {
                                       const Gap.md(),
                                       AppButton(
                                         label: 'Registrar saída',
-                                        onPressed: vm.openAttendance,
+                                        onPressed: vm.registerExit,
                                       ),
                                     ],
                                   ),
@@ -103,6 +103,14 @@ class _HomeViewState extends State<HomeView> {
                                 dateLabel: vm.nextShiftDateLabel,
                                 onTap: () => vm.openShift(vm.nextShift!.id),
                               ),
+                      ),
+                    ),
+                  if (vm.exitMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: CucoToast(
+                        key: const Key('home_exit_toast'),
+                        message: vm.exitMessage!,
                       ),
                     ),
                   QuickActions(

@@ -1,5 +1,6 @@
 import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/data/services/attendance_service.dart';
 import 'package:cuco_mobile/scenes/home/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +11,7 @@ HomeViewModel _make({
   required FakeShiftService service,
   FakeHomeCoordinator? coordinator,
   FakeAuthService? auth,
+  AttendanceService? attendance,
 }) {
   return HomeViewModel(
     shiftService: service,
@@ -17,8 +19,35 @@ HomeViewModel _make({
     user: fakeUser,
     coordinator: coordinator ?? FakeHomeCoordinator(),
     notifications: const FakeNotificationService(),
-    attendance: const FakeAttendanceService(),
+    attendance: attendance ?? const FakeAttendanceService(),
   );
+}
+
+class _ExitSpy implements AttendanceService {
+  String? action;
+
+  @override
+  Future<AttendanceData> today() async => const AttendanceData(
+        date: '2026-12-01',
+        entry: '08:00',
+        breakTime: null,
+        exit: null,
+        worked: null,
+        location: 'Recepção',
+      );
+
+  @override
+  Future<AttendanceData> clock(String value, {String? time}) async {
+    action = value;
+    return const AttendanceData(
+      date: '2026-12-01',
+      entry: '08:00',
+      breakTime: null,
+      exit: '16:00',
+      worked: '8h00',
+      location: 'Recepção',
+    );
+  }
 }
 
 void main() {
@@ -114,5 +143,18 @@ void main() {
         expect(vm.isSigningOut, isFalse);
       },
     );
+
+    test('registrar saida chama o servidor e atualiza o estado', () async {
+      final spy = _ExitSpy();
+      final vm = _make(service: FakeShiftService(), attendance: spy);
+      await vm.load();
+
+      expect(vm.isOnShift, isTrue);
+      await vm.registerExit();
+
+      expect(spy.action, 'exit');
+      expect(vm.isOnShift, isFalse);
+      expect(vm.exitMessage, contains('Saída registrada'));
+    });
   });
 }

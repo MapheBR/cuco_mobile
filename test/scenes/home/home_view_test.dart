@@ -40,7 +40,24 @@ void main() {
   testWidgets('renders greeting, next shift, stat strip and timeline', (
     tester,
   ) async {
-    final vm = _make(FakeShiftService(), FakeHomeCoordinator());
+    final vm = _make(
+      FakeShiftService(
+        page: ShiftPage(
+          items: [
+            fakeShift().copyWith(date: '2999-01-01', id: 'shift-001'),
+            fakeShift(status: ShiftStatus.pending).copyWith(
+              date: '2999-01-02',
+              id: 'shift-002',
+            ),
+          ],
+          page: 1,
+          perPage: 20,
+          total: 2,
+          totalPages: 1,
+        ),
+      ),
+      FakeHomeCoordinator(),
+    );
     await tester.pumpWidget(_app(vm));
     await tester.pumpAndSettle();
 

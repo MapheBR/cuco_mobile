@@ -100,11 +100,16 @@ class HomeViewModel extends ChangeNotifier {
   /// "quinta, 27 de novembro" — shown under the greeting.
   String get todayLabel => ShiftFormatter.fullDayLabel(DateTime.now());
 
-  /// Closest non-cancelled shift, sorted by date and start time.
+  /// Closest non-cancelled shift that has not already passed (`date >= agora`).
   Shift? get _nextShiftModel {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final candidates = _page.items
         .where((shift) => shift.status != ShiftStatus.cancelled)
-        .toList();
+        .where((shift) {
+      final date = ShiftFormatter.parseDate(shift.date);
+      return date == null || !date.isBefore(today);
+    }).toList();
     if (candidates.isEmpty) return null;
     candidates.sort(
       (a, b) => '${a.date}${a.startTime}'.compareTo('${b.date}${b.startTime}'),

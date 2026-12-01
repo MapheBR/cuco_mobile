@@ -1,5 +1,6 @@
 import 'package:cuco_design_system/cuco_design_system.dart' as ds;
 import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/data/models/shift_page.dart';
 import 'package:cuco_mobile/data/services/attendance_service.dart';
 import 'package:cuco_mobile/scenes/home/home_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,15 +72,52 @@ void main() {
     });
 
     test('nextShift picks the earliest non-cancelled shift', () async {
-      final service = FakeShiftService();
+      final service = FakeShiftService(
+        page: ShiftPage(
+          items: [
+            fakeShift().copyWith(date: '2999-01-01', id: 'shift-001'),
+            fakeShift(status: ShiftStatus.pending).copyWith(
+              date: '2999-01-02',
+              id: 'shift-002',
+            ),
+          ],
+          page: 1,
+          perPage: 20,
+          total: 2,
+          totalPages: 1,
+        ),
+      );
       final vm = _make(service: service);
       await vm.load();
 
       expect(vm.nextShift, isNotNull);
       expect(vm.nextShift!.id, 'shift-001');
-      expect(vm.nextShiftDayLabel, '28');
+      expect(vm.nextShiftDayLabel, '1');
       expect(vm.nextShiftDateLabel, contains(','));
       expect(vm.todayLabel, contains(' de '));
+    });
+
+    test('A5: ignora escalas ja passadas no proximo turno', () async {
+      String iso(DateTime d) =>
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      final now = DateTime.now();
+      final service = FakeShiftService(
+        page: ShiftPage(
+          items: [
+            fakeShift(id: 'past').copyWith(date: iso(now.subtract(const Duration(days: 1)))),
+            fakeShift(id: 'future').copyWith(date: iso(now.add(const Duration(days: 1)))),
+          ],
+          page: 1,
+          perPage: 20,
+          total: 2,
+          totalPages: 1,
+        ),
+      );
+      final vm = _make(service: service);
+      await vm.load();
+
+      expect(vm.nextShift, isNotNull);
+      expect(vm.nextShift!.id, 'future');
     });
 
     test('setFilter sends the matching domain status to the service', () async {

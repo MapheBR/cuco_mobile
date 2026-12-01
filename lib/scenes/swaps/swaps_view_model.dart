@@ -42,18 +42,8 @@ class SwapsViewModel extends ChangeNotifier {
 
   /// Candidates supplied by the data layer, not by the View.
   List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[
-    ds.SwapCandidate(
-      id: 'Carlos Mendes',
-      name: 'Carlos Mendes',
-      initials: 'CM',
-      available: true,
-    ),
-    ds.SwapCandidate(
-      id: 'Julia Santos',
-      name: 'Julia Santos',
-      initials: 'JS',
-      available: false,
-    ),
+    ds.SwapCandidate(id: 'Carlos Mendes', name: 'Carlos Mendes', initials: 'CM'),
+    ds.SwapCandidate(id: 'Julia Santos', name: 'Julia Santos', initials: 'JS'),
   ];
 
   List<SwapItem> get items {

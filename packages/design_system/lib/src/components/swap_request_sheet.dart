@@ -8,7 +8,7 @@ class SwapCandidate {
     required this.id,
     required this.name,
     required this.initials,
-    required this.available,
+    this.available = true,
   });
 
   final String id;
@@ -49,12 +49,8 @@ class _SwapSheetState extends State<_SwapSheet> {
   @override
   void initState() {
     super.initState();
-    for (final candidate in widget.candidates) {
-      if (candidate.available) {
-        _selected = candidate.id;
-        break;
-      }
-    }
+    // A disponibilidade não vem de uma fonte real: não prometemos nada na UI.
+    if (widget.candidates.isNotEmpty) _selected = widget.candidates.first.id;
   }
 
   @override
@@ -84,13 +80,8 @@ class _SwapSheetState extends State<_SwapSheet> {
             for (final candidate in widget.candidates)
               ListTile(
                 selected: _selected == candidate.id,
-                onTap: candidate.available
-                    ? () => setState(() => _selected = candidate.id)
-                    : null,
+                onTap: () => setState(() => _selected = candidate.id),
                 title: Text(candidate.name),
-                subtitle: Text(
-                  candidate.available ? 'Disponível' : 'Conflito no dia',
-                ),
                 trailing: Container(
                   width: 18,
                   height: 18,

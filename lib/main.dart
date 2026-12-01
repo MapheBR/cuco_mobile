@@ -9,7 +9,6 @@ import 'core/bootstrap/session_bootstrap.dart';
 import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
 import 'data/models/shift.dart';
-import 'data/models/user.dart';
 import 'data/services/auth_service.dart';
 import 'data/services/preferences_storage.dart';
 import 'data/services/session_storage.dart';
@@ -85,45 +84,56 @@ class CucoApp extends StatelessWidget {
         '/splash': (_) => SplashFactory.make(),
         '/login': (_) => LoginFactory.make(),
         '/forgot-password': (_) => ForgotPasswordFactory.make(),
-        '/main': (context) => MainShell(
-          session: _currentSession(),
-          initialTab:
-              (ModalRoute.of(context)?.settings.arguments as int?) ??
-              MainTabs.home,
-        ),
-        '/home': (_) =>
-            MainShell(session: _currentSession(), initialTab: MainTabs.home),
-        '/shifts': (_) =>
-            MainShell(session: _currentSession(), initialTab: MainTabs.shifts),
-        '/swaps': (_) =>
-            MainShell(session: _currentSession(), initialTab: MainTabs.swaps),
-        '/profile': (_) =>
-            MainShell(session: _currentSession(), initialTab: MainTabs.profile),
-        '/calendar': (_) => CalendarFactory.make(),
-        '/notifications': (_) => NotificationsFactory.make(),
-        '/attendance': (_) => AttendanceFactory.make(),
-        '/shift-detail': (context) => ShiftDetailFactory.make(
-          shift:
-              (ModalRoute.of(context)?.settings.arguments as Shift?) ??
-              ShiftDetailFactory.previewShift,
-        ),
+        '/main': (context) => _protected(
+              () => MainShell(
+                session: appSession.value!,
+                initialTab:
+                    (ModalRoute.of(context)?.settings.arguments as int?) ??
+                    MainTabs.home,
+              ),
+            ),
+        '/home': (_) => _protected(
+              () => MainShell(
+                session: appSession.value!,
+                initialTab: MainTabs.home,
+              ),
+            ),
+        '/shifts': (_) => _protected(
+              () => MainShell(
+                session: appSession.value!,
+                initialTab: MainTabs.shifts,
+              ),
+            ),
+        '/swaps': (_) => _protected(
+              () => MainShell(
+                session: appSession.value!,
+                initialTab: MainTabs.swaps,
+              ),
+            ),
+        '/profile': (_) => _protected(
+              () => MainShell(
+                session: appSession.value!,
+                initialTab: MainTabs.profile,
+              ),
+            ),
+        '/calendar': (_) => _protected(CalendarFactory.make),
+        '/notifications': (_) => _protected(NotificationsFactory.make),
+        '/attendance': (_) => _protected(AttendanceFactory.make),
+        '/shift-detail': (context) => _protected(
+              () => ShiftDetailFactory.make(
+                shift:
+                    (ModalRoute.of(context)?.settings.arguments as Shift?) ??
+                    ShiftDetailFactory.previewShift,
+              ),
+            ),
       },
     );
   }
 }
 
-/// Sessão usada quando o app é aberto direto num deep link.
-AppSession _currentSession() =>
-    appSession.value ??
-    const AppSession(user: UserPreviewUser(), token: 'preview-token');
-
-/// Preview user used when the app is opened directly on a deep link.
-class UserPreviewUser extends User {
-  const UserPreviewUser()
-    : super(
-        id: 'user-preview',
-        name: 'Ana Ribeiro',
-        email: 'ana@cuco.com.br',
-        role: 'collaborator',
-      );
+/// Rotas autenticadas nunca mostram dados de preview: sem sessão, vão ao login.
+Widget _protected(Widget Function() builder) {
+  if (appSession.value == null) return LoginFactory.make();
+  return builder();
 }
+

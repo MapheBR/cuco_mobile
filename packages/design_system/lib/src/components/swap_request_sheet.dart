@@ -77,8 +77,19 @@ class _SwapSheetState extends State<_SwapSheet> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),
-            for (final candidate in widget.candidates)
-              ListTile(
+            if (widget.candidates.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Text(
+                  'Nenhum colega disponível para cobrir seu turno.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              )
+            else
+              for (final candidate in widget.candidates)
+                ListTile(
                 selected: _selected == candidate.id,
                 onTap: () => setState(() => _selected = candidate.id),
                 title: Text(candidate.name),

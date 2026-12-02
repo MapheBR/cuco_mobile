@@ -45,16 +45,9 @@ class SwapsViewModel extends ChangeNotifier {
   String? get lastRequest => _lastRequest;
   String? get errorMessage => _errorMessage;
 
-  /// Candidates supplied by the data layer, not by the View.
-  List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[
-    ds.SwapCandidate(
-      id: 'Carlos Mendes',
-      name: 'Carlos Mendes',
-      initials: 'CM',
-    ),
-    ds.SwapCandidate(id: 'Julia Santos', name: 'Julia Santos', initials: 'JS'),
-  ];
-
+  /// Colegas viriam de um diretório de equipe que ainda não existe.
+  /// Lista vazia evita mostrar candidatos fictícios como se fossem reais.
+  List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[];
   List<SwapItem> get items {
     final visible = _showHistory
         ? _items.where((item) => item.status != ds.SwapStatus.awaiting)

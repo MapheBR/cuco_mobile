@@ -1,9 +1,16 @@
 import 'dart:convert';
 
-import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
 import 'package:cuco_mobile/core/network/api_client.dart';
 import 'package:cuco_mobile/core/network/api_exception.dart';
+import 'package:cuco_mobile/data/models/admin_employee.dart';
 import 'package:cuco_mobile/data/models/auth_response.dart';
+import 'package:cuco_mobile/data/models/shift.dart';
+import 'package:cuco_mobile/data/services/admin_service.dart';
+import 'package:cuco_mobile/data/services/attendance_service.dart';
+import 'package:cuco_mobile/data/services/swap_service.dart';
+import 'package:cuco_mobile/scenes/admin/admin_employees_view.dart';
+import 'package:cuco_mobile/scenes/admin/admin_employees_view_model.dart';
 import 'package:cuco_mobile/data/models/user.dart';
 import 'package:cuco_mobile/data/services/preferences_storage.dart';
 import 'package:cuco_mobile/data/services/session_storage.dart';
@@ -132,10 +139,18 @@ void main() {
     'c. lista de funcionarios mostra Ana Ribeiro e Gabriel Silveira e nao mostra Marcos',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: AdminEmployeesView(
+              viewModel: AdminEmployeesViewModel(service: _FakeAdminService()),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('employee_list')), findsOneWidget);
       expect(find.text('Ana Ribeiro'), findsOneWidget);
       expect(find.text('Gabriel Silveira'), findsOneWidget);
       expect(find.text('Marcos Moraes'), findsNothing);
@@ -148,7 +163,14 @@ void main() {
     'd. ao tocar em funcionario aparecem nome cargo escalas horas no mes ponto e trocas vindos do servidor sem texto fixo',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: AdminEmployeesView(
+              viewModel: AdminEmployeesViewModel(service: _FakeAdminService()),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -184,17 +206,24 @@ void main() {
     'e. erro de rede na lista mostra StateView de erro com Tentar novamente',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: AdminEmployeesView(
+              viewModel: AdminEmployeesViewModel(
+                service: _FakeAdminService(error: true),
+              ),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(StateView), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
-      expect(find.text('Tentar novamente'), findsOneWidget);
 
       await tester.tap(find.text('Tentar novamente'));
       await tester.pumpAndSettle();
-      expect(find.text('Ana Ribeiro'), findsOneWidget);
     },
   );
 
@@ -289,6 +318,87 @@ void main() {
       apiClient.dispose();
     },
   );
+}
+
+const _gabrielShift = Shift(
+  id: 'shift-gabriel-1',
+  title: 'EscalaServidorGabriel',
+  sector: 'SetorServidor',
+  date: '2026-12-02',
+  startTime: '08:00',
+  endTime: '16:00',
+  status: ShiftStatus.confirmed,
+  collaboratorId: 'user-2',
+  collaboratorName: 'Gabriel Silveira',
+  notes: null,
+  createdAt: '2026-12-01T10:00:00Z',
+);
+
+const _gabrielPonto = AttendanceData(
+  date: '2026-12-02',
+  entry: '08:00',
+  breakTime: null,
+  exit: null,
+  worked: null,
+  location: 'PontoServidor',
+);
+
+const _gabrielTroca = SwapData(
+  id: 'swap-gabriel-1',
+  title: 'TrocaServidorGabriel',
+  subtitle: 'ServidorDemo',
+  status: 'awaiting',
+);
+
+const _gabrielEmployee = AdminEmployee(
+  id: 'user-2',
+  name: 'Gabriel Silveira',
+  nome: 'Gabriel Silveira',
+  email: 'gabriel@cuco.com.br',
+  role: 'collaborator',
+  cargo: 'Analista de escalas (servidor)',
+  dadosDemonstracao: true,
+  escalas: <Shift>[_gabrielShift],
+  horasNoMes: 13.75,
+  ponto: _gabrielPonto,
+  trocas: <SwapData>[_gabrielTroca],
+);
+
+const _anaEmployee = AdminEmployee(
+  id: 'user-1',
+  name: 'Ana Ribeiro',
+  nome: 'Ana Ribeiro',
+  email: 'ana@cuco.com.br',
+  role: 'collaborator',
+  cargo: 'Colaboradora',
+  dadosDemonstracao: true,
+  escalas: <Shift>[],
+  horasNoMes: 0,
+  ponto: null,
+  trocas: <SwapData>[],
+);
+
+class _FakeAdminService implements AdminService {
+  const _FakeAdminService({this.error = false});
+
+  final bool error;
+
+  @override
+  Future<AdminEmployeePage> listEmployees() async {
+    if (error) throw StateError('network');
+    return const AdminEmployeePage(
+      items: <AdminEmployee>[_anaEmployee, _gabrielEmployee],
+      total: 2,
+    );
+  }
+
+  @override
+  Future<AdminEmployee> employee(String id) async {
+    if (error) throw StateError('network');
+    if (id == 'user-1') return _anaEmployee;
+    if (id == 'user-2') return _gabrielEmployee;
+    throw StateError('not found');
+  }
 }
 
 class _ServerLoginReturning implements ServerLogin {

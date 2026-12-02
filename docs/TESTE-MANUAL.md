@@ -31,7 +31,7 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 5. **Trocas (sheet):** tab **Trocas** → FAB **Solicitar troca** → sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` **desabilitado**; nenhum candidato fictício.
 6. **Notificações (marcar lidas, conferir sino):** dispensar sheet; **sino** `Notificações, N não lidas` → **Marcar lidas** → `Marcar lidas` desabilitado; voltar → sino `Notificações, 0 não lidas`.
 7. **Perfil:** tab **Perfil** → `Ana Ribeiro`, `ana@cuco.com.br`, `Colaboradora`, `Lembrar escala na véspera`, `Aviso de troca recebida`. (Pode alternar `Lembrar escala na véspera`.)
-8. **Logout:** **Sair da conta** → `#/login`. `profile` `goToLogin` faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
+8. **Logout:** **Sair da conta** → `#/login`. `ProfileCoordinator.goToLogin` faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
 
 ### Atalhos que NÃO devem ser usados nesta demo
 

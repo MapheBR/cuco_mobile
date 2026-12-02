@@ -413,16 +413,18 @@ async function route(req, res) {
   if (!path.startsWith('/api/v1/')) {
     return fail(res, 404, 'not_found', 'Rota não encontrada.');
   }
-  if (!authorized(req)) {
+  const session = currentUser(req);
+  if (session == null) {
     return fail(res, 401, 'unauthorized', 'Token ausente ou inválido.');
   }
+  const sessionUserId = session.id;
 
   if (method === 'POST' && path === '/api/v1/auth/logout') {
     return send(res, 204);
   }
 
   if (method === 'GET' && path === '/api/v1/me') {
-    return send(res, 200, user);
+    return send(res, 200, publicUser(session));
   }
 
   if (method === 'GET' && path === '/api/v1/me/preferences') {

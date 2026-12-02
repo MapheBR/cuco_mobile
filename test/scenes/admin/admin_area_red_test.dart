@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:cuco_mobile/core/network/api_client.dart';
+import 'package:cuco_mobile/core/network/api_exception.dart';
 import 'package:cuco_mobile/data/models/auth_response.dart';
 import 'package:cuco_mobile/data/models/user.dart';
 import 'package:cuco_mobile/data/services/preferences_storage.dart';
@@ -13,6 +17,7 @@ import 'package:cuco_mobile/shared/main_tab_coordinator.dart';
 import 'package:cuco_mobile/shared/session_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 void main() {
   const marcos = User(
@@ -149,11 +154,20 @@ void main() {
       await tester.tap(find.text('Gabriel Silveira'));
       await tester.pumpAndSettle();
 
+      // Fixture SERVIDOR (nada disto existe como texto fixo em lib/scenes/admin; pasta inexistente):
+      // nome=Gabriel Silveira
+      // cargo=Analista de escalas (servidor)   <-- distinto de "Colaborador"/"Administrador" do app
+      // escalas=EscalaServidorGabriel (+ "ServidorDemo")
+      // horas=13,75h no mês   <-- horasNoMes servidor
+      // ponto=Ponto + 08:00
+      // trocas=TrocaServidorGabriel
       expect(find.text('Gabriel Silveira'), findsOneWidget);
-      expect(find.text('Colaborador'), findsOneWidget);
+      expect(find.text('Analista de escalas (servidor)'), findsOneWidget);
       expect(find.text('Cargo'), findsOneWidget);
+      expect(find.text('Colaborador'), findsNothing); // cargo real do app NAO e o fixture
       expect(find.text('Escalas'), findsOneWidget);
       expect(find.text('Horas no mês'), findsOneWidget);
+      expect(find.text('13,75h no mês'), findsOneWidget);
       expect(find.text('Ponto'), findsOneWidget);
       expect(find.text('Trocas'), findsOneWidget);
       expect(find.text('ServidorDemo'), findsOneWidget); // servidor, nao texto fixo no widget
@@ -182,40 +196,75 @@ void main() {
   );
 
   testWidgets(
-    'f. AppSession guarda role vindo do servidor nenhum widget decide admin por texto ou campo do cliente',
+    'f. login Ana collaborator name/email admin nao renderiza area admin e GET admin/employees com token Ana retorna 403',
     (tester) async {
-      final fromServer = User.fromJson(<String, dynamic>{
-        'id': 'user-3',
-        'name': 'Marcos Moraes',
-        'email': 'marcos@cuco.com.br',
-        'role': 'admin',
-      });
-      appSession.value = AppSession(user: fromServer, token: 'mock-jwt-user-3');
+      await tester.pumpWidget(appForLogin());
+      await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Text(appSession.value!.user.role),
+      final viewModel = LoginViewModel(
+        serverLogin: _ServerLoginReturning(
+          const AuthResponse(
+            token: 'mock-jwt-user-1',
+            tokenType: 'Bearer',
+            expiresIn: 3600,
+            user: User(
+              id: 'user-1',
+              name: 'Admin Falso',
+              email: 'admin@falso.com',
+              role: 'collaborator',
+            ),
           ),
         ),
+        coordinator: const DefaultLoginCoordinator(),
       );
+      viewModel.onEmailChanged('ana@cuco.com.br');
+      viewModel.onPasswordChanged('cuco123');
+      await viewModel.submit();
       await tester.pumpAndSettle();
 
-      expect(appSession.value!.user.role, 'admin');
-      expect(find.text('admin'), findsOneWidget);
-
-      // role collaborator + texto/nome/e-mail "admin" NAO promove; nenhum widget decide admin por texto/cliente
-      final spoof = const User(
-        id: 'user-1',
-        name: 'admin',
-        email: 'admin@cuco.com.br',
-        role: 'collaborator',
-      );
-      appSession.value = AppSession(user: spoof, token: 'mock-jwt-user-1');
-      await tester.pumpAndSettle();
-      expect(appSession.value!.user.role, 'collaborator');
-      expect(appSession.value!.user.name, 'admin');
+      // Comportamento: Home de colaborador; nenhuma area administrativa/lista funcionarios.
+      expect(find.byKey(const Key('collaborator_home')), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
+      expect(find.byKey(const Key('admin_shell')), findsNothing);
       expect(find.text('Administração'), findsNothing);
+      expect(find.text('Admin Falso'), findsNothing); // nome nao promove admin
+      expect(find.text('admin@falso.com'), findsNothing); // email nao promove admin
+      expect(find.text('Ana Ribeiro'), findsNothing);
+      expect(find.text('Gabriel Silveira'), findsNothing); // nenhuma lista funcionarios
+      expect(find.text('Marcos Moraes'), findsNothing);
+
+      // role vem EXCLUSIVAMENTE do campo role da resposta server; nao do nome/email/cliente.
+      expect(appSession.value, isNotNull);
+      expect(appSession.value!.user.role, 'collaborator');
+      expect(appSession.value!.user.name, 'Admin Falso');
+      expect(appSession.value!.user.email, 'admin@falso.com');
+      expect(appSession.value!.user.id, 'user-1');
+      expect(appSession.value!.token, 'mock-jwt-user-1');
+
+      // GET /api/v1/admin/employees com token da Ana -> 403 server-side.
+      final httpClient = _ForbiddenAdminHttpClient();
+      final apiClient = ApiClient(
+        baseUrl: 'http://localhost:3000/api/v1',
+        token: appSession.value!.token,
+        httpClient: httpClient,
+      );
+      await expectLater(
+        apiClient.get('/admin/employees'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 403)
+              .having((e) => e.code, 'code', 'forbidden'),
+        ),
+      );
+      expect(
+        httpClient.lastRequest?.headers['Authorization'],
+        'Bearer mock-jwt-user-1',
+      );
+      expect(
+        httpClient.lastRequest?.url.toString(),
+        'http://localhost:3000/api/v1/admin/employees',
+      );
+      apiClient.dispose();
     },
   );
 }
@@ -231,6 +280,23 @@ class _ServerLoginReturning implements ServerLogin {
     required String password,
   }) async {
     return _response;
+  }
+}
+
+class _ForbiddenAdminHttpClient extends http.BaseClient {
+  http.BaseRequest? lastRequest;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    lastRequest = request;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(
+        utf8.encode(
+          '{"error":{"code":"forbidden","message":"Acesso negado."}}',
+        ),
+      ),
+      403,
+    );
   }
 }
 

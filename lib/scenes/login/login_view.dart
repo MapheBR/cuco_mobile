@@ -81,7 +81,7 @@ class _LoginViewState extends State<LoginView> {
                   Semantics(
                     liveRegion: true,
                     child: Text(
-                      'Bloqueio temporário: aguarde alguns minutos antes de tentar novamente.',
+                      'Bloqueio temporário: tente novamente em ${vm.lockoutIn}s.',
                       key: const Key('login_lockout'),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: semantic.cancelled),

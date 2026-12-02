@@ -82,15 +82,16 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
 |---|---|---|
 | 422 | `validation_error` | e-mail inválido ou senha curta |
 | 401 | `invalid_credentials` | credenciais não conferem |
-| 423 | `too_many_attempts` | 5 tentativas falhas em menos de 60 s |
+| 423 | `too_many_attempts` | 5 tentativas falhas em menos de 60 s; `retryAfter: 60` |
 
-Após 5 falhas com o mesmo e-mail, o servidor bloqueia novas tentativas por 60 segundos. A mensagem é genérica e não revela se a conta existe.
+Após 5 falhas com o mesmo e-mail, o servidor devolve `retryAfter` em segundos; a UI usa esse valor para o contador regressivo e libera o botão ao zerar. A mensagem é genérica e não revela se a conta existe.
 
 ```json
 {
   "error": {
     "code": "too_many_attempts",
-    "message": "Muitas tentativas. Tente novamente em alguns minutos."
+    "message": "Muitas tentativas. Tente novamente em alguns minutos.",
+    "retryAfter": 60
   }
 }
 ```

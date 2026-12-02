@@ -179,9 +179,10 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function fail(res, status, code, message, details) {
+function fail(res, status, code, message, details, retryAfter) {
   const payload = { error: { code, message } };
   if (details) payload.error.details = details;
+  if (retryAfter) payload.error.retryAfter = retryAfter;
   send(res, status, payload);
 }
 
@@ -290,6 +291,8 @@ async function route(req, res) {
           423,
           'too_many_attempts',
           'Muitas tentativas. Tente novamente em alguns minutos.',
+          undefined,
+          LOCKOUT_WINDOW_MS / 1000,
         );
       }
       return fail(res, 401, 'invalid_credentials', 'E-mail ou senha incorretos.');

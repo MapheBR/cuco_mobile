@@ -4,9 +4,13 @@ class ApiException implements Exception {
     required this.statusCode,
     required this.code,
     required this.message,
+    this.retryAfter = 0,
   });
 
   final int statusCode;
+
+  /// Segundos para tentar novamente (enviado pelo servidor em 423).
+  final int retryAfter;
 
   /// Machine-readable code from the API contract (`invalid_credentials`, etc).
   final String code;
@@ -31,6 +35,9 @@ class ApiException implements Exception {
           code: '${error['code'] ?? 'unknown_error'}',
           message:
               '${error['message'] ?? 'Não foi possível completar a solicitação.'}',
+          retryAfter: error['retryAfter'] is int
+              ? error['retryAfter'] as int
+              : int.tryParse('${error['retryAfter']}') ?? 0,
         );
       }
     }

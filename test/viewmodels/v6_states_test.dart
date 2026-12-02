@@ -35,6 +35,22 @@ class _LockedLogin implements ServerLogin {
       statusCode: 423,
       code: 'too_many_attempts',
       message: 'Muitas tentativas. Tente novamente em alguns minutos.',
+      retryAfter: 60,
+    );
+  }
+}
+
+class _LockedLoginWithRetry implements ServerLogin {
+  @override
+  Future<AuthResponse> fetchLogin({
+    required String email,
+    required String password,
+  }) async {
+    throw const ApiException(
+      statusCode: 423,
+      code: 'too_many_attempts',
+      message: 'Muitas tentativas.',
+      retryAfter: 2,
     );
   }
 }
@@ -54,6 +70,26 @@ void main() {
     expect(vm.isLocked, isTrue);
     expect(vm.canSubmit, isFalse);
     expect(vm.errorMessage, contains('Muitas tentativas'));
+    vm.dispose();
+  });
+
+  testWidgets('lockout usa retryAfter e destrava o botao', (tester) async {
+    final vm = LoginViewModel(
+      serverLogin: _LockedLoginWithRetry(),
+      coordinator: _LoginCoord(),
+    );
+    vm
+      ..onEmailChanged('ana@cuco.com.br')
+      ..onPasswordChanged('cuco123');
+
+    await vm.submit();
+    expect(vm.lockoutIn, 2);
+    expect(vm.canSubmit, isFalse);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(vm.lockoutIn, 0);
+    expect(vm.canSubmit, isTrue);
+    vm.dispose();
   });
 
   testWidgets('link enviado mostra o e-mail e o cronômetro de reenvio', (

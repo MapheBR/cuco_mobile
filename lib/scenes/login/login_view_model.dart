@@ -28,7 +28,8 @@ class LoginViewModel extends ChangeNotifier {
   String _email = '';
   String _password = '';
   bool _isLoading = false;
-  bool _isLocked = false;
+  int _lockoutIn = 0;
+  Timer? _lockoutTimer;
   String? _errorMessage;
   String? _notice;
   String? _emailError;
@@ -42,10 +43,23 @@ class LoginViewModel extends ChangeNotifier {
   String? get passwordError => _passwordError;
   String? get notice => _notice;
 
-  bool get canSubmit => !_isLoading && !_isLocked;
+  bool get canSubmit => !_isLoading && !isLocked;
 
-  /// True after repeated failures: v6 exige aviso de bloqueio temporário.
-  bool get isLocked => _isLocked;
+  /// True while the temporary block is active.
+  bool get isLocked => _lockoutIn > 0;
+
+  /// Segundos restantes, vindos do `retryAfter` do servidor.
+  int get lockoutIn => _lockoutIn;
+
+  void _startLockout(int seconds) {
+    _lockoutTimer?.cancel();
+    _lockoutIn = seconds > 0 ? seconds : 60;
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_lockoutIn > 0) _lockoutIn--;
+      if (_lockoutIn == 0) _lockoutTimer?.cancel();
+      notifyListeners();
+    });
+  }
 
   /// Delegate password recovery navigation to the coordinator.
   void goToForgotPassword() => _coordinator.goToForgotPassword();
@@ -85,13 +99,15 @@ class LoginViewModel extends ChangeNotifier {
         password: _password,
       );
       _isLoading = false;
+      _lockoutTimer?.cancel();
+      _lockoutIn = 0;
       notifyListeners();
       sessionNotice.value = null;
       _coordinator.goToHome(response.user, response.token);
     } on ApiException catch (error) {
       _isLoading = false;
       if (error.statusCode == 423 || error.code == 'too_many_attempts') {
-        _isLocked = true;
+        _startLockout(error.retryAfter);
       }
       _errorMessage = error.message;
       notifyListeners();
@@ -119,6 +135,7 @@ class LoginViewModel extends ChangeNotifier {
   @override
   void dispose() {
     sessionNotice.removeListener(_onNoticeChanged);
+    _lockoutTimer?.cancel();
     super.dispose();
   }
 }

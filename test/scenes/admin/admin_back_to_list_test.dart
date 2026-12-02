@@ -4,7 +4,6 @@ import 'package:cuco_mobile/data/models/auth_response.dart';
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/data/models/user.dart';
 import 'package:cuco_mobile/data/services/admin_service.dart';
-import 'package:cuco_mobile/data/services/attendance_service.dart';
 import 'package:cuco_mobile/data/services/preferences_storage.dart';
 import 'package:cuco_mobile/data/services/session_storage.dart';
 import 'package:cuco_mobile/data/services/swap_service.dart';

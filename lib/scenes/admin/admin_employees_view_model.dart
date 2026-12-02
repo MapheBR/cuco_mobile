@@ -5,7 +5,7 @@ import '../../data/services/admin_service.dart';
 
 /// ViewModel da area administrativa; dados sempre vem do servidor.
 class AdminEmployeesViewModel extends ChangeNotifier {
-  AdminEmployeesViewModel({required AdminService service}) : _service = service;
+  AdminEmployeesViewModel({required this._service});
 
   final AdminService _service;
 

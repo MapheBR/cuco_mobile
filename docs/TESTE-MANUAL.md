@@ -194,3 +194,36 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 **Falhas funcionais:** nenhuma. **OK só com observação.**
 **Regressão app pós-MVP admin:** `flutter test` 117/117; `integration_test` 1/1; `node --test` 16/16; no app code; no MockServer code; no push.
 **Skills:** `verification-loop` ECC `C:\Users\Suporte Tecnova\Desktop\VORNIA\node_modules\ecc-universal\skills\verification-loop\SKILL.md`. `testing-session` (SweetClaude) indisponível → **teste manual executado**. `code-verify` (SweetClaude) indisponível → `verification-loop`.
+
+---
+
+## Fase 5.2 — voltar na área administrativa (TDD)
+
+**Data:** 02/12/2026. **Ambiente:** Chrome, MockServer reiniciado em `mock_server`, `npm start`, `GET http://localhost:3000/health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. **Comando app:** `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`. **Conta admin:** `marcos@cuco.com.br` / `cuco123`. **Escopo:** somente navegação da lista de funcionários administrativos; nenhuma alteração no MockServer, Home, Escalas, Trocas, Notificações ou Perfil. **Push:** não.
+
+### Skill `tdd-workflow` (ECC)
+
+- **Caminho exigido:** `C:\Users\Suporte Tecnova\Desktop\VORNIA\node_modules\ecc-universal\skills\tdd-workflow\SKILL.md`
+- **Existe + carregada:** `SKILL_PATH_OK`, `<skill_content name="tdd-workflow"># Skill: tdd-workflow ... Base directory for this skill: C:\Users\Suporte Tecnova\Desktop\VORNIA\node_modules\ecc-universal\skills\tdd-workflow</skill_content>`.
+- **RED validado antes de produção:** `flutter test`, `EXIT=1`, `+123 -1`, falha `Found 0 widgets with key [<'admin_back_to_list'>]`; commit `test: testes RED do voltar na area administrativa`.
+- **GREEN:** lista não é substituída por `SizedBox.shrink()`; `clearSelection()` limpa funcionário, erro e loading selecionado; botão `Voltar à lista`, key `admin_back_to_list`; teste admin `+1`, `flutter test test/scenes/admin`, `+7`, `All tests passed!`; commit `fix: botao voltar na lista de funcionarios admin`.
+- Nenhum dado fixo de funcionário em `lib/scenes/admin`.
+
+### Gate
+
+- `grep` `Gabriel|Ana Ribeiro|Marcos|Colaborador|13,8|08:00` em `lib/scenes/admin/`: **nenhum match** (`NO_MATCHES_FIXED_EMPLOYEE_DATA`).
+- `flutter analyze`: `EXIT=0`, **No issues found!**
+- `flutter test` app: `EXIT=0`, **+124, All tests passed!**; log `C:\Users\Suporte Tecnova\AppData\Local\Temp\opencode\fase5-2\flutter-test.log`.
+- `node --test` em `mock_server`: `EXIT=0`, **16/16**, `#fail 0`.
+- `git diff --check`: sem erros.
+
+### Ensaio admin no Chrome (visto na tela)
+
+| # | Passo | Resultado | Observado na tela nesta fase |
+|---|---|---|---|
+| 1 | Login `marcos@cuco.com.br / cuco123` | **OK** | `#/admin`, `Administração`, key `admin_shell`; não Home de colaborador. |
+| 2 | Lista funcionários | **OK** | key `employee_list`; `Ana Ribeiro`, `Colaboradora · ana@cuco.com.br`, `Gabriel Silveira`, `Colaborador · gabriel@cuco.com.br`; `Marcos Moraes`/`user-3` não aparece. |
+| 3 | Gabriel → detalhe → voltar | **OK** | Detalhe `Gabriel Silveira`, `Cargo`, `Colaborador`, `gabriel@cuco.com.br`, `Escalas`, `Sem escalas.`, `Horas no mês`, `0h no mês`, `Ponto`, `2026-12-02`, `Recepção`, `Trocas`, `Sem trocas.`; `Voltar à lista` key `admin_back_to_list`; lista volta com `Ana Ribeiro` + `Gabriel Silveira`. |
+| 4 | Ana → detalhe → voltar | **OK** | Detalhe `Ana Ribeiro`, `Cargo`, `Colaboradora`, `ana@cuco.com.br`, `Escalas`, `Recepção — Turno da manhã`, `Suporte — Turno da tarde`, `Recepção — Turno da manhã`, `Coverage — Turno da noite`, `Suporte — Turno da manhã`, `Recepção — Turno da tarde`, `Confirmada`, `Pendente`, `Cancelada`, `Ponto`, `Trocas`, `Horas no mês`; `Voltar à lista`; lista volta com `Ana Ribeiro` + `Gabriel Silveira`. |
+
+**OK só com observação nesta fase. Nenhuma falha funcional.**

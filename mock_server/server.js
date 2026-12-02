@@ -301,6 +301,50 @@ function hoursOf(shift) {
   return minutes / 60;
 }
 
+function adminSummary(employee) {
+  return {
+    id: employee.id,
+    name: employee.name,
+    nome: employee.name,
+    email: employee.email,
+    role: employee.role,
+    cargo: employee.cargo,
+    dadosDemonstracao: true,
+  };
+}
+
+function hoursThisMonth(userId, month) {
+  return shifts
+    .filter((shift) => shift.userId === userId || shift.collaboratorId === userId)
+    .filter((shift) => shift.date.startsWith(month))
+    .filter((shift) => shift.status !== 'cancelled')
+    .reduce((sum, shift) => sum + hoursOf(shift), 0);
+}
+
+function adminEmployee(employee) {
+  const userId = employee.id;
+  const now = new Date();
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const escalas = shifts.filter((shift) => shift.userId === userId || shift.collaboratorId === userId);
+  return {
+    ...adminSummary(employee),
+    escalas,
+    schedules: escalas,
+    horasNoMes: hoursThisMonth(userId, month),
+    ponto: attendanceFor(userId) || {
+      userId,
+      dadosDemonstracao: true,
+      date: dateOffset(0),
+      entry: null,
+      break: null,
+      exit: null,
+      worked: null,
+      location: 'Recepção',
+    },
+    trocas: swaps.filter((swap) => swap.userId === userId),
+  };
+}
+
 function summary(userId) {
   const today = dateOffset(0);
   const weekEnd = dateOffset(7);
@@ -427,6 +471,22 @@ async function route(req, res) {
 
   if (method === 'GET' && path === '/api/v1/me') {
     return send(res, 200, publicUser(session));
+  }
+
+  if (method === 'GET' && path === '/api/v1/admin/employees') {
+    if (session.role !== 'admin') return forbidden(res);
+    const items = users.filter((candidate) => candidate.role === 'collaborator').map(adminSummary);
+    return send(res, 200, { items, total: items.length, dadosDemonstracao: true });
+  }
+
+  const adminEmployeeMatch = path.match(/^\/api\/v1\/admin\/employees\/([^/]+)$/);
+  if (method === 'GET' && adminEmployeeMatch) {
+    if (session.role !== 'admin') return forbidden(res);
+    const employee = users.find((candidate) => candidate.id === adminEmployeeMatch[1]);
+    if (employee == null || employee.role !== 'collaborator') {
+      return fail(res, 404, 'not_found', 'Funcionário não encontrado.');
+    }
+    return send(res, 200, adminEmployee(employee));
   }
 
   if (method === 'GET' && path === '/api/v1/me/preferences') {

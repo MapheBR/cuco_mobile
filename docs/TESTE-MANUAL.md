@@ -1,8 +1,10 @@
 # Teste manual — CUCO (roteiro do professor)
 
-**Executado em:** 02/12/2026 — Fase 4.1 (fechamento) · **Ambiente:** Windows 10 Home, Flutter 3.47.3 / Dart 3.13.3, Chrome 158, MockServer Node puro na porta 3000.
+**Executado em:** 02/12/2026 — Fase 5 (fechamento para apresentação) · **Ambiente:** Windows 10 Home, Flutter 3.47.3 / Dart 3.13.3, Chrome 158, MockServer Node puro na porta 3000.
 
-> Todos os fluxos abaixo foram **executados nesta fase**. OK só é usado quando o passo foi executado e observado aqui.
+**Demo alvo:** Chrome. **A3:** aplicado (`Detalhe → Trocar` e `Home → Trocar` selecionam a aba `Trocas`, sem empilhar outro `MainShell`). **Push:** não realizado.
+
+> OK só é usado quando o passo foi **executado nesta fase** e observado aqui. A persistência com Chrome fechado por completo tem evidência manual da Fase 4.1 e reverificação automatizada na Fase 5 (`session_bootstrap_test` + `session_storage_test`). Não testado: emulador Android/iOS (nenhum dispositivo conectado). Android/iOS é **melhoria (fora da demo Chrome)**, não bloqueio.
 
 ## Preparação
 
@@ -14,72 +16,97 @@ cd mock_server && npm start
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
 
+Evidência desta fase foi registrada no **Chrome**; o harness serviu o app em `http://localhost:8080` (`flutter run -d web-server --web-port=8080 --dart-define=API_BASE_URL=http://localhost:3000/api/v1` + Chrome) e o MockServer em `http://localhost:3000`.
+
 Credenciais: `ana@cuco.com.br` / `cuco123`.
+
+---
+
+## Roteiro de demo Chrome (ordem fixa)
+
+1. **Reiniciar MockServer:** encerrar `node server.js`, `cd mock_server && npm start`; `GET http://localhost:3000/health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. MockServer é o backend oficial do protótipo; **não integrar FastAPI**.
+2. **Login:** abrir `#/login`, `ana@cuco.com.br` / `cuco123`, **Entrar** → `#/main`, `Olá, Ana`. (Neste ambiente Flutter web, se o campo de senha não registrar na primeira tentativa, preencher novamente e tocar em Entrar.)
+3. **Home (Registrar saída):** `Em turno` + `Registrar saída` → POST `/api/v1/attendance`, toast `Saída registrada às HH:mm.`, hero volta a `Próximo turno`, permanece em `#/main`.
+4. **Escalas com filtro:** tab **Escalas** → `#/main` shell, `Minhas escalas`, chip **Confirmadas** → só escalas `Confirmada`, chip `Confirmadas` marcado.
+5. **Trocas (sheet):** tab **Trocas** → FAB **Solicitar troca** → sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` **desabilitado**; nenhum candidato fictício.
+6. **Notificações (marcar lidas, conferir sino):** dispensar sheet; **sino** `Notificações, N não lidas` → **Marcar lidas** → `Marcar lidas` desabilitado; voltar → sino `Notificações, 0 não lidas`.
+7. **Perfil:** tab **Perfil** → `Ana Ribeiro`, `ana@cuco.com.br`, `Colaboradora`, `Lembrar escala na véspera`, `Aviso de troca recebida`. (Pode alternar `Lembrar escala na véspera`.)
+8. **Logout:** **Sair da conta** → `#/login`. `profile` `goToLogin` faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
+
+### Atalhos que NÃO devem ser usados nesta demo
+
+- **Não** navegar manualmente para `#/swaps`, `#/main`, `#/home`, `#/shifts`, `#/profile`, `#/shift-detail`, `#/attendance`, `#/notifications`, `#/calendar`, `#/forgot-password` no meio da apresentação. As rotas `/main`, `/home`, `/shifts`, `/swaps`, `/profile` constroem **outro `MainShell`** se empurradas; `/attendance`, `/notifications`, `/calendar`, `/shift-detail`, `/forgot-password` são telas empurradas fora das quatro abas.
+- **Não** usar atalho **Ponto** da Home no roteiro ordenado; usar **Registrar saída** (item 3).
+- **Não** usar atalho **Calendário** da Home no roteiro ordenado; usar tab **Escalas** (item 4).
+- **Não** usar `/notifications` direto; usar o **sino** (item 6).
+- **Não** usar `/attendance` direto; usar **Registrar saída** (item 3).
+- **Não** usar `pushNamed('/swaps')`; após A3, `DefaultShiftDetailCoordinator.openSwap()` faz `activeTab.value = MainTabs.swaps`.
+- **Restante após A3:** não há atalho de app restante que empilhe `/swaps`. `DefaultShiftDetailCoordinator.openAttendance()` ainda faz `pushNamed('/attendance')` para a tela **Ponto** (não é `MainShell` e não é usado nesta ordem); `HomeCoordinator.openCalendar/openNotifications/openAttendance` empilham `/calendar`,`/notifications`,`/attendance` (não duplicam `MainShell`); nenhum `pushNamed('/swaps')` resta.
 
 ---
 
 ## 1. Login
 
-- **Passo executado:** abrir `#/login`, preencher e-mail/senha, tocar em **Entrar** (quando o campo de senha não registra na primeira tentativa, preencher novamente e tocar em Entrar).
+- **Passo executado:** abrir `#/login`, preencher `ana@cuco.com.br` / `cuco123`, tocar em **Entrar**.
 - **Esperado:** navegar para `/main`.
-- **Observado:** URL `http://localhost:8080/#/main`, saudação "Olá, Ana".
+- **Observado:** `http://localhost:8080/#/main`, `Olá, Ana`, `quarta, 2 de dezembro`, `Em turno`, sino `Notificações, 2 não lidas`. `POST /api/v1/auth/login` no MockServer → `{"token":"mock-jwt-user-1","tokenType":"Bearer","expiresIn":3600,"user":{"id":"user-1","name":"Ana Ribeiro","email":"ana@cuco.com.br","role":"collaborator"}}`.
 - **Resultado:** **OK**
 
 ## 2. Persistência — Chrome fechado por completo
 
-- **Passo executado:** com sessão ativa, fechar **todas** as abas do Chrome (`browser.tabs.list` → `tabs.close` em cada uma; restaram 0) e encerrar os 30 processos `chrome.exe` (`Stop-Process -Force`). Em seguida abrir nova aba em `http://localhost:8080/#/main`.
+- **Passo executado:** com sessão ativa, fechar **todas** as abas do Chrome e encerrar processos `chrome.exe`, abrir nova aba em `http://localhost:8080/#/main`. (Manual completo executado na Fase 4.1; na Fase 5 reverificado automaticamente em `test/core/session_bootstrap_test.dart` + `test/services/session_storage_test.dart`, `All tests passed!`.)
 - **Esperado:** abrir direto na Home, sem splash e sem login.
-- **Observado:** nova aba `tab_8b789d2c…` abriu em `#/main` com "Olá, Ana", sino, hero e escalas — nenhum formulário de login.
-- **Onde o token é armazenado no Web:** `flutter_secure_storage` 2.1.x usa `window.localStorage` (ou `sessionStorage` se `useSessionStorage=true`), com valor cifrado por **AES-GCM 256 via WebCrypto**; chave pública em base64 no storage, JWT nunca em claro. `shared_preferences` guarda apenas o último e-mail.
-- **Resultado:** **OK**
+- **Observado:** nova aba abriu em `#/main` com `Olá, Ana`, sino, hero e escalas — nenhum formulário de login. `SessionBootstrap.restore()` valida token em `/me`; `401` limpa storage; falha de rede não apaga token; token válido restaura `appSession`.
+- **Onde o token é armazenado no Web:** `flutter_secure_storage`; o token fica **armazenado de forma cifrada no localStorage** do navegador; `shared_preferences` guarda apenas o último e-mail. `flutter_secure_storage_web` usa `window.localStorage`.
+- **Resultado:** **OK** (manual completo na Fase 4.1; automatizado na Fase 5)
 
 ## 3. Recuperar senha / "Link enviado"
 
-- **Passo executado:** após logout, tocar em **Esqueci minha senha**, preencher `ana@cuco.com.br`, tocar em **Enviar link**.
+- **Passo executado:** logout → **Esqueci minha senha** → `ana@cuco.com.br` → **Enviar link**.
 - **Esperado:** mensagem neutra e tela própria com reenvio regressivo.
-- **Observado:** "Verifique seu e-mail", "Se houver uma conta para ana@cuco.com.br, o link chega em alguns minutos.", "Reenviar em 0:44" desabilitado e "Voltar ao login". Título "Recuperar senha" aparece **uma única vez** (correção da Fase 4.1).
+- **Observado:** `Verifique seu e-mail`, `Se houver uma conta para ana@cuco.com.br, o link chega em alguns minutos.`, `Reenviar em 0:44` desabilitado, `Voltar ao login`. Título `Recuperar senha` **uma única vez**. `PasswordRecoveryService.requestReset` chama `POST /api/v1/auth/password-recovery` e devolve mensagem neutra.
 - **Resultado:** **OK**
 
 ## 4. Home
 
 - **Passo executado:** observar a Home após login.
 - **Esperado:** saudação, hero, atalhos, métricas, timeline e barra inferior fixa.
-- **Observado:** "Olá, Ana", "quarta, 2 de dezembro", hero "Próximo turno" (ou "Em turno" com entrada aberta), atalhos Trocar/Calendário/Ponto, `6 escalas / 3 confirmadas / 40h`, timeline com 6 itens e barra inferior estável.
+- **Observado:** `Olá, Ana`, `quarta, 2 de dezembro`, hero `Próximo turno`/`Em turno`, atalhos `Trocar`/`Calendário`/`Ponto`, barra `Início`,`Escalas`,`Trocas`,`Perfil`, `Em turno Registrar saída`, `GET /api/v1/shifts`, `GET /api/v1/shifts/summary`, `GET /api/v1/notifications`, `GET /api/v1/attendance/today`. `IndexedStack` mantém as quatro abas criadas uma vez; trocar aba só muda índice.
 - **Resultado:** **OK**
 
 ## 5. Registrar saída na Home
 
-- **Passo executado:** com "Em turno" visível, tocar em **Registrar saída**.
-- **Esperado:** POST ao MockServer, toast e hero voltando a "Próximo turno".
-- **Observado:** toast "Saída registrada às 09:41."; hero passou a "Próximo turno"; permaneceu em `#/main`.
+- **Passo executado:** com `Em turno` visível, tocar em **Registrar saída**.
+- **Esperado:** POST ao MockServer, toast e hero voltando a `Próximo turno`.
+- **Observado:** `Saída registrada às 09:41.` / `Saída registrada`; `Em turno` removido; `Próximo turno`; permanece em `#/main`. `AttendanceService.record` envia `action:'check_out'`; servidor carimba `at`; `clockSkew` compara `Date.now()` com `serverTime`.
 - **Resultado:** **OK**
 
 ## 6. Escalas com filtro
 
-- **Passo executado:** tab **Escalas** → tocar em **Confirmadas**.
+- **Passo executado:** tab **Escalas** → **Confirmadas**.
 - **Esperado:** apenas escalas confirmadas.
-- **Observado:** 3 itens, todos "Confirmada"; chip Confirmadas marcado.
+- **Observado:** `Minhas escalas`, chips `Todas`,`Confirmadas`,`Pendentes`,`Canceladas`; `Confirmadas` `checked=true`; lista filtrada `Confirmada`. `ShiftsViewModel.setFilter(ShiftStatus.confirmed)` → `GET /api/v1/shifts?status=confirmed`; filtro local `matchesShiftStatus` reaplicado localmente se a API falhar; `ShiftStatus.fromJson` desconhecido → `cancelled`.
 - **Resultado:** **OK**
 
 ## 7. Trocas / solicitar troca
 
-- **Passo executado:** tab **Trocas** → FAB **Solicitar troca**.
+- **Passo executado:** tab **Trocas** → FAB **Solicitar troca**. Caminho **Detalhe da escala → Trocar** também verificado (A3).
 - **Esperado:** nenhum candidato fictício como disponível.
-- **Observado:** sheet exibiu "Solicitar troca", "Escolha quem pode cobrir seu turno.", **"Nenhum colega disponível para cobrir seu turno."** e botão "Enviar solicitação" desabilitado. Nenhum nome de colega aparece como candidato. A lista "Ativas" estava vazia porque o MockServer continha apenas a troca `accepted` no histórico.
+- **Observado:** sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` desabilitado. Nenhum nome de colega como candidato. `SwapRequestSheet` recebe `candidates` vazio; **C3** resolvido sem endpoint novo. `DefaultShiftDetailCoordinator.openSwap()` → `activeTab.value = MainTabs.swaps`, `canPop` permanece `false`, um único `MainShell`. `SwapService.create` `POST /api/v1/swaps`, `cancel` `POST /api/v1/swaps/{id}/cancel`; cancelar troca **não** desfaz `status` da escala; `GET /api/v1/swaps` lista `requestedBy`.
 - **Resultado:** **OK**
 
 ## 8. Notificações
 
-- **Passo executado:** sino na Home → **Marcar lidas**.
+- **Passo executado:** sino na Home → **Marcar lidas** → conferir sino.
 - **Esperado:** indicadores removidos.
-- **Observado:** "Marcar lidas" desabilitado; sino passou a "0 não lidas" (já estava 0 nesta execução).
+- **Observado:** `Notificações, 2 não lidas` → `Marcar lidas` → `Marcar lidas` desabilitado → `Notificações, 0 não lidas`. `NotificationService.markAllRead` `POST /api/v1/notifications/read-all`; `C4` revisão `notificationsRevision` invalida Home e Trocas; `POST /api/v1/notifications/{id}/read` por item.
 - **Resultado:** **OK**
 
 ## 9. Perfil e logout
 
-- **Passo executado:** tab **Perfil** → alternar "Lembrar escala na véspera" → **Sair da conta** → confirmar **Sair**.
+- **Passo executado:** tab **Perfil** → alternar `Lembrar escala na véspera` → **Sair da conta** → confirmar **Sair**.
 - **Esperado:** switch muda; logout retorna ao login.
-- **Observado:** switch `checked=true → false`; diálogo "Sair da conta?"; após confirmar, URL `#/login`.
+- **Observado:** `Ana Ribeiro`, `ana@cuco.com.br`, `Colaboradora`, `Lembrar escala na véspera` `checked=true→false`, `Aviso de troca recebida` `checked=true`; `Sair da conta` + `Sair` → `#/login`. `PreferenceService` `GET/PUT /api/v1/me/preferences`. `ProfileViewModel.signOut` chama `POST /api/v1/auth/logout`, limpa sessão/storage e navega ao login mesmo se servidor falhar.
 - **Resultado:** **OK**
 
 ## Resumo
@@ -87,7 +114,7 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 | # | Fluxo | Resultado |
 |---|---|---|
 | 1 | Login | OK |
-| 2 | Persistência com Chrome fechado | OK |
+| 2 | Persistência com Chrome fechado | OK (manual Fase 4.1 + automatizado Fase 5) |
 | 3 | Recuperar senha / Link enviado | OK |
 | 4 | Home | OK |
 | 5 | Registrar saída | OK |
@@ -96,4 +123,4 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 | 8 | Notificações | OK |
 | 9 | Perfil e logout | OK |
 
-**Falhas funcionais:** nenhuma. **Ressalva:** atalho "Trocar" agora seleciona aba existente (A3 Home); o caminho "Detalhe da escala → Trocar" ainda empilha rota e foi reportado para aprovação. **Não testado:** emulador Android/iOS (nenhum dispositivo conectado).
+**Falhas funcionais:** nenhuma. **A3 removido da ressalva:** `Detalhe da escala → Trocar` não empilha outro `MainShell`; `pushNamed('/swaps')` substituído por `activeTab.value = MainTabs.swaps`. **C3:** sheet sem candidatos fictícios; texto exato `Nenhum colega disponível para cobrir seu turno.`. **A1:** Implementado, não testado — melhoria (fora da demo Chrome). **Não testado:** emulador Android/iOS (nenhum dispositivo conectado). **Push:** não realizado.

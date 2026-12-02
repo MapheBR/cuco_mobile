@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/services/attendance_service.dart';
 import 'attendance_coordinator.dart';
+import '../../core/network/api_exception.dart';
 
 /// Time-clock state. Entrada, pausa e saída vêm do servidor.
 class AttendanceViewModel extends ChangeNotifier {
@@ -35,6 +36,8 @@ class AttendanceViewModel extends ChangeNotifier {
     try {
       _data = await service.today();
       _errorMessage = null;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar o ponto do dia.';
     }

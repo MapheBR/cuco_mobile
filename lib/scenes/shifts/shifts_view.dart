@@ -35,26 +35,31 @@ class _ShiftsViewState extends State<ShiftsView> {
         final vm = widget.viewModel;
         return AppScaffold(
           title: 'Minhas escalas',
-          body: ListView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            children: [
-              ShiftFilterBar(selected: vm.filter, onChanged: vm.setFilter),
-              SectionHeader(title: vm.weekLabel),
-              if (vm.items.isEmpty)
-                const StateView.empty(
-                  message: 'Nenhuma escala encontrada para este filtro.',
-                )
-              else
-                for (final shift in vm.items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: ShiftListCard(
-                      shift: shift,
-                      onTap: () => vm.openShiftById(shift.id),
+          body: vm.errorMessage != null
+              ? StateView.error(message: vm.errorMessage!, onRetry: vm.load)
+              : ListView(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  children: [
+                    ShiftFilterBar(
+                      selected: vm.filter,
+                      onChanged: vm.setFilter,
                     ),
-                  ),
-            ],
-          ),
+                    SectionHeader(title: vm.weekLabel),
+                    if (vm.items.isEmpty)
+                      const StateView.empty(
+                        message: 'Nenhuma escala encontrada para este filtro.',
+                      )
+                    else
+                      for (final shift in vm.items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: ShiftListCard(
+                            shift: shift,
+                            onTap: () => vm.openShiftById(shift.id),
+                          ),
+                        ),
+                  ],
+                ),
         );
       },
     );

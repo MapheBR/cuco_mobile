@@ -34,25 +34,27 @@ class _AttendanceViewState extends State<AttendanceView> {
             tooltip: 'Voltar',
             onPressed: vm.back,
           ),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AttendanceClock(
-                key: const Key('attendance_clock'),
-                clockLabel: vm.clockLabel,
-                entryLabel: vm.entryLabel,
-                workedLabel: vm.workedLabel,
-                locationLabel: vm.locationLabel,
-                breakLabel: vm.breakLabel,
-                onPause: vm.registerPause,
-                onExit: vm.registerExit,
-              ),
-              if (vm.message != null) ...[
-                const Gap.lg(),
-                CucoToast(message: vm.message!),
-              ],
-            ],
-          ),
+          body: vm.errorMessage != null
+              ? StateView.error(message: vm.errorMessage!, onRetry: vm.load)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AttendanceClock(
+                      key: const Key('attendance_clock'),
+                      clockLabel: vm.clockLabel,
+                      entryLabel: vm.entryLabel,
+                      workedLabel: vm.workedLabel,
+                      locationLabel: vm.locationLabel,
+                      breakLabel: vm.breakLabel,
+                      onPause: vm.registerPause,
+                      onExit: vm.registerExit,
+                    ),
+                    if (vm.message != null) ...[
+                      const Gap.lg(),
+                      CucoToast(message: vm.message!),
+                    ],
+                  ],
+                ),
         );
       },
     );

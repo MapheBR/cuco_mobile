@@ -43,46 +43,50 @@ class _SwapsViewState extends State<SwapsView> {
             tooltip: 'Solicitar troca',
             child: const Icon(Icons.add),
           ),
-          body: ListView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                children: [
-                  FilterChip(
-                    key: const Key('swaps_active'),
-                    label: const Text('Ativas'),
-                    selected: !vm.showHistory,
-                    onSelected: (_) => vm.setHistory(false),
-                  ),
-                  FilterChip(
-                    key: const Key('swaps_history'),
-                    label: const Text('Histórico'),
-                    selected: vm.showHistory,
-                    onSelected: (_) => vm.setHistory(true),
-                  ),
-                ],
-              ),
-              const Gap.lg(),
-              if (vm.lastRequest != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: CucoToast(message: vm.lastRequest!),
+          body: vm.errorMessage != null
+              ? StateView.error(message: vm.errorMessage!, onRetry: vm.load)
+              : ListView(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  children: [
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        FilterChip(
+                          key: const Key('swaps_active'),
+                          label: const Text('Ativas'),
+                          selected: !vm.showHistory,
+                          onSelected: (_) => vm.setHistory(false),
+                        ),
+                        FilterChip(
+                          key: const Key('swaps_history'),
+                          label: const Text('Histórico'),
+                          selected: vm.showHistory,
+                          onSelected: (_) => vm.setHistory(true),
+                        ),
+                      ],
+                    ),
+                    const Gap.lg(),
+                    if (vm.lastRequest != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: CucoToast(message: vm.lastRequest!),
+                      ),
+                    for (final item in vm.items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: SwapCard(
+                          key: Key('swap_${item.id}'),
+                          title: item.title,
+                          statusLabel: item.statusLabel,
+                          subtitle: item.subtitle,
+                          status: item.status,
+                          onCancel: item.canCancel
+                              ? () => vm.cancel(item.id)
+                              : null,
+                        ),
+                      ),
+                  ],
                 ),
-              for (final item in vm.items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: SwapCard(
-                    key: Key('swap_${item.id}'),
-                    title: item.title,
-                    statusLabel: item.statusLabel,
-                    subtitle: item.subtitle,
-                    status: item.status,
-                    onCancel: item.canCancel ? () => vm.cancel(item.id) : null,
-                  ),
-                ),
-            ],
-          ),
         );
       },
     );

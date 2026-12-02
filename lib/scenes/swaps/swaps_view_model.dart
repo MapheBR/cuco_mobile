@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/services/swap_service.dart';
 import '../../shared/app_events.dart';
 import 'swaps_coordinator.dart';
+import '../../core/network/api_exception.dart';
 
 /// Presentation data of one swap request.
 class SwapItem {
@@ -46,7 +47,11 @@ class SwapsViewModel extends ChangeNotifier {
 
   /// Candidates supplied by the data layer, not by the View.
   List<ds.SwapCandidate> get candidates => const <ds.SwapCandidate>[
-    ds.SwapCandidate(id: 'Carlos Mendes', name: 'Carlos Mendes', initials: 'CM'),
+    ds.SwapCandidate(
+      id: 'Carlos Mendes',
+      name: 'Carlos Mendes',
+      initials: 'CM',
+    ),
     ds.SwapCandidate(id: 'Julia Santos', name: 'Julia Santos', initials: 'JS'),
   ];
 
@@ -85,6 +90,8 @@ class SwapsViewModel extends ChangeNotifier {
           )
           .toList(growable: false);
       _errorMessage = null;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar as trocas.';
     }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/services/notification_service.dart';
 import '../../shared/app_events.dart';
 import 'notifications_coordinator.dart';
+import '../../core/network/api_exception.dart';
 
 /// Presentation data of one notification.
 class Notice {
@@ -71,6 +72,8 @@ class NotificationsViewModel extends ChangeNotifier {
           )
           .toList(growable: false);
       _unreadCount = snapshot.unreadCount;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar as notificações.';
     } finally {

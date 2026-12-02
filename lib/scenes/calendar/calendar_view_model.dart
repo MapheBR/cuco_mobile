@@ -6,6 +6,7 @@ import '../../data/services/shift_service.dart';
 import '../../shared/shift_formatter.dart';
 import '../../shared/shift_presentation.dart';
 import 'calendar_coordinator.dart';
+import '../../core/network/api_exception.dart';
 
 /// Month state of the calendar scene, backed by the real shift list.
 class CalendarViewModel extends ChangeNotifier {
@@ -75,6 +76,8 @@ class CalendarViewModel extends ChangeNotifier {
       final page = await service.listShifts(perPage: 50);
       _shifts = List<Shift>.unmodifiable(page.items);
       _errorMessage = null;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar o calendário.';
     }

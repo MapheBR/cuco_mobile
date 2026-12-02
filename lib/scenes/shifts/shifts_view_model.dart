@@ -5,6 +5,7 @@ import '../../data/models/shift.dart';
 import '../../data/services/shift_service.dart';
 import '../../shared/shift_formatter.dart';
 import 'shifts_coordinator.dart';
+import '../../core/network/api_exception.dart';
 
 /// Filtered, week-grouped shift list state backed by the real API.
 class ShiftsViewModel extends ChangeNotifier {
@@ -35,7 +36,13 @@ class ShiftsViewModel extends ChangeNotifier {
   }
 
   /// Presentation-ready items — the View never builds DTOs.
-  List<ds.ShiftViewData> get items => _shifts.map(_toViewData).toList();
+  List<ds.ShiftViewData> get items {
+    final status = _apiStatus;
+    return _shifts
+        .where((shift) => status == null || shift.status == status)
+        .map(_toViewData)
+        .toList(growable: false);
+  }
 
   ds.ShiftViewData _toViewData(Shift shift) => ds.ShiftViewData(
     id: shift.id,
@@ -65,6 +72,8 @@ class ShiftsViewModel extends ChangeNotifier {
       final page = await service.listShifts(status: _apiStatus);
       _shifts = List<Shift>.unmodifiable(page.items);
       _errorMessage = null;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar suas escalas.';
     } finally {

@@ -46,19 +46,23 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   }
 
   Widget _buildList(AdminEmployeesViewModel vm) {
-    if (vm.selected != null && !vm.selectedLoading) return const SizedBox.shrink();
     if (vm.loading) return const StateView.loading(message: 'Carregando funcionarios...');
     if (vm.error != null) {
       return StateView.error(message: vm.error!, onRetry: vm.retry, actionLabel: 'Tentar novamente');
     }
     if (vm.isEmpty) return const StateView.empty(message: 'Nenhum funcionario.');
+    final employees = vm.selected == null
+        ? vm.employees
+        : vm.employees
+            .where((employee) => employee.id != vm.selected!.id)
+            .toList(growable: false);
     return KeyedSubtree(
       key: const Key('employee_list'),
       child: ListView.separated(
-        itemCount: vm.employees.length,
+        itemCount: employees.length,
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
-          final employee = vm.employees[index];
+          final employee = employees[index];
           return ListTile(
             title: Text(employee.name),
             subtitle: Text(employee.cargo.isEmpty ? employee.email : '${employee.cargo} · ${employee.email}'),
@@ -76,7 +80,21 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
     }
     final employee = vm.selected;
     if (employee == null) return const SizedBox.shrink();
-    return AdminEmployeeDetail(employee: employee);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('admin_back_to_list'),
+            onPressed: vm.clearSelection,
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Voltar à lista'),
+          ),
+        ),
+        Expanded(child: AdminEmployeeDetail(employee: employee)),
+      ],
+    );
   }
 }
 

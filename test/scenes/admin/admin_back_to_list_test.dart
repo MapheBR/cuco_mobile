@@ -83,7 +83,13 @@ Future<void> _selectAndReturn(WidgetTester tester, String employeeName) async {
   await tester.tap(find.text(employeeName));
   await tester.pumpAndSettle();
   expect(find.byKey(const Key('employee_detail')), findsOneWidget);
-  expect(find.text(employeeName), findsOneWidget);
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('employee_detail')),
+      matching: find.text(employeeName),
+    ),
+    findsOneWidget,
+  );
   expect(find.byKey(const Key('admin_back_to_list')), findsOneWidget);
   expect(find.text('Voltar à lista'), findsOneWidget);
 

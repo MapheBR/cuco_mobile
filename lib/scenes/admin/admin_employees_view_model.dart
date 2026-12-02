@@ -43,6 +43,13 @@ class AdminEmployeesViewModel extends ChangeNotifier {
 
   Future<void> retry() => load();
 
+  void clearSelection() {
+    _selected = null;
+    _selectedError = null;
+    _selectedLoading = false;
+    notifyListeners();
+  }
+
   Future<void> selectEmployee(String id) async {
     _selectedLoading = true;
     _selectedError = null;

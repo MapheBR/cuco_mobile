@@ -522,6 +522,7 @@ async function route(req, res) {
     return send(res, 200, {
       items,
       unreadCount: items.filter((item) => !item.read).length,
+      dadosDemonstracao: true,
     });
   }
 
@@ -529,13 +530,13 @@ async function route(req, res) {
     notifications.forEach((item) => {
       if (item.userId === sessionUserId) item.read = true;
     });
-    return send(res, 200, { unreadCount: 0 });
+    return send(res, 200, { unreadCount: 0, dadosDemonstracao: true });
   }
 
   const swapMatch = path.match(/^\/api\/v1\/swaps\/([^/]+)$/);
 
   if (method === 'GET' && path === '/api/v1/swaps') {
-    return send(res, 200, { items: swaps.filter((item) => item.userId === sessionUserId) });
+    return send(res, 200, { items: swaps.filter((item) => item.userId === sessionUserId), dadosDemonstracao: true });
   }
 
   if (method === 'POST' && path === '/api/v1/swaps') {
@@ -666,6 +667,7 @@ async function route(req, res) {
       perPage,
       total,
       totalPages,
+      dadosDemonstracao: true,
     });
   }
 

@@ -203,7 +203,7 @@ test('g1. isolamento: Gabriel nao le escalas, ponto, trocas nem notificacoes da 
   }
 });
 
-test('g2. isolamento: Ana nao le escalas, ponto, trocas nem notificacoes do Gabriel', async (t) => {
+test('g2. isolamento: Ana le as proprias escalas e nenhum id do Gabriel aparece na resposta', async (t) => {
   const { origin } = await startServer(t);
   const ana = await login(origin, 'ana@cuco.com.br');
   const routes = [`${BASE}/shifts`, `${BASE}/attendance/today`, `${BASE}/swaps`, `${BASE}/notifications`];
@@ -215,6 +215,13 @@ test('g2. isolamento: Ana nao le escalas, ponto, trocas nem notificacoes do Gabr
     assert.ok(!body.includes('user-2'), `${route} leaked Gabriel userId`);
     assert.ok(!body.includes('gabriel@cuco.com.br'), `${route} leaked Gabriel email`);
   }
+
+  const shifts = await request(origin, 'GET', `${BASE}/shifts`, { token: ana.token });
+  assert.equal(shifts.status, 200);
+  assert.ok(shifts.body.items.length >= 1, 'Ana must read own shifts');
+  assert.ok(shifts.body.items.some((s) => s.id === 'shift-001'));
+  assert.ok(shifts.body.items.every((s) => s.collaboratorId === 'user-1' || s.userId === 'user-1'));
+  assert.ok(!shifts.text.includes('user-2'));
 });
 
 test('g3. isolamento real por id de escala de outro funcionario: GET /shifts/shift-001 como Gabriel 403/404', async (t) => {
@@ -233,7 +240,13 @@ test('h1. PATCH escala de outro usuario retorna 403 ou 404 e nao altera', async 
 
   const patch = await request(origin, 'PATCH', `${BASE}/shifts/shift-001`, {
     token: gabriel.token,
-    body: { title: 'HACK Gabriel', collaboratorId: 'user-2', userId: 'user-2' },
+    body: {
+      title: 'HACK Gabriel',
+      collaboratorId: 'user-2',
+      userId: 'user-2',
+      role: 'admin',
+      userIdSpoof: 'user-2',
+    },
   });
   assert.ok(patch.status === 403 || patch.status === 404, `got ${patch.status} ${patch.text}`);
 
@@ -241,18 +254,31 @@ test('h1. PATCH escala de outro usuario retorna 403 ou 404 e nao altera', async 
   assert.equal(after.status, 200);
   assert.equal(after.body.title, before.body.title);
   assert.equal(after.body.collaboratorId, 'user-1');
+  assert.equal(after.body.userId, 'user-1');
   assert.notEqual(after.body.title, 'HACK Gabriel');
+  const me = await request(origin, 'GET', `${BASE}/me`, { token: ana.token });
+  assert.equal(me.body.role, 'collaborator');
 });
 
-test('h2. DELETE escala de outro usuario retorna 403 ou 404 e nao apaga', async (t) => {
+test('h2. DELETE escala de outro usuario retorna 403 ou 404 e nao apaga; userId/collaboratorId/role no body sao ignorados', async (t) => {
   const { origin } = await startServer(t);
   const gabriel = await login(origin, 'gabriel@cuco.com.br');
   const ana = await login(origin, 'ana@cuco.com.br');
-  const del = await request(origin, 'DELETE', `${BASE}/shifts/shift-001`, { token: gabriel.token });
+  const del = await request(origin, 'DELETE', `${BASE}/shifts/shift-001`, {
+    token: gabriel.token,
+    body: {
+      userId: 'user-2',
+      collaboratorId: 'user-2',
+      role: 'admin',
+    },
+  });
   assert.ok(del.status === 403 || del.status === 404, `got ${del.status} ${del.text}`);
   const after = await request(origin, 'GET', `${BASE}/shifts/shift-001`, { token: ana.token });
   assert.equal(after.status, 200);
   assert.equal(after.body.collaboratorId, 'user-1');
+  assert.equal(after.body.userId, 'user-1');
+  const me = await request(origin, 'GET', `${BASE}/me`, { token: ana.token });
+  assert.equal(me.body.role, 'collaborator');
 });
 
 test('i. compatibilidade: rotas atuais da Ana mantem mesmo formato (collaboratorId user-1, read, reminder, swapAlert, entry, exit, worked, unreadCount)', async (t) => {

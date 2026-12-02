@@ -1,4 +1,5 @@
 import '../../shared/app_navigator.dart';
+import '../../shared/main_tab_coordinator.dart';
 
 /// Navigation out of the shift detail scene.
 abstract interface class ShiftDetailCoordinator {
@@ -17,9 +18,7 @@ class DefaultShiftDetailCoordinator implements ShiftDetailCoordinator {
   }
 
   @override
-  void openSwap() {
-    AppNavigator.key.currentState?.pushNamed('/swaps');
-  }
+  void openSwap() => activeTab.value = MainTabs.swaps;
 
   @override
   void openAttendance() {

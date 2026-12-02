@@ -7,12 +7,19 @@ abstract final class AppConfig {
   /// `net::ERR_CONNECTION_TIMED_OUT` when running on Web.
   ///
   /// Override explicitly with `--dart-define=API_BASE_URL=...`.
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: kIsWeb
-        ? 'http://localhost:3000/api/v1'
-        : 'http://10.0.2.2:3000/api/v1',
-  );
+  /// Base URL testável por plataforma; usada por [baseUrl].
+  static String baseUrlFor(bool isWeb, TargetPlatform platform) {
+    if (isWeb) return 'http://localhost:3000/api/v1';
+    return switch (platform) {
+      TargetPlatform.android => 'http://10.0.2.2:3000/api/v1',
+      _ => 'http://localhost:3000/api/v1',
+    };
+  }
+
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  static final String baseUrl =
+      _envBaseUrl.isEmpty ? baseUrlFor(kIsWeb, defaultTargetPlatform) : _envBaseUrl;
 
   static const String appName = 'CUCO';
   static const Duration requestTimeout = Duration(seconds: 10);

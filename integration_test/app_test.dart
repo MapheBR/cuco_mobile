@@ -31,6 +31,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('login_password')), 'cuco123');
     await tester.tap(find.byKey(const Key('login_submit')));
     await tester.pumpAndSettle();
+    await Future<void>.delayed(const Duration(milliseconds: 2000));
+    await tester.pumpAndSettle();
 
     expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.byKey(const Key('home_quick_actions')), findsOneWidget);

@@ -134,10 +134,13 @@ flutter run
 
 O padrão é escolhido automaticamente pela plataforma (`AppConfig.baseUrl`):
 
-- **Web / desktop:** `http://localhost:3000/api/v1`
+- **Web:** `http://localhost:3000/api/v1`
+- **Desktop (Windows/Linux/macOS):** `http://localhost:3000/api/v1`
 - **Emulador Android:** `http://10.0.2.2:3000/api/v1`
-- **iOS simulator:** `http://10.0.2.2:3000/api/v1` — o código só distingue Web; em qualquer outro plataforma usa `10.0.2.2`. Se precisar de `localhost` no iOS, passe `--dart-define=API_BASE_URL=...`.
-- **Dispositivo físico:** use o IP da máquina na rede
+- **iOS simulator:** `http://localhost:3000/api/v1`
+- **Dispositivo físico/android ou outra máquina:** use o IP da máquina na rede via `--dart-define=API_BASE_URL=...`
+
+No Android, `android/app/src/main/AndroidManifest.xml` declara `INTERNET` e `usesCleartextTraffic="true"` para permitir HTTP local no emulador.
 
 Para Web, se quiser explicitar:
 

@@ -13,6 +13,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   bool _loading = false;
   String? _error;
   AdminEmployee? _selected;
+  String? _selectedId;
   bool _selectedLoading = false;
   String? _selectedError;
 
@@ -45,12 +46,20 @@ class AdminEmployeesViewModel extends ChangeNotifier {
 
   void clearSelection() {
     _selected = null;
+    _selectedId = null;
     _selectedError = null;
     _selectedLoading = false;
     notifyListeners();
   }
 
+  Future<void> retryDetail() async {
+    final id = _selectedId;
+    if (id == null) return;
+    await selectEmployee(id);
+  }
+
   Future<void> selectEmployee(String id) async {
+    _selectedId = id;
     _selectedLoading = true;
     _selectedError = null;
     notifyListeners();

@@ -76,7 +76,7 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   Widget _buildDetail(AdminEmployeesViewModel vm) {
     if (vm.selectedLoading) return const StateView.loading(message: 'Carregando funcionario...');
     if (vm.selectedError != null) {
-      return StateView.error(message: vm.selectedError!, onRetry: () {}, actionLabel: 'Tentar novamente');
+      return StateView.error(message: vm.selectedError!, onRetry: vm.retryDetail, actionLabel: 'Tentar novamente');
     }
     final employee = vm.selected;
     if (employee == null) return const SizedBox.shrink();

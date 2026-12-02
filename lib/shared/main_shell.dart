@@ -40,6 +40,7 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _index = widget.initialTab.clamp(0, MainTabs.routes.length - 1);
+    activeTab.addListener(_onActiveTab);
     _tabs =
         widget._tabsOverride ??
         <Widget>[
@@ -53,6 +54,17 @@ class _MainShellState extends State<MainShell> {
   void _select(int index) {
     if (index == _index) return;
     setState(() => _index = index);
+    activeTab.value = index;
+  }
+
+  void _onActiveTab() {
+    if (activeTab.value != _index) setState(() => _index = activeTab.value);
+  }
+
+  @override
+  void dispose() {
+    activeTab.removeListener(_onActiveTab);
+    super.dispose();
   }
 
   @override

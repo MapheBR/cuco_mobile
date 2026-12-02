@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../data/models/shift.dart';
 import '../../data/models/user.dart';
 import '../../shared/app_navigator.dart';
+import '../../shared/main_tab_coordinator.dart';
 import '../../shared/session_manager.dart';
 
 /// Navigation out of the dashboard scene (v4: four tabs + shortcuts).
@@ -31,7 +32,7 @@ class DefaultHomeCoordinator implements HomeCoordinator {
   }
 
   @override
-  void openProfile(User user) => _push('/profile');
+  void openProfile(User user) => activeTab.value = MainTabs.profile;
 
   @override
   void goToProfile(User user) => openProfile(user);
@@ -49,10 +50,10 @@ class DefaultHomeCoordinator implements HomeCoordinator {
   void openCalendar() => _push('/calendar');
 
   @override
-  void openShifts() => _push('/shifts');
+  void openShifts() => activeTab.value = MainTabs.shifts;
 
   @override
-  void openSwaps() => _push('/swaps');
+  void openSwaps() => activeTab.value = MainTabs.swaps;
 
   @override
   void openNotifications() => _push('/notifications');

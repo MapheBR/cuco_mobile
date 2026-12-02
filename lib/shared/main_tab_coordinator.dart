@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+/// Aba selecionada, compartilhada entre o shell e os coordinators.
+final ValueNotifier<int> activeTab = ValueNotifier<int>(MainTabs.home);
+
 /// Índices e rotas das quatro abas principais do app.
 abstract final class MainTabs {
   static const int home = 0;

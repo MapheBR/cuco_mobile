@@ -184,7 +184,7 @@ Após 5 falhas com o mesmo e-mail, o servidor devolve `retryAfter` em segundos; 
 | `pending` | int | escalas aguardando confirmação |
 | `cancelled` | int | escalas canceladas |
 | `totalHours` | double | horas somadas de todas as escalas |
-| `weekHours` | double | horas da semana corrente |
+| `weekHours` | double | horas de hoje até +7 dias (janela usada pelo mock) |
 
 ```json
 {
@@ -192,8 +192,8 @@ Após 5 falhas com o mesmo e-mail, o servidor devolve `retryAfter` em segundos; 
   "confirmed": 3,
   "pending": 2,
   "cancelled": 1,
-  "totalHours": 48.0,
-  "weekHours": 24.0
+  "totalHours": 40.0,
+  "weekHours": 20.0
 }
 ```
 

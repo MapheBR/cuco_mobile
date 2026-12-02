@@ -70,13 +70,22 @@ Cada cena expõe uma Factory estática — padrão idêntico ao `LoginFactory.ma
 
 ```dart
 abstract final class HomeFactory {
-  static Widget make({required AuthSession session}) {
-    final service = HttpShiftService(baseUrl: AppConfig.baseUrl, token: session.token);
-    final viewModel = HomeViewModel(service: service, coordinator: AppCoordinator());
+  static Widget make({required AppSession session}) {
+    final client = ApiClient(baseUrl: AppConfig.baseUrl, token: session.token);
+    final viewModel = HomeViewModel(
+      shiftService: HttpShiftService(client),
+      authService: HttpAuthService(client),
+      user: session.user,
+      coordinator: const DefaultHomeCoordinator(),
+      notifications: NotificationService(client),
+      attendance: AttendanceService(client),
+    );
     return HomeView(viewModel: viewModel);
   }
 }
 ```
+
+> Nomes reais do projeto: `AppSession` (não `AuthSession`), `DefaultHomeCoordinator` (não `AppCoordinator`), `ApiClient` centraliza Bearer/timeout/erros, e as rotas autenticadas são protegidas por `_protected()` em `lib/main.dart`. As quatro abas vivem em `MainShell` com `IndexedStack`.```
 
 A ViewModel recebe **interfaces** (`ShiftService`, `AuthService`), o que permite testá-la com fakes — sem rede e sem `mockito`.
 

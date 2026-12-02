@@ -31,15 +31,27 @@ Token Bearer: `mock-jwt-user-1`.
 |---|---|---|
 | GET | `/health` | não |
 | POST | `/api/v1/auth/login` | não |
+| POST | `/api/v1/auth/forgot-password` | não |
 | POST | `/api/v1/auth/logout` | sim |
 | GET | `/api/v1/me` | sim |
-| GET | `/api/v1/shifts` | sim |
+| GET | `/api/v1/me/preferences` | sim |
+| PATCH | `/api/v1/me/preferences` | sim |
+| GET | `/api/v1/notifications` | sim |
+| PATCH | `/api/v1/notifications/read` | sim |
+| GET | `/api/v1/swaps` | sim |
+| POST | `/api/v1/swaps` | sim |
+| DELETE | `/api/v1/swaps/:id` | sim |
+| GET | `/api/v1/attendance/today` | sim |
+| POST | `/api/v1/attendance/clock` | sim |
 | GET | `/api/v1/shifts/summary` | sim |
+| GET | `/api/v1/shifts` | sim |
 | GET | `/api/v1/shifts/:id` | sim |
 | POST | `/api/v1/shifts` | sim |
 | PATCH | `/api/v1/shifts/:id` | sim |
 | POST | `/api/v1/shifts/:id/confirm` | sim |
 | DELETE | `/api/v1/shifts/:id` | sim |
+
+> 21 entradas incluindo `/health`; as 20 rotas `/api/v1` são as documentadas em [`docs/03-api-contracts.md`](../docs/03-api-contracts.md). `PATCH /me/preferences` e `PATCH /shifts/:id` mesclam campos; `POST /attendance/clock` aceita `entry`, `break` e `exit`.
 
 ## Exemplo rápido
 

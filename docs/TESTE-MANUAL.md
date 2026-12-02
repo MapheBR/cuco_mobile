@@ -124,3 +124,41 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 | 9 | Perfil e logout | OK |
 
 **Falhas funcionais:** nenhuma. **A3 removido da ressalva:** `Detalhe da escala → Trocar` não empilha outro `MainShell`; `pushNamed('/swaps')` substituído por `activeTab.value = MainTabs.swaps`. **C3:** sheet sem candidatos fictícios; texto exato `Nenhum colega disponível para cobrir seu turno.`. **A1:** Implementado, não testado — melhoria (fora da demo Chrome). **Não testado:** emulador Android/iOS (nenhum dispositivo conectado). **Push:** não realizado.
+
+---
+
+## Ensaio final
+
+**Data e hora do ensaio:** 2026-12-02 12:09:58 -03:00 (data/hora atual do sistema no início do registro; ensaio manual da demo Chrome aprovado). **Fase 6:** registro final, sem alteração de código, testes ou contratos. **Demo:** Chrome. **Push:** não. **Não altera nenhum outro arquivo.**
+
+**MockServer reiniciado antes do ensaio:** sim. MockServer foi reiniciado antes do ensaio; `GET http://localhost:3000/health` respondeu `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. MockServer em memória reinicia dados; backend oficial; não integrar FastAPI.
+
+**Comandos exatos usados (registrados para reprodução):**
+
+```sh
+cd mock_server
+npm start
+```
+
+```sh
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+
+**Nota de login de senha:** o login de senha pode precisar ser refeito, se ocorrer. Neste ambiente Flutter web, se o campo de senha não registrar na primeira tentativa (`Informe sua senha.`), preencher a senha novamente e tocar em **Entrar**; `ana@cuco.com.br` / `cuco123`.
+
+**Ordem fixa executada:** reiniciar MockServer → login → Home (Registrar saída) → Escalas com filtro → Trocas (sheet) → Notificações (marcar lidas, conferir sino) → Perfil → logout.
+
+### Resultado de cada um dos 8 passos
+
+| # | Passo | Resultado | O que foi observado |
+|---|---|---|---|
+| 1 | Reiniciar MockServer | **OK** | MockServer reiniciado; `node server.js` encerrado; `npm start` em `mock_server`; `GET /health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`; base `http://localhost:3000/api/v1`. |
+| 2 | Login | **OK** | Chrome; `#/login`; `ana@cuco.com.br` / `cuco123`; **Entrar**; `#/main`; `Olá, Ana`; `Em turno`. Se senha não registrar, refazer login de senha (preencher senha novamente + Entrar). |
+| 3 | Home (Registrar saída) | **OK** | `Em turno` + **Registrar saída**; `POST /api/v1/attendance` `action:'check_out'`; toast `Saída registrada` / `Saída registrada às 09:41.`; `Em turno` removido; `Próximo turno`; permanece `#/main`. |
+| 4 | Escalas com filtro | **OK** | tab **Escalas**; `Minhas escalas`; `Todas`,`Confirmadas`,`Pendentes`,`Canceladas`; **Confirmadas**; `checked=true`; `GET /api/v1/shifts?status=confirmed`; só `Confirmada`. |
+| 5 | Trocas (sheet) | **OK** | tab **Trocas**; FAB **Solicitar troca**; `Solicitar troca`; `Escolha quem pode cobrir seu turno.`; `Nenhum colega disponível para cobrir seu turno.`; `Enviar solicitação` desabilitado; nenhum candidato fictício; `candidates` vazio; `activeTab=MainTabs.swaps`; um `MainShell`. |
+| 6 | Notificações (marcar lidas, conferir sino) | **OK** | dispensar sheet; sino `Notificações, 2 não lidas`; **Marcar lidas**; `POST /api/v1/notifications/read-all`; `Marcar lidas` desabilitado; voltar; `Notificações, 0 não lidas`. |
+| 7 | Perfil | **OK** | tab **Perfil**; `Ana Ribeiro`; `ana@cuco.com.br`; `Colaboradora`; `Lembrar escala na véspera` `checked=true`; `Aviso de troca recebida` `checked=true`; pode alternar `Lembrar escala na véspera` `checked=true→false`. |
+| 8 | Logout | **OK** | **Sair da conta**; `Sair da conta?`; **Sair**; `#/login`; `ProfileCoordinator.goToLogin` `pushNamedAndRemoveUntil('/login', (_) => false)`; sessão/storage limpos. |
+
+**Falhas funcionais no ensaio final:** nenhuma. **OK só com observação registrada.** **Ressalva:** `flutter test integration_test -d chrome` não é suportado para integration test nesta versão; integration test verde com `flutter-tester`. **A1** melhoria fora da demo Chrome. **Push:** não.

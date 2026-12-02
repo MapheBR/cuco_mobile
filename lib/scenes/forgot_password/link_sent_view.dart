@@ -22,45 +22,44 @@ class LinkSentView extends StatelessWidget {
     final canResend = resendIn == 0;
     final theme = Theme.of(context);
 
-    return AppScaffold(
-      title: 'Recuperar senha',
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Gap.lg(),
-            Icon(
-              Icons.mark_email_read_outlined,
-              size: 48,
-              color: context.semanticColors.confirmed,
+    // A cena do esqueci-a-senha já fornece AppScaffold/título; envolver de novo
+    // duplicava "Recuperar senha" na app bar.
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap.lg(),
+          Icon(
+            Icons.mark_email_read_outlined,
+            size: 48,
+            color: context.semanticColors.confirmed,
+          ),
+          const Gap.lg(),
+          Text('Verifique seu e-mail', style: theme.textTheme.headlineMedium),
+          const Gap.sm(),
+          Text(
+            'Se houver uma conta para $email, o link chega em alguns minutos.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: context.semanticColors.muted,
             ),
-            const Gap.lg(),
-            Text('Verifique seu e-mail', style: theme.textTheme.headlineMedium),
-            const Gap.sm(),
-            Text(
-              'Se houver uma conta para $email, o link chega em alguns minutos.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: context.semanticColors.muted,
-              ),
+          ),
+          const Gap.xl(),
+          OutlinedButton(
+            key: const Key('link_sent_resend'),
+            onPressed: canResend ? onResend : null,
+            child: Text(
+              canResend
+                  ? 'Reenviar link'
+                  : 'Reenviar em 0:${resendIn.toString().padLeft(2, '0')}',
             ),
-            const Gap.xl(),
-            OutlinedButton(
-              key: const Key('link_sent_resend'),
-              onPressed: canResend ? onResend : null,
-              child: Text(
-                canResend
-                    ? 'Reenviar link'
-                    : 'Reenviar em 0:${resendIn.toString().padLeft(2, '0')}',
-              ),
-            ),
-            const Gap.md(),
-            AppButton(
-              key: const Key('link_sent_back'),
-              label: 'Voltar ao login',
-              onPressed: onBackToLogin,
-            ),
-          ],
-        ),
+          ),
+          const Gap.md(),
+          AppButton(
+            key: const Key('link_sent_back'),
+            label: 'Voltar ao login',
+            onPressed: onBackToLogin,
+          ),
+        ],
       ),
     );
   }

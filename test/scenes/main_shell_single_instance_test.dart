@@ -1,6 +1,4 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
-import 'package:cuco_mobile/data/models/shift.dart';
-import 'package:cuco_mobile/data/models/user.dart';
 import 'package:cuco_mobile/scenes/home/home_coordinator.dart';
 import 'package:cuco_mobile/scenes/home/home_view.dart';
 import 'package:cuco_mobile/scenes/home/home_view_model.dart';
@@ -13,27 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes.dart';
 import '../fakes_prototype.dart';
-
-class _Coord implements HomeCoordinator {
-  @override
-  void openShiftDetail(Shift shift) {}
-  @override
-  void openProfile(User user) {}
-  @override
-  void goToProfile(User user) {}
-  @override
-  void goToLogin() {}
-  @override
-  void openCalendar() {}
-  @override
-  void openShifts() {}
-  @override
-  void openSwaps() {}
-  @override
-  void openNotifications() {}
-  @override
-  void openAttendance() {}
-}
 
 void main() {
   tearDown(() {

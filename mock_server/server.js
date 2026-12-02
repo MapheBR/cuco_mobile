@@ -301,19 +301,21 @@ function hoursOf(shift) {
   return minutes / 60;
 }
 
-function summary() {
+function summary(userId) {
   const today = dateOffset(0);
   const weekEnd = dateOffset(7);
   const isThisWeek = (shift) => shift.date >= today && shift.date <= weekEnd;
+  const owned = shifts.filter((shift) => shift.userId === userId || shift.collaboratorId === userId);
   return {
-    total: shifts.length,
-    confirmed: shifts.filter((shift) => shift.status === 'confirmed').length,
-    pending: shifts.filter((shift) => shift.status === 'pending').length,
-    cancelled: shifts.filter((shift) => shift.status === 'cancelled').length,
-    totalHours: shifts.reduce((sum, shift) => sum + hoursOf(shift), 0),
-    weekHours: shifts
+    total: owned.length,
+    confirmed: owned.filter((shift) => shift.status === 'confirmed').length,
+    pending: owned.filter((shift) => shift.status === 'pending').length,
+    cancelled: owned.filter((shift) => shift.status === 'cancelled').length,
+    totalHours: owned.reduce((sum, shift) => sum + hoursOf(shift), 0),
+    weekHours: owned
       .filter(isThisWeek)
       .reduce((sum, shift) => sum + hoursOf(shift), 0),
+    dadosDemonstracao: true,
   };
 }
 
@@ -428,7 +430,7 @@ async function route(req, res) {
   }
 
   if (method === 'GET' && path === '/api/v1/me/preferences') {
-    return send(res, 200, preferences);
+    return send(res, 200, preferencesFor(sessionUserId));
   }
 
   if (method === 'PATCH' && path === '/api/v1/me/preferences') {
@@ -443,20 +445,29 @@ async function route(req, res) {
         return fail(res, 422, 'validation_error', `${key} deve ser booleano.`, [key]);
       }
     }
-    Object.assign(preferences, body);
-    return send(res, 200, preferences);
+    const current = preferencesFor(sessionUserId) || { userId: sessionUserId, reminder: true, swapAlert: true };
+    const next = {
+      ...current,
+      reminder: 'reminder' in body ? body.reminder : current.reminder,
+      swapAlert: 'swapAlert' in body ? body.swapAlert : current.swapAlert,
+      userId: sessionUserId,
+      dadosDemonstracao: true,
+    };
+    preferencesByUser[sessionUserId] = next;
+    return send(res, 200, next);
   }
 
   if (method === 'GET' && path === '/api/v1/notifications') {
+    const items = notifications.filter((item) => item.userId === sessionUserId);
     return send(res, 200, {
-      items: notifications,
-      unreadCount: notifications.filter((item) => !item.read).length,
+      items,
+      unreadCount: items.filter((item) => !item.read).length,
     });
   }
 
   if (method === 'PATCH' && path === '/api/v1/notifications/read') {
     notifications.forEach((item) => {
-      item.read = true;
+      if (item.userId === sessionUserId) item.read = true;
     });
     return send(res, 200, { unreadCount: 0 });
   }
@@ -464,7 +475,7 @@ async function route(req, res) {
   const swapMatch = path.match(/^\/api\/v1\/swaps\/([^/]+)$/);
 
   if (method === 'GET' && path === '/api/v1/swaps') {
-    return send(res, 200, { items: swaps });
+    return send(res, 200, { items: swaps.filter((item) => item.userId === sessionUserId) });
   }
 
   if (method === 'POST' && path === '/api/v1/swaps') {
@@ -491,21 +502,32 @@ async function route(req, res) {
       subtitle: body.subtitle.trim(),
       status: 'awaiting',
       createdAt: new Date().toISOString(),
+      userId: sessionUserId,
+      dadosDemonstracao: true,
     };
     swaps = [swap, ...swaps];
     return send(res, 201, swap);
   }
 
   if (method === 'DELETE' && swapMatch) {
-    if (!swaps.some((item) => item.id === swapMatch[1])) {
-      return fail(res, 404, 'not_found', 'Troca não encontrada.');
-    }
+    const swap = swaps.find((item) => item.id === swapMatch[1]);
+    if (!swap) return fail(res, 404, 'not_found', 'Troca não encontrada.');
+    if (swap.userId !== sessionUserId) return forbidden(res);
     swaps = swaps.filter((item) => item.id !== swapMatch[1]);
     return send(res, 204);
   }
 
   if (method === 'GET' && path === '/api/v1/attendance/today') {
-    return send(res, 200, attendance);
+    return send(res, 200, attendanceFor(sessionUserId) || {
+      userId: sessionUserId,
+      dadosDemonstracao: true,
+      date: dateOffset(0),
+      entry: null,
+      break: null,
+      exit: null,
+      worked: null,
+      location: 'Recepção',
+    });
   }
 
   if (method === 'POST' && path === '/api/v1/attendance/clock') {
@@ -522,26 +544,42 @@ async function route(req, res) {
       typeof body.time === 'string' && /^\d{2}:\d{2}$/.test(body.time)
         ? body.time
         : new Date().toTimeString().slice(0, 5);
-    attendance = { ...attendance, [body.action]: time };
-    if (attendance.entry && attendance.exit) {
+    const current = attendanceFor(sessionUserId) || {
+      userId: sessionUserId,
+      dadosDemonstracao: true,
+      date: dateOffset(0),
+      entry: null,
+      break: null,
+      exit: null,
+      worked: null,
+      location: 'Recepção',
+    };
+    let next = {
+      ...current,
+      [body.action]: time,
+      userId: sessionUserId,
+      dadosDemonstracao: true,
+    };
+    if (next.entry && next.exit) {
       const minutes = (value) => {
         const [hour, minute] = value.split(':').map(Number);
         return hour * 60 + minute;
       };
-      const worked = minutes(attendance.exit) - minutes(attendance.entry);
+      const worked = minutes(next.exit) - minutes(next.entry);
       const hours = Math.max(0, worked) / 60;
-      attendance = {
-        ...attendance,
+      next = {
+        ...next,
         worked: `${String(Math.floor(hours)).padStart(2, '0')}h${String(
           Math.round((hours % 1) * 60),
         ).padStart(2, '0')}`,
       };
     }
-    return send(res, 200, attendance);
+    attendanceByUser[sessionUserId] = next;
+    return send(res, 200, next);
   }
 
   if (method === 'GET' && path === '/api/v1/shifts/summary') {
-    return send(res, 200, summary());
+    return send(res, 200, summary(sessionUserId));
   }
 
   if (method === 'GET' && path === '/api/v1/shifts') {
@@ -553,7 +591,7 @@ async function route(req, res) {
       50,
       Math.max(1, Number(url.searchParams.get('perPage')) || 20),
     );
-    let items = [...shifts];
+    let items = shifts.filter((shift) => shift.userId === sessionUserId || shift.collaboratorId === sessionUserId);
     if (status && status !== 'all') {
       items = items.filter((shift) => shift.status === status);
     }
@@ -577,6 +615,7 @@ async function route(req, res) {
   if (method === 'GET' && detailMatch) {
     const shift = shifts.find((item) => item.id === detailMatch[1]);
     if (!shift) return fail(res, 404, 'not_found', 'Escala não encontrada.');
+    if (shift.userId !== sessionUserId && shift.collaboratorId !== sessionUserId) return forbidden(res);
     return send(res, 200, shift);
   }
 
@@ -605,8 +644,10 @@ async function route(req, res) {
       startTime: body.startTime,
       endTime: body.endTime,
       status: body.status === 'confirmed' ? 'confirmed' : 'pending',
-      collaboratorId: user.id,
-      collaboratorName: user.name,
+      collaboratorId: sessionUserId,
+      collaboratorName: session.name,
+      userId: sessionUserId,
+      dadosDemonstracao: true,
       notes: body.notes ?? null,
       createdAt: new Date().toISOString(),
     };
@@ -617,13 +658,32 @@ async function route(req, res) {
   if (method === 'PATCH' && detailMatch) {
     const index = shifts.findIndex((item) => item.id === detailMatch[1]);
     if (index < 0) return fail(res, 404, 'not_found', 'Escala não encontrada.');
+    const existing = shifts[index];
+    if (existing.userId !== sessionUserId && existing.collaboratorId !== sessionUserId) return forbidden(res);
     let body;
     try {
       body = await readJson(req);
     } catch (_) {
       return fail(res, 400, 'invalid_json', 'Corpo da requisição inválido.');
     }
-    const updated = { ...shifts[index], ...body, id: shifts[index].id };
+    const {
+      id: _id,
+      userId: _userId,
+      collaboratorId: _collaboratorId,
+      collaboratorName: _collaboratorName,
+      role: _role,
+      dadosDemonstracao: _dadosDemonstracao,
+      ...changes
+    } = body;
+    const updated = {
+      ...existing,
+      ...changes,
+      id: existing.id,
+      userId: sessionUserId,
+      collaboratorId: sessionUserId,
+      collaboratorName: existing.collaboratorName,
+      dadosDemonstracao: true,
+    };
     shifts = shifts.map((item, i) => (i === index ? updated : item));
     return send(res, 200, updated);
   }
@@ -631,7 +691,9 @@ async function route(req, res) {
   if (method === 'POST' && confirmMatch) {
     const index = shifts.findIndex((item) => item.id === confirmMatch[1]);
     if (index < 0) return fail(res, 404, 'not_found', 'Escala não encontrada.');
-    if (shifts[index].status !== 'pending') {
+    const existing = shifts[index];
+    if (existing.userId !== sessionUserId && existing.collaboratorId !== sessionUserId) return forbidden(res);
+    if (existing.status !== 'pending') {
       return fail(
         res,
         409,
@@ -639,15 +701,15 @@ async function route(req, res) {
         'Esta escala não pode ser confirmada.',
       );
     }
-    const confirmed = { ...shifts[index], status: 'confirmed' };
+    const confirmed = { ...existing, status: 'confirmed' };
     shifts = shifts.map((item, i) => (i === index ? confirmed : item));
     return send(res, 200, confirmed);
   }
 
   if (method === 'DELETE' && detailMatch) {
-    if (!shifts.some((item) => item.id === detailMatch[1])) {
-      return fail(res, 404, 'not_found', 'Escala não encontrada.');
-    }
+    const shift = shifts.find((item) => item.id === detailMatch[1]);
+    if (!shift) return fail(res, 404, 'not_found', 'Escala não encontrada.');
+    if (shift.userId !== sessionUserId && shift.collaboratorId !== sessionUserId) return forbidden(res);
     shifts = shifts.filter((item) => item.id !== detailMatch[1]);
     return send(res, 204);
   }

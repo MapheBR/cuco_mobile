@@ -162,3 +162,35 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 | 8 | Logout | **OK** | **Sair da conta**; `Sair da conta?`; **Sair**; `#/login`; `ProfileCoordinator.goToLogin` `pushNamedAndRemoveUntil('/login', (_) => false)`; sessão/storage limpos. |
 
 **Falhas funcionais no ensaio final:** nenhuma. **OK só com observação registrada.** **Ressalva:** `flutter test integration_test -d chrome` não é suportado para integration test nesta versão; integration test verde com `flutter-tester`. **A1** melhoria fora da demo Chrome. **Push:** não.
+
+---
+
+## Regressão pós-MVP admin
+
+**Fase 3.1. Data/hora:** 2026-12-02 14:13:16 -03:00. **Demo:** Chrome. **Conta:** `ana@cuco.com.br` / `cuco123`. **Nenhuma alteração de código no app, nenhuma alteração no MockServer; só este registro.** **Sem push.**
+
+**MockServer reiniciado antes:** sim. `cd mock_server && npm start`. `GET http://localhost:3000/health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. Estado em memória reiniciado. MockServer reiniciado novamente **antes do ensaio de 8 passos**. Comando `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`. Chrome real; nesta execução `flutter run -d chrome` abriu `http://localhost:62881`, e o ensaio usou `#/login`→`#/main`.
+**Login de senha pode precisar ser refeito, se ocorrer:** neste ambiente Flutter web, se `_password` não registrar (`Informe sua senha.`), preencher senha novamente + **Entrar**; não é falha app.
+
+### Verificação automatizada
+
+- `flutter test` app: `EXIT=0`, **117/117 All tests passed!**
+- `flutter test integration_test -d flutter-tester --dart-define=API_BASE_URL=http://localhost:3000/api/v1`: `EXIT=0`, **1/1 All tests passed!** `login -> home -> registrar ponto`, `Saída registrada`.
+- `cd mock_server && node --test`: `EXIT=0`, **16/16**; no app change.
+- `GET /api/v1/auth/login` `ana@cuco.com.br/cuco123` → `mock-jwt-user-1`, `user-1`.
+- **Ana só próprios:** `GET /api/v1/shifts?perPage=50` token `mock-jwt-user-1` → `shiftCount=6`, ids `shift-001,shift-002,shift-003,shift-004,shift-005,shift-006`, `userId=user-1`,`collaboratorId=user-1`, `noUser2InShifts=true`. `GET /api/v1/notifications` → `notice-1`,`notice-2`,`notice-3`, `unreadCount=0` (após **Marcar lidas**), `noUser2InNotifications=true`. No `user-2`/`Gabriel` in own data. `user-1` only.
+
+### Ordem fixa + 8 passos observados
+
+1. **Reiniciar MockServer** — **OK.** kill/restart `npm start`; `GET /health` `status ok`,`cuco-mock-server`,`1.0.0`; base `http://localhost:3000/api/v1`.
+2. **Login** — **OK.** Chrome `#/login`, `ana@cuco.com.br/cuco123`, **Entrar**; `#/main`; `Olá, Ana`, `quarta, 2 de dezembro`, `Em turno`, sino `Notificações, 2 não lidas`; `mock-jwt-user-1`. Senha re-faz se não registrar.
+3. **Home (Registrar saída)** — **OK.** `Em turno` + **Registrar saída**; toast `Saída registrada`; `Em turno` removido; `Próximo turno`; `#/main`. `POST /api/v1/attendance/clock` `action:'exit'`.
+4. **Escalas com filtro** — **OK.** tab **Escalas**; `Minhas escalas`; `Todas`,`Confirmadas`,`Pendentes`,`Canceladas`; **Confirmadas** `checked=true`; outros `checked=false`; filtered list `Confirmada`; `GET /api/v1/shifts?status=confirmed`.
+5. **Trocas (sheet)** — **OK.** tab **Trocas**; FAB **Solicitar troca**; sheet `Solicitar troca`,`Escolha quem pode cobrir seu turno.`,`Nenhum colega disponível para cobrir seu turno.`,`Enviar solicitação disabled=true`; nenhum candidato fictício. dispensar sheet.
+6. **Notificações (marcar lidas, conferir sino)** — **OK.** **Início**; sino `Notificações, 2 não lidas`; **Marcar lidas**; `Marcar lidas disabled=true`; `PATCH /api/v1/notifications/read`; voltar; sino `Notificações, 0 não lidas`. `notice-1..3`. `unreadCount 2→0`.
+7. **Perfil** — **OK.** tab **Perfil**; `Ana Ribeiro`,`ana@cuco.com.br`,`Colaboradora`,`Lembrar escala na véspera`,`Aviso de troca recebida`; `Sair da conta`.
+8. **Logout** — **OK.** **Sair da conta** + **Sair**; `#/login`. sessão/storage limpos.
+
+**Falhas funcionais:** nenhuma. **OK só com observação.**
+**Regressão app pós-MVP admin:** `flutter test` 117/117; `integration_test` 1/1; `node --test` 16/16; no app code; no MockServer code; no push.
+**Skills:** `verification-loop` ECC `C:\Users\Suporte Tecnova\Desktop\VORNIA\node_modules\ecc-universal\skills\verification-loop\SKILL.md`. `testing-session` (SweetClaude) indisponível → **teste manual executado**. `code-verify` (SweetClaude) indisponível → `verification-loop`.

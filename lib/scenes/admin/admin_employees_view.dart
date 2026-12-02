@@ -1,0 +1,152 @@
+import 'package:cuco_design_system/cuco_design_system.dart';
+import 'package:flutter/material.dart';
+
+import '../../data/models/admin_employee.dart';
+import '../../data/models/shift.dart';
+import '../../shared/shift_formatter.dart';
+import 'admin_employees_view_model.dart';
+
+/// Lista + detalhe do MVP admin; nenhum dado de funcionario e texto fixo.
+class AdminEmployeesView extends StatefulWidget {
+  const AdminEmployeesView({super.key, required this.viewModel});
+
+  final AdminEmployeesViewModel viewModel;
+
+  @override
+  State<AdminEmployeesView> createState() => _AdminEmployeesViewState();
+}
+
+class _AdminEmployeesViewState extends State<AdminEmployeesView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, _) {
+        final vm = widget.viewModel;
+        return Scaffold(
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(child: _buildList(vm)),
+                if (vm.selected != null || vm.selectedLoading || vm.selectedError != null)
+                  SizedBox(height: 280, child: _buildDetail(vm)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildList(AdminEmployeesViewModel vm) {
+    if (vm.selected != null && !vm.selectedLoading) return const SizedBox.shrink();
+    if (vm.loading) return const StateView.loading(message: 'Carregando funcionarios...');
+    if (vm.error != null) {
+      return StateView.error(message: vm.error!, onRetry: vm.retry, actionLabel: 'Tentar novamente');
+    }
+    if (vm.isEmpty) return const StateView.empty(message: 'Nenhum funcionario.');
+    return KeyedSubtree(
+      key: const Key('employee_list'),
+      child: ListView.separated(
+        itemCount: vm.employees.length,
+        separatorBuilder: (_, __) => const Divider(height: 1),
+        itemBuilder: (context, index) {
+          final employee = vm.employees[index];
+          return ListTile(
+            title: Text(employee.name),
+            subtitle: Text(employee.cargo.isEmpty ? employee.email : '${employee.cargo} · ${employee.email}'),
+            onTap: () => vm.selectEmployee(employee.id),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDetail(AdminEmployeesViewModel vm) {
+    if (vm.selectedLoading) return const StateView.loading(message: 'Carregando funcionario...');
+    if (vm.selectedError != null) {
+      return StateView.error(message: vm.selectedError!, onRetry: () {}, actionLabel: 'Tentar novamente');
+    }
+    final employee = vm.selected;
+    if (employee == null) return const SizedBox.shrink();
+    return AdminEmployeeDetail(employee: employee);
+  }
+}
+
+/// Detalhe vindo de GET /api/v1/admin/employees/{id}.
+class AdminEmployeeDetail extends StatelessWidget {
+  const AdminEmployeeDetail({super.key, required this.employee});
+
+  final AdminEmployee employee;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      key: const Key('employee_detail'),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(employee.name, style: Theme.of(context).textTheme.titleMedium),
+          const Text('Cargo'),
+          Text(employee.cargo),
+          Text(employee.email),
+          const SizedBox(height: 8),
+          Text('Escalas', style: Theme.of(context).textTheme.titleSmall),
+          if (employee.escalas.isEmpty) const Text('Sem escalas.'),
+          for (final shift in employee.escalas) _ShiftRow(shift: shift),
+          Text('Horas no mês', style: Theme.of(context).textTheme.titleSmall),
+          Text('${ShiftFormatter.hours(employee.horasNoMes)} no mês'),
+          Text('Ponto', style: Theme.of(context).textTheme.titleSmall),
+          if (employee.ponto == null)
+            const Text('Sem ponto.')
+          else ...<Widget>[
+            Text(employee.ponto!.date),
+            Text(employee.ponto!.entry ?? '-'),
+            Text(employee.ponto!.breakTime ?? '-'),
+            Text(employee.ponto!.exit ?? '-'),
+            Text(employee.ponto!.worked ?? '-'),
+            Text(employee.ponto!.location),
+          ],
+          Text('Trocas', style: Theme.of(context).textTheme.titleSmall),
+          if (employee.trocas.isEmpty) const Text('Sem trocas.'),
+          for (final swap in employee.trocas) ...<Widget>[
+            Text(swap.title),
+            Text(swap.subtitle),
+            Text(swap.status),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ShiftRow extends StatelessWidget {
+  const _ShiftRow({required this.shift});
+
+  final Shift shift;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(shift.title),
+          Text(shift.sector),
+          Text(ShiftFormatter.dateLabel(shift.date)),
+          Text(ShiftFormatter.timeRange(shift.startTime, shift.endTime)),
+          Text(shift.status.label),
+        ],
+      ),
+    );
+  }
+}

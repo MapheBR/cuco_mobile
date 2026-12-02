@@ -12,6 +12,7 @@ import 'data/models/shift.dart';
 import 'data/services/auth_service.dart';
 import 'data/services/preferences_storage.dart';
 import 'data/services/session_storage.dart';
+import 'scenes/admin/admin_area.dart';
 import 'scenes/attendance/attendance_factory.dart';
 import 'scenes/calendar/calendar_factory.dart';
 import 'scenes/forgot_password/forgot_password_factory.dart';
@@ -116,6 +117,9 @@ class CucoApp extends StatelessWidget {
                 initialTab: MainTabs.profile,
               ),
             ),
+        '/admin': (_) => _protectedAdmin(
+              () => AdminArea(session: appSession.value!),
+            ),
         '/calendar': (_) => _protected(CalendarFactory.make),
         '/notifications': (_) => _protected(NotificationsFactory.make),
         '/attendance': (_) => _protected(AttendanceFactory.make),
@@ -134,6 +138,13 @@ class CucoApp extends StatelessWidget {
 /// Rotas autenticadas nunca mostram dados de preview: sem sessão, vão ao login.
 Widget _protected(Widget Function() builder) {
   if (appSession.value == null) return LoginFactory.make();
+  return builder();
+}
+
+/// Admin exige role servidor; nome/e-mail/cliente nao promovem.
+Widget _protectedAdmin(Widget Function() builder) {
+  final session = appSession.value;
+  if (session == null || session.user.role != 'admin') return LoginFactory.make();
   return builder();
 }
 

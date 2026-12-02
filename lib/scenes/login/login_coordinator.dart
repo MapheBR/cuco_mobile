@@ -19,7 +19,8 @@ class DefaultLoginCoordinator implements LoginCoordinator {
   void goToHome(User user, String token) {
     unawaited(SessionManager.save(AppSession(user: user, token: token)));
     unawaited(SessionManager.saveLastEmail(user.email));
-    AppNavigator.key.currentState?.pushReplacementNamed('/main');
+    final route = user.role == 'admin' ? '/admin' : '/main';
+    AppNavigator.key.currentState?.pushReplacementNamed(route);
   }
 
   @override

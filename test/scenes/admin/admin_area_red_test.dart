@@ -15,6 +15,7 @@ import 'package:cuco_mobile/shared/app_session.dart';
 import 'package:cuco_mobile/shared/main_shell.dart';
 import 'package:cuco_mobile/shared/main_tab_coordinator.dart';
 import 'package:cuco_mobile/shared/session_manager.dart';
+import 'package:cuco_mobile/shared/shift_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -158,7 +159,7 @@ void main() {
       // nome=Gabriel Silveira
       // cargo=Analista de escalas (servidor)   <-- distinto de "Colaborador"/"Administrador" do app
       // escalas=EscalaServidorGabriel (+ "ServidorDemo")
-      // horas=13,75h no mês   <-- horasNoMes servidor
+      // horas=13,8h no mês   <-- horasNoMes servidor + ShiftFormatter.hours(13.75)="13,8h"
       // ponto=Ponto + 08:00
       // trocas=TrocaServidorGabriel
       expect(find.text('Gabriel Silveira'), findsOneWidget);
@@ -167,7 +168,9 @@ void main() {
       expect(find.text('Colaborador'), findsNothing); // cargo real do app NAO e o fixture
       expect(find.text('Escalas'), findsOneWidget);
       expect(find.text('Horas no mês'), findsOneWidget);
-      expect(find.text('13,75h no mês'), findsOneWidget);
+      // Formato real ShiftFormatter.hours: 1 casa decimal, vírgula; 13.75 -> "13,8h".
+      expect(ShiftFormatter.hours(13.75), '13,8h');
+      expect(find.text('13,8h no mês'), findsOneWidget);
       expect(find.text('Ponto'), findsOneWidget);
       expect(find.text('Trocas'), findsOneWidget);
       expect(find.text('ServidorDemo'), findsOneWidget); // servidor, nao texto fixo no widget
@@ -229,9 +232,28 @@ void main() {
       expect(find.text('Administração'), findsNothing);
       expect(find.text('Admin Falso'), findsNothing); // nome nao promove admin
       expect(find.text('admin@falso.com'), findsNothing); // email nao promove admin
-      expect(find.text('Ana Ribeiro'), findsNothing);
-      expect(find.text('Gabriel Silveira'), findsNothing); // nenhuma lista funcionarios
-      expect(find.text('Marcos Moraes'), findsNothing);
+      // Busca restrita a lista de funcionarios; Home pode mostrar nome da Ana sem falso positivo.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('employee_list')),
+          matching: find.text('Ana Ribeiro'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('employee_list')),
+          matching: find.text('Gabriel Silveira'),
+        ),
+        findsNothing,
+      ); // nenhuma lista funcionarios
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('employee_list')),
+          matching: find.text('Marcos Moraes'),
+        ),
+        findsNothing,
+      );
 
       // role vem EXCLUSIVAMENTE do campo role da resposta server; nao do nome/email/cliente.
       expect(appSession.value, isNotNull);

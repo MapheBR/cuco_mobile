@@ -153,31 +153,47 @@ class HomeViewModel extends ChangeNotifier {
     ds.ShiftFilter.cancelled => ShiftStatus.cancelled,
   };
 
-  /// Loads list and summary. Failures are exposed as [errorMessage].
+  /// Cada seção carrega de forma independente: uma falha não apaga as demais.
   Future<void> load() async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    var failedSections = 0;
+
     try {
-      final results = await Future.wait<Object>([
-        _shiftService.listShifts(status: _apiStatus),
-        _shiftService.summary(),
-        notifications.list(),
-        attendance.today(),
-      ]);
-      _page = results[0] as ShiftPage;
-      _summary = results[1] as ShiftSummary;
-      _unreadCount = (results[2] as NotificationSnapshot).unreadCount;
-      final today = results[3] as AttendanceData;
-      _isOnShift = today.entry != null && today.exit == null;
+      _page = await _shiftService.listShifts(status: _apiStatus);
     } on ApiException catch (error) {
       _errorMessage = error.message;
+      failedSections++;
     } catch (_) {
       _errorMessage = 'Não foi possível carregar suas escalas.';
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+      failedSections++;
     }
+
+    try {
+      _summary = await _shiftService.summary();
+    } catch (_) {
+      _errorMessage ??= 'Não foi possível carregar o resumo.';
+      failedSections++;
+    }
+
+    try {
+      _unreadCount = (await notifications.list()).unreadCount;
+    } catch (_) {
+      _errorMessage ??= 'Não foi possível carregar as notificações.';
+      failedSections++;
+    }
+
+    try {
+      final today = await attendance.today();
+      _isOnShift = today.entry != null && today.exit == null;
+    } catch (_) {
+      _errorMessage ??= 'Não foi possível carregar o ponto.';
+      failedSections++;
+    }
+
+    if (failedSections == 4) _errorMessage = 'Não foi possível carregar a Home.';
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<void> setFilter(ds.ShiftFilter value) async {

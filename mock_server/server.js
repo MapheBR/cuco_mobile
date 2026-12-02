@@ -55,6 +55,8 @@ const notifications = [
     type: 'shift',
     read: false,
     createdAt: dateOffset(-1),
+    userId: 'user-1',
+    dadosDemonstracao: true,
   },
   {
     id: 'notice-2',
@@ -63,6 +65,8 @@ const notifications = [
     type: 'swap',
     read: false,
     createdAt: dateOffset(0),
+    userId: 'user-1',
+    dadosDemonstracao: true,
   },
   {
     id: 'notice-3',
@@ -71,6 +75,8 @@ const notifications = [
     type: 'attendance',
     read: true,
     createdAt: dateOffset(0),
+    userId: 'user-1',
+    dadosDemonstracao: true,
   },
 ];
 
@@ -81,6 +87,8 @@ let swaps = [
     status: 'awaiting',
     subtitle: 'Para Carlos Mendes',
     createdAt: dateOffset(-1),
+    userId: 'user-1',
+    dadosDemonstracao: true,
   },
   {
     id: 'swap-2',
@@ -88,19 +96,37 @@ let swaps = [
     status: 'accepted',
     subtitle: 'Para Júlia Santos',
     createdAt: dateOffset(-8),
+    userId: 'user-1',
+    dadosDemonstracao: true,
   },
 ];
 
-let attendance = {
-  date: dateOffset(0),
-  entry: '08:00',
-  break: null,
-  exit: null,
-  worked: null,
-  location: 'Recepção',
+let attendanceByUser = {
+  'user-1': {
+    userId: 'user-1',
+    dadosDemonstracao: true,
+    date: dateOffset(0),
+    entry: '08:00',
+    break: null,
+    exit: null,
+    worked: null,
+    location: 'Recepção',
+  },
 };
 
-const preferences = { reminder: true, swapAlert: true };
+const preferencesByUser = {
+  'user-1': { userId: 'user-1', dadosDemonstracao: true, reminder: true, swapAlert: true },
+  'user-2': { userId: 'user-2', dadosDemonstracao: true, reminder: true, swapAlert: true },
+  'user-3': { userId: 'user-3', dadosDemonstracao: true, reminder: true, swapAlert: true },
+};
+
+function attendanceFor(userId) {
+  return attendanceByUser[userId] || null;
+}
+
+function preferencesFor(userId) {
+  return preferencesByUser[userId] || null;
+}
 
 function dateOffset(days) {
   const date = new Date();
@@ -120,6 +146,8 @@ let shifts = [
     status: 'confirmed',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: 'Levar crachá.',
     createdAt: new Date().toISOString(),
   },
@@ -133,6 +161,8 @@ let shifts = [
     status: 'confirmed',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: null,
     createdAt: new Date().toISOString(),
   },
@@ -146,6 +176,8 @@ let shifts = [
     status: 'confirmed',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: 'Encontro com a equipe às 7h45.',
     createdAt: new Date().toISOString(),
   },
@@ -159,6 +191,8 @@ let shifts = [
     status: 'pending',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: 'Confirmar com o gestor.',
     createdAt: new Date().toISOString(),
   },
@@ -172,6 +206,8 @@ let shifts = [
     status: 'pending',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: null,
     createdAt: new Date().toISOString(),
   },
@@ -185,6 +221,8 @@ let shifts = [
     status: 'cancelled',
     collaboratorId: user.id,
     collaboratorName: user.name,
+    userId: user.id,
+    dadosDemonstracao: true,
     notes: 'Cancelada pelo gestor.',
     createdAt: new Date().toISOString(),
   },

@@ -5,14 +5,41 @@ const http = require('node:http');
 const PORT = Number(process.env.PORT || 3000);
 const DELAY_MS = Number(process.env.DELAY_MS || 300);
 
-const user = {
-  id: 'user-1',
-  name: 'Ana Ribeiro',
-  email: 'ana@cuco.com.br',
-  role: 'collaborator',
-};
-const password = 'cuco123';
-const token = 'mock-jwt-user-1';
+const users = [
+  {
+    id: 'user-1',
+    name: 'Ana Ribeiro',
+    email: 'ana@cuco.com.br',
+    role: 'collaborator',
+    cargo: 'Colaboradora',
+    dadosDemonstracao: true,
+    password: 'cuco123',
+    token: 'mock-jwt-user-1',
+  },
+  {
+    id: 'user-2',
+    name: 'Gabriel Silveira',
+    email: 'gabriel@cuco.com.br',
+    role: 'collaborator',
+    cargo: 'Colaborador',
+    dadosDemonstracao: true,
+    password: 'cuco123',
+    token: 'mock-jwt-user-2',
+  },
+  {
+    id: 'user-3',
+    name: 'Marcos Moraes',
+    email: 'marcos@cuco.com.br',
+    role: 'admin',
+    cargo: 'Administrador',
+    dadosDemonstracao: true,
+    password: 'cuco123',
+    token: 'mock-jwt-user-3',
+  },
+];
+const user = users[0];
+const password = user.password;
+const token = user.token;
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 60 * 1000;
 
@@ -204,9 +231,28 @@ function readJson(req) {
   });
 }
 
-function authorized(req) {
+function publicUser(value) {
+  return {
+    id: value.id,
+    name: value.name,
+    email: value.email,
+    role: value.role,
+  };
+}
+
+function currentUser(req) {
   const header = req.headers.authorization || '';
-  return header === `Bearer ${token}`;
+  const match = header.match(/^Bearer (.+)$/);
+  if (!match) return null;
+  return users.find((candidate) => candidate.token === match[1]) || null;
+}
+
+function authorized(req) {
+  return currentUser(req) != null;
+}
+
+function forbidden(res) {
+  return fail(res, 403, 'forbidden', 'Acesso negado.');
 }
 
 function hoursOf(shift) {
@@ -276,8 +322,9 @@ async function route(req, res) {
     if (!emailValid || !passwordValid) {
       return fail(res, 422, 'validation_error', 'E-mail ou senha inválidos.');
     }
-    if (body.email.toLowerCase() !== user.email || body.password !== password) {
-      const email = body.email.toLowerCase();
+    const email = body.email.toLowerCase();
+    const foundUser = users.find((candidate) => candidate.email === email);
+    if (foundUser == null || body.password !== foundUser.password) {
       const now = Date.now();
       let attempt = failedAttempts.get(email);
       if (attempt == null || now - attempt.firstAt > LOCKOUT_WINDOW_MS) {
@@ -297,12 +344,12 @@ async function route(req, res) {
       }
       return fail(res, 401, 'invalid_credentials', 'E-mail ou senha incorretos.');
     }
-    failedAttempts.delete(body.email.toLowerCase());
+    failedAttempts.delete(email);
     return send(res, 200, {
-      token,
+      token: foundUser.token,
       tokenType: 'Bearer',
       expiresIn: 3600,
-      user,
+      user: publicUser(foundUser),
     });
   }
 

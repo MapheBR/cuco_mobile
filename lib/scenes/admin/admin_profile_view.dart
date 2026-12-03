@@ -35,7 +35,15 @@ class AdminProfileView extends StatelessWidget {
             ),
             const Gap.xxs(),
             Text(
-              '${user.email}\nAdministrador',
+              user.email,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.semanticColors.muted,
+              ),
+            ),
+            const Gap.xxs(),
+            Text(
+              'Administrador',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: context.semanticColors.muted,

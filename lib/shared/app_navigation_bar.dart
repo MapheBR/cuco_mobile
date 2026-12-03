@@ -42,7 +42,7 @@ class AppNavigationBar extends StatelessWidget {
       container: true,
       child: Container(
         key: const Key('app_navigation'),
-        height: 64,
+        height: AppSpacing.xxl * 2,
         color: palette.surface,
         child: Row(
           children: [
@@ -61,16 +61,16 @@ class AppNavigationBar extends StatelessWidget {
                         children: [
                           Icon(
                             _icons[index],
-                            size: 22,
+                            size: AppSpacing.lg + AppSpacing.xs + AppSpacing.xxs,
                             color: index == selectedIndex
                                 ? palette.primary
                                 : palette.onSurfaceMuted,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(
                             _labels[index],
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppTypography.labelSmall.fontSize,
                               fontWeight: index == selectedIndex
                                   ? FontWeight.w700
                                   : FontWeight.w500,

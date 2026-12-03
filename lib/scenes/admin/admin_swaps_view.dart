@@ -2,6 +2,7 @@ import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/services/swap_service.dart';
+import 'admin_swap_status.dart';
 
 /// Trocas do administrador: somente leitura, vindas dos detalhes já carregados.
 class AdminSwapsView extends StatelessWidget {
@@ -24,7 +25,16 @@ class AdminSwapsView extends StatelessWidget {
               for (final swap in swaps)
                 ListTile(
                   title: Text(swap.title),
-                  subtitle: Text('${swap.subtitle} · ${swap.status}'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(swap.subtitle),
+                      Text(
+                        AdminSwapStatus.label(swap.status),
+                        style: TextStyle(color: AdminSwapStatus.color(context, swap.status)),
+                      ),
+                    ],
+                  ),
                 ),
           ],
         ),

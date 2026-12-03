@@ -6,6 +6,7 @@ import '../../data/models/shift.dart';
 import '../../shared/shift_formatter.dart';
 import 'admin_dashboard.dart';
 import 'admin_employees_view_model.dart';
+import 'admin_swap_status.dart';
 
 /// Lista + detalhe do MVP admin; nenhum dado de funcionario e texto fixo.
 class AdminEmployeesView extends StatefulWidget {
@@ -162,7 +163,10 @@ class AdminEmployeeDetail extends StatelessWidget {
           for (final swap in employee.trocas) ...<Widget>[
             Text(swap.title),
             Text(swap.subtitle),
-            Text(swap.status),
+            Text(
+              AdminSwapStatus.label(swap.status),
+              style: TextStyle(color: AdminSwapStatus.color(context, swap.status)),
+            ),
           ],
         ],
       ),

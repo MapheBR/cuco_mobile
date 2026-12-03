@@ -153,11 +153,11 @@ class AdminEmployeeDetail extends StatelessWidget {
             const Text('Sem ponto.')
           else ...<Widget>[
             Text(employee.ponto!.date),
-            Text(employee.ponto!.entry ?? '-'),
-            Text(employee.ponto!.breakTime ?? '-'),
-            Text(employee.ponto!.exit ?? '-'),
-            Text(employee.ponto!.worked ?? '-'),
-            Text(employee.ponto!.location),
+            _PointRow(label: 'Entrada', value: employee.ponto!.entry ?? '—'),
+            _PointRow(label: 'Pausa', value: employee.ponto!.breakTime ?? '—'),
+            _PointRow(label: 'Saída', value: employee.ponto!.exit ?? '—'),
+            _PointRow(label: 'Trabalhado', value: employee.ponto!.worked ?? '—'),
+            _PointRow(label: 'Local', value: employee.ponto!.location),
           ],
           Text('Trocas', style: Theme.of(context).textTheme.titleSmall),
           if (employee.trocas.isEmpty) const Text('Sem trocas.'),
@@ -169,6 +169,27 @@ class AdminEmployeeDetail extends StatelessWidget {
               style: TextStyle(color: AdminSwapStatus.color(context, swap.status)),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PointRow extends StatelessWidget {
+  const _PointRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      child: Row(
+        children: <Widget>[
+          Text(label),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(value)),
         ],
       ),
     );

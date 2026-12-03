@@ -44,7 +44,11 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.screen,
                     ),
-                    child: AdminDashboard(employees: vm.employees),
+                    child: AdminDashboard(
+                      summary: vm.dashboard,
+                      loading: vm.dashboardLoading,
+                      partial: vm.dashboardPartial,
+                    ),
                   ),
                 Expanded(child: _buildList(vm)),
                 if (vm.selected != null || vm.selectedLoading || vm.selectedError != null)

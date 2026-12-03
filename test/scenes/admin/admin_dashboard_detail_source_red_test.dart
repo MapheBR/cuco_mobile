@@ -33,6 +33,8 @@ void main() {
     (tester) async {
       final service = _DetailSourceAdminService(gateDetails: true);
       await _pumpAdmin(tester, service, settle: false);
+      await tester.pump();
+      await tester.pump();
 
       expect(find.byKey(const Key('dashboard_loading')), findsOneWidget);
       expect(find.text('Carregando resumo...'), findsOneWidget);
@@ -97,6 +99,11 @@ class _DetailSourceAdminService implements AdminService {
 
   @override
   Future<AdminEmployeePage> listEmployees() async {
+    if (gateDetails) {
+      for (final id in <String>['user-1', 'user-2']) {
+        _gates[id] = Completer<void>();
+      }
+    }
     return AdminEmployeePage(
       items: <AdminEmployee>[_summaryAna, _summaryGabriel],
       total: 2,
@@ -105,11 +112,8 @@ class _DetailSourceAdminService implements AdminService {
 
   @override
   Future<AdminEmployee> employee(String id) async {
-    if (gateDetails) {
-      final gate = Completer<void>();
-      _gates[id] = gate;
-      await gate.future;
-    }
+    final gate = _gates[id];
+    if (gate != null) await gate.future;
     if (failGabriel && id == 'user-2') throw StateError('network');
     if (id == 'user-1') return _detailAna;
     if (id == 'user-2') return _detailGabriel;

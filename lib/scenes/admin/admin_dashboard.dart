@@ -1,47 +1,41 @@
-import 'package:cuco_design_system/cuco_design_system.dart' hide ShiftStatus;
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../data/models/admin_employee.dart';
-import '../../data/models/shift.dart';
 import '../../shared/shift_formatter.dart';
+import 'admin_employees_view_model.dart';
 
-/// Resumo operacional calculado somente a partir da lista do administrador.
+/// Resumo operacional calculado a partir do detalhe de cada funcionario.
 class AdminDashboard extends StatelessWidget {
-  const AdminDashboard({super.key, required this.employees});
+  const AdminDashboard({
+    super.key,
+    required this.summary,
+    this.loading = false,
+    this.partial = false,
+  });
 
-  final List<AdminEmployee> employees;
-
-  int get employeeCount => employees.length;
-
-  int get confirmedShiftCount => employees
-      .expand((employee) => employee.escalas)
-      .where((shift) => shift.status == ShiftStatus.confirmed)
-      .length;
-
-  double get hoursInMonth => employees.fold<double>(
-        0,
-        (total, employee) => total + employee.horasNoMes,
-      );
+  final AdminDashboardSummary summary;
+  final bool loading;
+  final bool partial;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final valueStyle = theme.textTheme.headlineMedium?.copyWith(
+      fontFeatures: AppTypography.tabularFigures,
+    );
     final metrics = <({String key, String title, String value})>[
-      (
-        key: 'dashboard_employees',
-        title: 'Funcionários',
-        value: '$employeeCount',
-      ),
+      (key: 'dashboard_employees', title: 'Funcionários', value: '${summary.employees}'),
       (
         key: 'dashboard_confirmed_shifts',
         title: 'Escalas confirmadas',
-        value: '$confirmedShiftCount',
+        value: '${summary.confirmedShifts}',
       ),
       (
         key: 'dashboard_hours',
         title: 'Horas no mês',
-        value: ShiftFormatter.hours(hoursInMonth),
+        value: ShiftFormatter.hours(summary.hoursInMonth),
       ),
+      (key: 'dashboard_trocas', title: 'Trocas', value: '${summary.swaps}'),
     ];
 
     return Semantics(
@@ -53,23 +47,37 @@ class AdminDashboard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             const SectionHeader(title: 'Resumo'),
-            Row(
-              children: <Widget>[
-                for (final metric in metrics) ...<Widget>[
-                  Expanded(
-                    child: _MetricCard(
-                      cardKey: Key(metric.key),
-                      title: metric.title,
-                      value: metric.value,
-                      valueStyle: theme.textTheme.headlineMedium?.copyWith(
-                        fontFeatures: AppTypography.tabularFigures,
+            if (loading)
+              const KeyedSubtree(
+                key: Key('dashboard_loading'),
+                child: StateView.loading(message: 'Carregando resumo...'),
+              )
+            else ...<Widget>[
+              if (partial)
+                KeyedSubtree(
+                  key: const Key('dashboard_partial'),
+                  child: Semantics(
+                    container: true,
+                    label: 'Resumo parcial.',
+                    child: Text('Resumo parcial.'),
+                  ),
+                ),
+              Row(
+                children: <Widget>[
+                  for (final metric in metrics) ...<Widget>[
+                    Expanded(
+                      child: _MetricCard(
+                        cardKey: Key(metric.key),
+                        title: metric.title,
+                        value: metric.value,
+                        valueStyle: valueStyle,
                       ),
                     ),
-                  ),
-                  if (metric != metrics.last) const Gap.sm(),
+                    if (metric != metrics.last) const Gap.sm(),
+                  ],
                 ],
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),

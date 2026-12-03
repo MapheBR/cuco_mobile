@@ -25,17 +25,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      service.failNextEmployeeCall = true;
       await tester.tap(find.text('Gabriel Silveira'));
       await tester.pumpAndSettle();
 
       expect(find.text('Nao foi possivel carregar funcionario.'), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
-      expect(service.employeeIds, <String>['user-2']);
+      expect(service.callsForUser2, 2); // resumo + primeira seleção
 
       await tester.tap(find.text('Tentar novamente'));
       await tester.pumpAndSettle();
 
-      expect(service.employeeIds, <String>['user-2', 'user-2']);
+      expect(service.callsForUser2, 3); // resumo + seleção + retry
       expect(find.byKey(const Key('employee_detail')), findsOneWidget);
       expect(
         find.descendant(
@@ -50,7 +51,8 @@ void main() {
 }
 
 class _RetryAdminService implements AdminService {
-  final employeeIds = <String>[];
+  bool failNextEmployeeCall = false;
+  int callsForUser2 = 0;
 
   @override
   Future<AdminEmployeePage> listEmployees() async {
@@ -62,8 +64,12 @@ class _RetryAdminService implements AdminService {
 
   @override
   Future<AdminEmployee> employee(String id) async {
-    employeeIds.add(id);
-    if (employeeIds.length == 1) throw StateError('network');
+    if (id == 'user-2') callsForUser2++;
+    if (failNextEmployeeCall) {
+      failNextEmployeeCall = false;
+      throw StateError('network');
+    }
+    if (id == 'user-1') return _ana;
     return _gabriel;
   }
 }

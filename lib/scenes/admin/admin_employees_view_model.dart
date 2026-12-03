@@ -3,6 +3,21 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/admin_employee.dart';
 import '../../data/services/admin_service.dart';
 
+/// Resumo exibido no dashboard; todos os valores vem do servidor.
+class AdminDashboardSummary {
+  const AdminDashboardSummary({
+    this.employees = 0,
+    this.confirmedShifts = 0,
+    this.hoursInMonth = 0,
+    this.swaps = 0,
+  });
+
+  final int employees;
+  final int confirmedShifts;
+  final double hoursInMonth;
+  final int swaps;
+}
+
 /// ViewModel da area administrativa; dados sempre vem do servidor.
 class AdminEmployeesViewModel extends ChangeNotifier {
   AdminEmployeesViewModel({required this._service});
@@ -16,6 +31,9 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   String? _selectedId;
   bool _selectedLoading = false;
   String? _selectedError;
+  AdminDashboardSummary _dashboard = const AdminDashboardSummary();
+  bool _dashboardLoading = false;
+  bool _dashboardPartial = false;
 
   List<AdminEmployee> get employees => List<AdminEmployee>.unmodifiable(_employees);
   bool get loading => _loading;
@@ -24,6 +42,9 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   AdminEmployee? get selected => _selected;
   bool get selectedLoading => _selectedLoading;
   String? get selectedError => _selectedError;
+  AdminDashboardSummary get dashboard => _dashboard;
+  bool get dashboardLoading => _dashboardLoading;
+  bool get dashboardPartial => _dashboardPartial;
 
   Future<void> load() async {
     _loading = true;
@@ -40,6 +61,42 @@ class AdminEmployeesViewModel extends ChangeNotifier {
       _loading = false;
       notifyListeners();
     }
+    if (_error == null) await _loadDashboard();
+  }
+
+  Future<void> _loadDashboard() async {
+    _dashboardLoading = true;
+    _dashboardPartial = false;
+    notifyListeners();
+
+    final details = <AdminEmployee>[];
+    var failed = false;
+    for (final employee in _employees) {
+      try {
+        details.add(await _service.employee(employee.id));
+      } catch (_) {
+        failed = true;
+      }
+    }
+
+    _dashboard = AdminDashboardSummary(
+      employees: _employees.length,
+      confirmedShifts: details
+          .expand((employee) => employee.escalas)
+          .where((shift) => shift.status.name == 'confirmed')
+          .length,
+      hoursInMonth: details.fold<double>(
+        0,
+        (total, employee) => total + employee.horasNoMes,
+      ),
+      swaps: details.fold<int>(
+        0,
+        (total, employee) => total + employee.trocas.length,
+      ),
+    );
+    _dashboardPartial = failed;
+    _dashboardLoading = false;
+    notifyListeners();
   }
 
   Future<void> retry() => load();

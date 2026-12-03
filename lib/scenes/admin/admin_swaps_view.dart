@@ -24,6 +24,7 @@ class AdminSwapsView extends StatelessWidget {
             else
               for (final swap in swaps)
                 ListTile(
+                  leading: const Icon(Icons.swap_horiz_outlined),
                   title: Text(swap.title),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -89,6 +89,7 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
         itemBuilder: (context, index) {
           final employee = employees[index];
           return ListTile(
+            leading: const Icon(Icons.person_outline),
             title: Text(employee.name),
             subtitle: Text(employee.cargo.isEmpty ? employee.email : '${employee.cargo} · ${employee.email}'),
             onTap: () => vm.selectEmployee(employee.id),

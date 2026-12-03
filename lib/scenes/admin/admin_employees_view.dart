@@ -91,7 +91,13 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
           return ListTile(
             leading: const Icon(Icons.person_outline),
             title: Text(employee.name),
-            subtitle: Text(employee.cargo.isEmpty ? employee.email : '${employee.cargo} · ${employee.email}'),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (employee.cargo.isNotEmpty) Text(employee.cargo),
+                Text(employee.email),
+              ],
+            ),
             onTap: () => vm.selectEmployee(employee.id),
           );
         },

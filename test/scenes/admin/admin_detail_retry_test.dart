@@ -29,7 +29,7 @@ void main() {
       await tester.tap(find.text('Gabriel Silveira'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Nao foi possivel carregar funcionario.'), findsOneWidget);
+      expect(find.text('Não foi possível carregar funcionário.'), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
       expect(service.callsForUser2, 2); // resumo + primeira seleção
 

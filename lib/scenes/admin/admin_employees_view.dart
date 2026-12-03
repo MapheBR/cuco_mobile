@@ -71,11 +71,11 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   }
 
   Widget _buildList(AdminEmployeesViewModel vm) {
-    if (vm.loading) return const StateView.loading(message: 'Carregando funcionarios...');
+    if (vm.loading) return const StateView.loading(message: 'Carregando funcionários...');
     if (vm.error != null) {
       return StateView.error(message: vm.error!, onRetry: vm.retry, actionLabel: 'Tentar novamente');
     }
-    if (vm.isEmpty) return const StateView.empty(message: 'Nenhum funcionario.');
+    if (vm.isEmpty) return const StateView.empty(message: 'Nenhum funcionário.');
     final employees = vm.selected == null
         ? vm.employees
         : vm.employees
@@ -99,7 +99,7 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   }
 
   Widget _buildDetail(AdminEmployeesViewModel vm) {
-    if (vm.selectedLoading) return const StateView.loading(message: 'Carregando funcionario...');
+    if (vm.selectedLoading) return const StateView.loading(message: 'Carregando funcionário...');
     if (vm.selectedError != null) {
       return StateView.error(message: vm.selectedError!, onRetry: vm.retryDetail, actionLabel: 'Tentar novamente');
     }

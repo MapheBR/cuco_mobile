@@ -59,7 +59,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
           .where((employee) => employee.role == 'collaborator')
           .toList(growable: false);
     } catch (_) {
-      _error = 'Nao foi possivel carregar funcionarios.';
+      _error = 'Não foi possível carregar funcionários.';
     } finally {
       _loading = false;
       notifyListeners();
@@ -130,7 +130,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
       _selected = await _service.employee(id);
     } catch (_) {
       _selected = null;
-      _selectedError = 'Nao foi possivel carregar funcionario.';
+      _selectedError = 'Não foi possível carregar funcionário.';
     } finally {
       _selectedLoading = false;
       notifyListeners();

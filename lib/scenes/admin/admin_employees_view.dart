@@ -9,9 +9,16 @@ import 'admin_employees_view_model.dart';
 
 /// Lista + detalhe do MVP admin; nenhum dado de funcionario e texto fixo.
 class AdminEmployeesView extends StatefulWidget {
-  const AdminEmployeesView({super.key, required this.viewModel});
+  const AdminEmployeesView({
+    super.key,
+    required this.viewModel,
+    this.showDashboard = true,
+    this.loadOnStart = true,
+  });
 
   final AdminEmployeesViewModel viewModel;
+  final bool showDashboard;
+  final bool loadOnStart;
 
   @override
   State<AdminEmployeesView> createState() => _AdminEmployeesViewState();
@@ -21,7 +28,7 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.load();
+    if (widget.loadOnStart) widget.viewModel.load();
   }
 
   @override
@@ -35,7 +42,8 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                if (!vm.loading &&
+                if (widget.showDashboard &&
+                    !vm.loading &&
                     vm.error == null &&
                     vm.selected == null &&
                     !vm.selectedLoading &&

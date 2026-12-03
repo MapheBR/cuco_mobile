@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/models/admin_employee.dart';
 import '../../data/services/admin_service.dart';
+import '../../data/services/swap_service.dart';
 
 /// Resumo exibido no dashboard; todos os valores vem do servidor.
 class AdminDashboardSummary {
@@ -32,6 +33,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   bool _selectedLoading = false;
   String? _selectedError;
   AdminDashboardSummary _dashboard = const AdminDashboardSummary();
+  List<SwapData> _swaps = <SwapData>[];
   bool _dashboardLoading = false;
   bool _dashboardPartial = false;
 
@@ -43,6 +45,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   bool get selectedLoading => _selectedLoading;
   String? get selectedError => _selectedError;
   AdminDashboardSummary get dashboard => _dashboard;
+  List<SwapData> get swaps => List<SwapData>.unmodifiable(_swaps);
   bool get dashboardLoading => _dashboardLoading;
   bool get dashboardPartial => _dashboardPartial;
 
@@ -79,6 +82,9 @@ class AdminEmployeesViewModel extends ChangeNotifier {
       }
     }
 
+    _swaps = details
+        .expand((employee) => employee.trocas)
+        .toList(growable: false);
     _dashboard = AdminDashboardSummary(
       employees: _employees.length,
       confirmedShifts: details

@@ -1,7 +1,7 @@
 import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
-/// Barra inferior estática das quatro abas principais.
+/// Barra inferior estática das abas principais.
 ///
 /// Não usa `NavigationBar`: o indicador de seleção do Material anima e a barra
 /// "pisca" toda vez que a aba muda. Aqui só a cor do índice selecionado muda —
@@ -11,19 +11,24 @@ class AppNavigationBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onDestinationSelected,
     super.key,
-  });
+    List<String>? labels,
+    List<IconData>? icons,
+  })  : _labels = labels ?? _collaboratorLabels,
+        _icons = icons ?? _collaboratorIcons;
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final List<String> _labels;
+  final List<IconData> _icons;
 
-  static const List<IconData> _icons = <IconData>[
+  static const List<IconData> _collaboratorIcons = <IconData>[
     Icons.home_outlined,
     Icons.list_alt_outlined,
     Icons.swap_horiz_outlined,
     Icons.person_outline,
   ];
 
-  static const List<String> _labels = <String>[
+  static const List<String> _collaboratorLabels = <String>[
     'Início',
     'Escalas',
     'Trocas',

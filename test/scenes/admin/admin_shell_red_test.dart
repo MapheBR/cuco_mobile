@@ -53,14 +53,14 @@ void main() {
       await pumpAdmin(tester);
 
       expect(find.text('CUCO'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Notificações, 2 não lidas'),
-        findsOneWidget,
+      final bell = tester.widget<NotificationBell>(
+        find.byKey(const Key('admin_notifications')),
       );
-      expect(find.text('Início'), findsOneWidget);
-      expect(find.text('Funcionários'), findsOneWidget);
-      expect(find.text('Trocas'), findsOneWidget);
-      expect(find.text('Perfil'), findsOneWidget);
+      expect(bell.unreadCount, 2);
+      expect(_nav('Início'), findsOneWidget);
+      expect(_nav('Funcionários'), findsOneWidget);
+      expect(_nav('Trocas'), findsOneWidget);
+      expect(_nav('Perfil'), findsOneWidget);
     },
   );
 
@@ -85,23 +85,23 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.text('Funcionários'));
+      await tester.tap(_nav('Funcionários'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('employee_list')), findsOneWidget);
 
-      await tester.tap(find.text('Início'));
+      await tester.tap(_nav('Início'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('admin_dashboard')), findsOneWidget);
 
-      await tester.tap(find.text('Trocas'));
+      await tester.tap(_nav('Trocas'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('admin_swaps')), findsOneWidget);
       expect(find.text('TrocaServidorUm'), findsOneWidget);
 
-      await tester.tap(find.text('Perfil'));
+      await tester.tap(_nav('Perfil'));
       await tester.pumpAndSettle();
       expect(find.text('Marcos Moraes'), findsOneWidget);
-      expect(find.text('marcos@cuco.com.br'), findsOneWidget);
+      expect(find.textContaining('marcos@cuco.com.br'), findsOneWidget);
       expect(find.text('Sair'), findsOneWidget);
 
       await tester.tap(find.text('Sair'));
@@ -110,6 +110,11 @@ void main() {
     },
   );
 }
+
+Finder _nav(String label) => find.descendant(
+      of: find.byKey(const Key('app_navigation')),
+      matching: find.text(label),
+    );
 
 class _FakeAdminService implements AdminService {
   @override

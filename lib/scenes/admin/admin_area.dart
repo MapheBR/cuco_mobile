@@ -21,12 +21,14 @@ class AdminArea extends StatefulWidget {
     required this.session,
     this.adminService,
     this.unreadCountLoader,
+    this.notificationsLoader,
     this.coordinator,
   });
 
   final AppSession session;
   final AdminService? adminService;
   final Future<int> Function()? unreadCountLoader;
+  final Future<NotificationSnapshot> Function()? notificationsLoader;
   final ProfileCoordinator? coordinator;
 
   @override
@@ -51,6 +53,7 @@ class _AdminAreaState extends State<AdminArea> {
   late final ProfileCoordinator _coordinator;
   int _index = 0;
   int _unreadCount = 0;
+  List<NoticeData> _notifications = <NoticeData>[];
 
   @override
   void initState() {
@@ -64,21 +67,34 @@ class _AdminAreaState extends State<AdminArea> {
     );
     _coordinator = widget.coordinator ?? const DefaultProfileCoordinator();
     _viewModel.load();
-    _loadUnreadCount(client);
+    _loadNotifications(client);
   }
 
-  Future<void> _loadUnreadCount(ApiClient client) async {
-    final loader = widget.unreadCountLoader;
+  Future<void> _loadNotifications(ApiClient client) async {
     try {
-      final count = loader == null
-          ? (await NotificationService(client).list()).unreadCount
-          : await loader();
+      final snapshot = await _notificationSnapshot(client);
       if (!mounted) return;
-      setState(() => _unreadCount = count);
+      setState(() {
+        _unreadCount = snapshot.unreadCount;
+        _notifications = snapshot.items;
+      });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _unreadCount = 0);
+      setState(() {
+        _unreadCount = 0;
+        _notifications = <NoticeData>[];
+      });
     }
+  }
+
+  Future<NotificationSnapshot> _notificationSnapshot(ApiClient client) async {
+    final notificationsLoader = widget.notificationsLoader;
+    if (notificationsLoader != null) return notificationsLoader();
+    final unreadCountLoader = widget.unreadCountLoader;
+    if (unreadCountLoader != null) {
+      return NotificationSnapshot(items: <NoticeData>[], unreadCount: await unreadCountLoader());
+    }
+    return NotificationService(client).list();
   }
 
   @override
@@ -88,6 +104,32 @@ class _AdminAreaState extends State<AdminArea> {
   }
 
   void _select(int index) => setState(() => _index = index);
+
+  void _showNotifications() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: KeyedSubtree(
+          key: const Key('admin_notifications_panel'),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.screen),
+            children: <Widget>[
+              const SectionHeader(title: 'Notificações'),
+              if (_notifications.isEmpty)
+                const StateView.empty(message: 'Nenhuma notificação.')
+              else
+                for (final notification in _notifications)
+                  ListTile(
+                    leading: const Icon(Icons.notifications_none),
+                    title: Text(notification.title),
+                    subtitle: Text(notification.body),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +144,7 @@ class _AdminAreaState extends State<AdminArea> {
             NotificationBell(
               key: const Key('admin_notifications'),
               unreadCount: _unreadCount,
-              onTap: () {},
+              onTap: _showNotifications,
             ),
           ],
           bottom: AppNavigationBar(

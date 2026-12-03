@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/admin_employee.dart';
 import '../../data/models/shift.dart';
 import '../../shared/shift_formatter.dart';
+import 'admin_dashboard.dart';
 import 'admin_employees_view_model.dart';
 
 /// Lista + detalhe do MVP admin; nenhum dado de funcionario e texto fixo.
@@ -34,6 +35,17 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (!vm.loading &&
+                    vm.error == null &&
+                    vm.selected == null &&
+                    !vm.selectedLoading &&
+                    vm.selectedError == null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screen,
+                    ),
+                    child: AdminDashboard(employees: vm.employees),
+                  ),
                 Expanded(child: _buildList(vm)),
                 if (vm.selected != null || vm.selectedLoading || vm.selectedError != null)
                   SizedBox(height: 280, child: _buildDetail(vm)),

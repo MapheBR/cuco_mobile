@@ -102,8 +102,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Marcos Moraes'), findsOneWidget);
       expect(find.textContaining('marcos@cuco.com.br'), findsOneWidget);
-      expect(find.text('Sair'), findsOneWidget);
+      expect(find.byKey(const Key('admin_sign_out')), findsOneWidget);
+      expect(find.text('Sair da conta'), findsOneWidget);
+      expect(find.text('Administrador'), findsOneWidget);
+      expect(find.text('marcos@cuco.com.br'), findsOneWidget);
+      final signOut = tester.widget<AppButton>(
+        find.byKey(const Key('admin_sign_out')),
+      );
+      expect(signOut.label, 'Sair da conta');
+      expect(signOut.icon, Icons.logout);
+      expect(signOut.variant, AppButtonVariant.secondary);
 
+      await tester.tap(find.byKey(const Key('admin_sign_out')));
+      await tester.pumpAndSettle();
+      expect(find.text('Sair da conta?'), findsOneWidget);
       await tester.tap(find.text('Sair'));
       await tester.pumpAndSettle();
       expect(coordinator.goToLoginCalls, 1);

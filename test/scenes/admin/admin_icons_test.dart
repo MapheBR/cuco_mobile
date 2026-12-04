@@ -20,7 +20,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.person_outline), findsNWidgets(2));
+    expect(find.byType(AppAvatar), findsNWidgets(2));
   });
 
   testWidgets('D-07 icone na aba Trocas', (tester) async {
@@ -36,7 +36,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(Icons.swap_horiz_outlined), findsOneWidget);
+    expect(find.byType(SwapCard), findsOneWidget);
   });
 }
 

@@ -1,3 +1,4 @@
+import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:cuco_mobile/data/models/admin_employee.dart';
 import 'package:cuco_mobile/data/models/shift.dart';
 import 'package:cuco_mobile/data/services/attendance_service.dart';
@@ -10,6 +11,7 @@ void main() {
   testWidgets('D-10 campos de ponto com rotulos e traco', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light(),
         home: Scaffold(
           body: AdminEmployeeDetail(
             employee: AdminEmployee(

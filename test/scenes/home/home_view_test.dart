@@ -90,6 +90,23 @@ void main() {
     );
   });
 
+  testWidgets('shows an empty hero when there is no next shift', (tester) async {
+    const emptyPage = ShiftPage(
+      items: <Shift>[],
+      page: 1,
+      perPage: 20,
+      total: 0,
+      totalPages: 0,
+    );
+    final vm = _make(FakeShiftService(page: emptyPage), FakeHomeCoordinator());
+    await tester.pumpWidget(_app(vm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sem próximo turno.'), findsOneWidget);
+    expect(find.byType(NextShiftHero), findsNothing);
+    expect(find.text('Registrar saída'), findsNothing);
+  });
+
   testWidgets('shows the error state with a retry action', (tester) async {
     final vm = _make(
       FakeShiftService(error: ApiError('Falha na API')),

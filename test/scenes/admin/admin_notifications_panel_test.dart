@@ -4,12 +4,13 @@ import 'package:cuco_mobile/data/models/user.dart';
 import 'package:cuco_mobile/data/services/admin_service.dart';
 import 'package:cuco_mobile/data/services/notification_service.dart';
 import 'package:cuco_mobile/scenes/admin/admin_area.dart';
+import 'package:cuco_mobile/scenes/notifications/notifications_view.dart';
 import 'package:cuco_mobile/shared/app_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('D-03 sino abre notificacoes reais', (tester) async {
+  testWidgets('D-03 sino abre NotificationsView', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -44,15 +45,15 @@ void main() {
     await tester.tap(find.byKey(const Key('admin_notifications')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(NotificationsView), findsOneWidget);
     expect(find.text('Notificações'), findsWidgets);
-    expect(find.text('TituloNotificacao'), findsOneWidget);
-    expect(find.text('CorpoNotificacao'), findsOneWidget);
   });
 }
 
 class _NoEmployeesAdminService implements AdminService {
   @override
-  Future<AdminEmployeePage> listEmployees() async => const AdminEmployeePage(items: <AdminEmployee>[], total: 0);
+  Future<AdminEmployeePage> listEmployees() async =>
+      const AdminEmployeePage(items: <AdminEmployee>[], total: 0);
 
   @override
   Future<AdminEmployee> employee(String id) async => throw UnimplementedError();

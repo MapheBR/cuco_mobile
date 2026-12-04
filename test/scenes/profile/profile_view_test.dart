@@ -24,9 +24,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ana Ribeiro'), findsOneWidget);
-    expect(find.textContaining('ana@cuco.com.br'), findsOneWidget);
-    expect(find.textContaining('Colaboradora'), findsOneWidget);
+    expect(find.text('ana@cuco.com.br'), findsOneWidget);
+    expect(find.text('Colaborador'), findsOneWidget);
+    expect(find.textContaining('Colaboradora'), findsNothing);
     expect(find.byType(AppAvatar), findsOneWidget);
+    expect(find.byType(AppButton), findsOneWidget);
+    final signOut = tester.widget<AppButton>(
+      find.byKey(const Key('profile_sign_out')),
+    );
+    expect(signOut.label, 'Sair da conta');
+    expect(signOut.icon, Icons.logout);
+    expect(signOut.variant, AppButtonVariant.secondary);
+  });
+
+  testWidgets('renders Gabriel with the same collaborator structure', (
+    tester,
+  ) async {
+    final vm = ProfileViewModel(
+      user: fakeUser.copyWith(
+        id: 'user-2',
+        name: 'Gabriel Silveira',
+        email: 'gabriel@cuco.com.br',
+      ),
+      authService: FakeAuthService(),
+      coordinator: FakeProfileCoordinator(),
+      preferencesService: const FakePreferenceService(),
+    );
+    await tester.pumpWidget(_app(vm));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gabriel Silveira'), findsOneWidget);
+    expect(find.text('gabriel@cuco.com.br'), findsOneWidget);
+    expect(find.text('Colaborador'), findsOneWidget);
+    expect(find.textContaining('Colaboradora'), findsNothing);
+    expect(find.byType(SettingsCard), findsOneWidget);
+    final signOut = tester.widget<AppButton>(
+      find.byKey(const Key('profile_sign_out')),
+    );
+    expect(signOut.label, 'Sair da conta');
+    expect(signOut.icon, Icons.logout);
+    expect(signOut.variant, AppButtonVariant.secondary);
   });
 
   testWidgets('sign out delegates to the coordinator', (tester) async {

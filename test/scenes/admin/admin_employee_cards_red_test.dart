@@ -71,6 +71,42 @@ void main() {
       }
     },
   );
+  testWidgets('detalhe admin nao usa altura fixa', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AdminArea(
+          session: AppSession(
+            token: 'mock-jwt-user-3',
+            user: const User(
+              id: 'user-3',
+              name: 'Marcos Moraes',
+              email: 'marcos@cuco.com.br',
+              role: 'admin',
+            ),
+          ),
+          adminService: _FakeAdminService(),
+          unreadCountLoader: () async => 0,
+          coordinator: _FakeProfileCoordinator(),
+        ),
+        routes: <String, WidgetBuilder>{
+          '/login': (_) => const Scaffold(body: Text('Login')),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_nav('Funcionários'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Ribeiro'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('employee_detail')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) => widget is SizedBox && widget.height == 280),
+      findsNothing,
+    );
+  });
 }
 
 Finder _nav(String label) => find.descendant(

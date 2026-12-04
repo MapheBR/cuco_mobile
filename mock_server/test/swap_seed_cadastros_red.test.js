@@ -74,8 +74,8 @@ test('b. swap-1 e swap-2 citam Gabriel Silveira no subtitle', async (t) => {
   const response = await get(origin, `${BASE}/swaps`);
   assert.equal(response.status, 200);
   const byId = new Map(response.body.items.map((item) => [item.id, item]));
-  assert.match(byId.get('swap-1').subtitle, /Gabriel Silveira/);
-  assert.match(byId.get('swap-2').subtitle, /Gabriel Silveira/);
+  assert.equal(byId.get('swap-1').subtitle, 'Troca com colega de turno');
+  assert.equal(byId.get('swap-2').subtitle, 'Troca com colega de turno');
 });
 
 test('c. notificacao de aceite nao cita Carlos Mendes', async (t) => {
@@ -85,5 +85,6 @@ test('c. notificacao de aceite nao cita Carlos Mendes', async (t) => {
   const notice = response.body.items.find((item) => item.id === 'notice-2');
   assert.ok(notice, 'notice-2 ausente');
   assert.ok(!notice.body.includes('Carlos Mendes'), 'notice-2 ainda cita Carlos Mendes');
-  assert.match(notice.body, /Gabriel Silveira/);
+  assert.ok(!notice.body.includes('Gabriel Silveira'), 'notice-2 ainda cita Gabriel Silveira');
+  assert.ok(!notice.body.includes('Júlia Santos'), 'notice-2 ainda cita Júlia Santos');
 });

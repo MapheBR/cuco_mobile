@@ -26,11 +26,11 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 
 1. **Reiniciar MockServer:** encerrar `node server.js`, `cd mock_server && npm start`; `GET http://localhost:3000/health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. MockServer é o backend oficial do protótipo; **não integrar FastAPI**.
 2. **Login:** abrir `#/login`, `ana@cuco.com.br` / `cuco123`, **Entrar** → `#/main`, `Olá, Ana`. (Neste ambiente Flutter web, se o campo de senha não registrar na primeira tentativa, preencher novamente e tocar em Entrar.)
-3. **Home (Registrar saída):** `Em turno` + `Registrar saída` → POST `/api/v1/attendance`, toast `Saída registrada às HH:mm.`, hero volta a `Próximo turno`, permanece em `#/main`.
+3. **Home (Registrar saída):** `Em turno` + `Registrar saída` → POST `/api/v1/attendance/clock` `action:'exit'`, toast `Saída registrada às HH:mm.`, hero volta a `Próximo turno`, permanece em `#/main`.
 4. **Escalas com filtro:** tab **Escalas** → `#/main` shell, `Minhas escalas`, chip **Confirmadas** → só escalas `Confirmada`, chip `Confirmadas` marcado.
 5. **Trocas (sheet):** tab **Trocas** → FAB **Solicitar troca** → sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` **desabilitado**; nenhum candidato fictício.
 6. **Notificações (marcar lidas, conferir sino):** dispensar sheet; **sino** `Notificações, N não lidas` → **Marcar lidas** → `Marcar lidas` desabilitado; voltar → sino `Notificações, 0 não lidas`.
-7. **Perfil:** tab **Perfil** → `Ana Ribeiro`, `ana@cuco.com.br`, `Colaboradora`, `Lembrar escala na véspera`, `Aviso de troca recebida`. (Pode alternar `Lembrar escala na véspera`.)
+7. **Perfil:** tab **Perfil** → `Ana Ribeiro`, `ana@cuco.com.br`, `Colaborador`, `Lembrar escala na véspera`, `Aviso de troca recebida`. (Pode alternar `Lembrar escala na véspera`.)
 8. **Logout:** **Sair da conta** → `#/login`. `ProfileCoordinator.goToLogin` faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
 
 ### Atalhos que NÃO devem ser usados nesta demo
@@ -78,7 +78,7 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 
 - **Passo executado:** com `Em turno` visível, tocar em **Registrar saída**.
 - **Esperado:** POST ao MockServer, toast e hero voltando a `Próximo turno`.
-- **Observado:** `Saída registrada às 09:41.` / `Saída registrada`; `Em turno` removido; `Próximo turno`; permanece em `#/main`. `AttendanceService.record` envia `action:'check_out'`; servidor carimba `at`; `clockSkew` compara `Date.now()` com `serverTime`.
+- **Observado:** `Saída registrada às 09:41.` / `Saída registrada`; `Em turno` removido; `Próximo turno`; permanece em `#/main`. `AttendanceService.clock('exit')` envia `POST /api/v1/attendance/clock` `action:'exit'`; servidor usa `time` ou hora atual; `worked`; não há `AttendanceService.record`, `check_out`, `clockSkew`, `serverTime`.
 - **Resultado:** **OK**
 
 ## 6. Escalas com filtro
@@ -99,14 +99,14 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 
 - **Passo executado:** sino na Home → **Marcar lidas** → conferir sino.
 - **Esperado:** indicadores removidos.
-- **Observado:** `Notificações, 2 não lidas` → `Marcar lidas` → `Marcar lidas` desabilitado → `Notificações, 0 não lidas`. `NotificationService.markAllRead` `POST /api/v1/notifications/read-all`; `C4` revisão `notificationsRevision` invalida Home e Trocas; `POST /api/v1/notifications/{id}/read` por item.
+- **Observado:** `Notificações, 2 não lidas` → `Marcar lidas` → `Marcar lidas` desabilitado → `Notificações, 0 não lidas`. `NotificationService.markAllRead` `PATCH /api/v1/notifications/read`; `C4` `notificationRevision` invalida Home e `swapRevision` invalida Trocas; não há `read-all` nem `POST /api/v1/notifications/{id}/read`.
 - **Resultado:** **OK**
 
 ## 9. Perfil e logout
 
 - **Passo executado:** tab **Perfil** → alternar `Lembrar escala na véspera` → **Sair da conta** → confirmar **Sair**.
 - **Esperado:** switch muda; logout retorna ao login.
-- **Observado:** `Ana Ribeiro`, `ana@cuco.com.br`, `Colaboradora`, `Lembrar escala na véspera` `checked=true→false`, `Aviso de troca recebida` `checked=true`; `Sair da conta` + `Sair` → `#/login`. `PreferenceService` `GET/PUT /api/v1/me/preferences`. `ProfileViewModel.signOut` chama `POST /api/v1/auth/logout`, limpa sessão/storage e navega ao login mesmo se servidor falhar.
+- **Observado:** `Ana Ribeiro`, `ana@cuco.com.br`, `Colaborador`, `Lembrar escala na véspera` `checked=true→false`, `Aviso de troca recebida` `checked=true`; `Sair da conta` + `Sair` → `#/login`. `PreferenceService` `GET /api/v1/me/preferences` + `PATCH /api/v1/me/preferences`. `ProfileViewModel.signOut` chama `POST /api/v1/auth/logout`, limpa sessão/storage e navega ao login mesmo se servidor falhar.
 - **Resultado:** **OK**
 
 ## Resumo
@@ -154,11 +154,11 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 |---|---|---|---|
 | 1 | Reiniciar MockServer | **OK** | MockServer reiniciado; `node server.js` encerrado; `npm start` em `mock_server`; `GET /health` → `{"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`; base `http://localhost:3000/api/v1`. |
 | 2 | Login | **OK** | Chrome; `#/login`; `ana@cuco.com.br` / `cuco123`; **Entrar**; `#/main`; `Olá, Ana`; `Em turno`. Se senha não registrar, refazer login de senha (preencher senha novamente + Entrar). |
-| 3 | Home (Registrar saída) | **OK** | `Em turno` + **Registrar saída**; `POST /api/v1/attendance` `action:'check_out'`; toast `Saída registrada` / `Saída registrada às 09:41.`; `Em turno` removido; `Próximo turno`; permanece `#/main`. |
+| 3 | Home (Registrar saída) | **OK** | `Em turno` + **Registrar saída**; `POST /api/v1/attendance/clock` `action:'exit'`; toast `Saída registrada` / `Saída registrada às 09:41.`; `Em turno` removido; `Próximo turno`; permanece `#/main`. |
 | 4 | Escalas com filtro | **OK** | tab **Escalas**; `Minhas escalas`; `Todas`,`Confirmadas`,`Pendentes`,`Canceladas`; **Confirmadas**; `checked=true`; `GET /api/v1/shifts?status=confirmed`; só `Confirmada`. |
 | 5 | Trocas (sheet) | **OK** | tab **Trocas**; FAB **Solicitar troca**; `Solicitar troca`; `Escolha quem pode cobrir seu turno.`; `Nenhum colega disponível para cobrir seu turno.`; `Enviar solicitação` desabilitado; nenhum candidato fictício; `candidates` vazio; `activeTab=MainTabs.swaps`; um `MainShell`. |
-| 6 | Notificações (marcar lidas, conferir sino) | **OK** | dispensar sheet; sino `Notificações, 2 não lidas`; **Marcar lidas**; `POST /api/v1/notifications/read-all`; `Marcar lidas` desabilitado; voltar; `Notificações, 0 não lidas`. |
-| 7 | Perfil | **OK** | tab **Perfil**; `Ana Ribeiro`; `ana@cuco.com.br`; `Colaboradora`; `Lembrar escala na véspera` `checked=true`; `Aviso de troca recebida` `checked=true`; pode alternar `Lembrar escala na véspera` `checked=true→false`. |
+| 6 | Notificações (marcar lidas, conferir sino) | **OK** | dispensar sheet; sino `Notificações, 2 não lidas`; **Marcar lidas**; `PATCH /api/v1/notifications/read`; `Marcar lidas` desabilitado; voltar; `Notificações, 0 não lidas`. |
+| 7 | Perfil | **OK** | tab **Perfil**; `Ana Ribeiro`; `ana@cuco.com.br`; `Colaborador`; `Lembrar escala na véspera` `checked=true`; `Aviso de troca recebida` `checked=true`; pode alternar `Lembrar escala na véspera` `checked=true→false`. |
 | 8 | Logout | **OK** | **Sair da conta**; `Sair da conta?`; **Sair**; `#/login`; `ProfileCoordinator.goToLogin` `pushNamedAndRemoveUntil('/login', (_) => false)`; sessão/storage limpos. |
 
 **Falhas funcionais no ensaio final:** nenhuma. **OK só com observação registrada.** **Ressalva:** `flutter test integration_test -d chrome` não é suportado para integration test nesta versão; integration test verde com `flutter-tester`. **A1** melhoria fora da demo Chrome. **Push:** não.
@@ -188,7 +188,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 4. **Escalas com filtro** — **OK.** tab **Escalas**; `Minhas escalas`; `Todas`,`Confirmadas`,`Pendentes`,`Canceladas`; **Confirmadas** `checked=true`; outros `checked=false`; filtered list `Confirmada`; `GET /api/v1/shifts?status=confirmed`.
 5. **Trocas (sheet)** — **OK.** tab **Trocas**; FAB **Solicitar troca**; sheet `Solicitar troca`,`Escolha quem pode cobrir seu turno.`,`Nenhum colega disponível para cobrir seu turno.`,`Enviar solicitação disabled=true`; nenhum candidato fictício. dispensar sheet.
 6. **Notificações (marcar lidas, conferir sino)** — **OK.** **Início**; sino `Notificações, 2 não lidas`; **Marcar lidas**; `Marcar lidas disabled=true`; `PATCH /api/v1/notifications/read`; voltar; sino `Notificações, 0 não lidas`. `notice-1..3`. `unreadCount 2→0`.
-7. **Perfil** — **OK.** tab **Perfil**; `Ana Ribeiro`,`ana@cuco.com.br`,`Colaboradora`,`Lembrar escala na véspera`,`Aviso de troca recebida`; `Sair da conta`.
+7. **Perfil** — **OK.** tab **Perfil**; `Ana Ribeiro`,`ana@cuco.com.br`,`Colaborador`,`Lembrar escala na véspera`,`Aviso de troca recebida`; `Sair da conta`.
 8. **Logout** — **OK.** **Sair da conta** + **Sair**; `#/login`. sessão/storage limpos.
 
 **Falhas funcionais:** nenhuma. **OK só com observação.**
@@ -222,7 +222,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 | # | Passo | Resultado | Observado na tela nesta fase |
 |---|---|---|---|
 | 1 | Login `marcos@cuco.com.br / cuco123` | **OK** | `#/admin`, `Administração`, key `admin_shell`; não Home de colaborador. |
-| 2 | Lista funcionários | **OK** | key `employee_list`; `Ana Ribeiro`, `Colaboradora · ana@cuco.com.br`, `Gabriel Silveira`, `Colaborador · gabriel@cuco.com.br`; `Marcos Moraes`/`user-3` não aparece. |
+| 2 | Lista funcionários | **OK** | key `employee_list`; `Ana Ribeiro`, `Colaboradora`, `ana@cuco.com.br`, `Gabriel Silveira`, `Colaborador`, `gabriel@cuco.com.br`; `Marcos Moraes`/`user-3` não aparece. |
 | 3 | Gabriel → detalhe → voltar | **OK** | Detalhe `Gabriel Silveira`, `Cargo`, `Colaborador`, `gabriel@cuco.com.br`, `Escalas`, `Sem escalas.`, `Horas no mês`, `0h no mês`, `Ponto`, `2026-12-02`, `Recepção`, `Trocas`, `Sem trocas.`; `Voltar à lista` key `admin_back_to_list`; lista volta com `Ana Ribeiro` + `Gabriel Silveira`. |
 | 4 | Ana → detalhe → voltar | **OK** | Detalhe `Ana Ribeiro`, `Cargo`, `Colaboradora`, `ana@cuco.com.br`, `Escalas`, `Recepção — Turno da manhã`, `Suporte — Turno da tarde`, `Recepção — Turno da manhã`, `Coverage — Turno da noite`, `Suporte — Turno da manhã`, `Recepção — Turno da tarde`, `Confirmada`, `Pendente`, `Cancelada`, `Ponto`, `Trocas`, `Horas no mês`; `Voltar à lista`; lista volta com `Ana Ribeiro` + `Gabriel Silveira`. |
 

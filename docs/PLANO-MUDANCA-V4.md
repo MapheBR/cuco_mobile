@@ -1,3 +1,5 @@
+> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. `docs/05` legado. Confirmar no código/testes.
+
 # Plano de Mudança — Identidade Minimalista v4
 
 Base: `cuco-wireframes-v4-identidade-minimalista.html` ( fornecido ) + novo lockup CUCO (cuco branco minimalista com linhas laranja + wordmark).

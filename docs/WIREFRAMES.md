@@ -1,3 +1,5 @@
+> **Wireframes históricos; não são referência atual.** Estado real `docs/DESIGN-SYSTEM`, `docs/03`, `docs/04`, `docs/PADROES`, `README`. `CucoToast` sem 4 s; `showCucoSignOutSheet`; admin atual `docs/04`.
+
 # Wireframes — CUCO
 
 Índice dos wireframes e mapeamento para a implementação. Use este documento para responder "onde está a tela X?" e "o que ainda é só desenho?".
@@ -39,14 +41,14 @@ Layout mobile de referência: **360 × 800 dp**.
 | 07 | Escalas | Lista com filtros e agrupamento por semana |
 | 08 | Notificações | Avisos de escala e troca |
 | 09 | Detalhe (confirmada) | Ticket do turno com barra de horas |
-| 10 | Detalhe (pendente) | Ação primária "Confirmar" com regra de 48 h |
+| 10 | Detalhe (pendente) | Ação primária "Confirmar"; não há regra de 48 h |
 | 11 | Registro de ponto | Entrada, pausa, saída e horas trabalhadas |
 | 12 | Solicitar troca | Folha inferior com candidatos disponíveis |
 | 13 | Trocas | Acompanhamento em cinco etapas |
 | 14 | Perfil | Ajustes e saída |
 | 15 | Sair da conta | Confirmação antes de sair |
 | — | Offline | Sem conexão, dados de 09:12, troca indisponível |
-| — | Sucesso | Toast após confirmar (4 s, não bloqueia) |
+| — | Sucesso | Toast após confirmar (não bloqueia; sem timer automático em `CucoToast`) |
 | — | Marca | Assinatura oficial: pássaro + `cuco` |
 | — | Tokens | Paleta, escala tipográfica, grid, raio e movimento |
 | — | Padrões | Marca, hierarquia, ações, estados, leitura, toque |
@@ -75,7 +77,7 @@ Status segundo a auditoria em [`ANALISE-ECC-PROTOTIPO.md`](ANALISE-ECC-PROTOTIPO
 | 12 | Solicitar troca | `packages/.../swap_request_sheet.dart` | **Real** — `POST /swaps` |
 | 13 | Trocas | `lib/scenes/swaps/` | **Real** — consulta, criação e cancelamento |
 | 14 | Perfil | `lib/scenes/profile/` | **Real** — usuário da sessão e preferências persistidas |
-| 15 | Sair da conta | `lib/scenes/profile/` + `ConfirmSheet` | **Real** — `POST /auth/logout` |
+| 15 | Sair da conta | `lib/scenes/profile/` + `showCucoConfirmSheet`/`showCucoSignOutSheet` | **Real** — `POST /auth/logout` |
 | — | Offline | `StateView.error` na Home | Parcial — erro tratado, sem cache |
 | — | Sucesso (toast) | `CucoToast` | Visual com `AppEntrance`; auto-dismiss ainda ausente |
 
@@ -91,7 +93,7 @@ Status segundo a auditoria em [`ANALISE-ECC-PROTOTIPO.md`](ANALISE-ECC-PROTOTIPO
 | Texto sobre laranja sempre navy | `onAccent` do tema |
 | Ação principal laranja; secundária contorno/texto; destrutiva vermelho | `AppButton` variants + `cancelled` |
 | Alvos ≥ 44 dp, ícones 20 dp, sem emoji | Nav bar 64 dp, `SectionHeader` com `TextButton` |
-| Feedback ≤ 200 ms e toast ≤ 4 s | `AppDurations.fast`, `CucoToast` |
+| Feedback `AppDurations.fast` 120 ms e `AppDurations.normal` 220 ms; `CucoToast` sem timer automático | `AppDurations`, `CucoToast` |
 | Reduzir animações desliga todo movimento | `CucoLockupFloat`, `CucoSplash` |
 | Nav bar **fixa**, sem animação; só o conteúdo muda | `MainShell` + `IndexedStack` + `AppNavigationBar` estática |
 

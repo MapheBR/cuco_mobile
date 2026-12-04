@@ -1,277 +1,133 @@
-# CUCO — Gestão de Escalas (Mobile II)
+# CUCO — Gestão de Escalas
 
-Aplicativo Flutter de **gestão de escalas de trabalho**. O colaborador entra com e-mail/senha, vê o resumo das suas escalas, filtra por status, abre o detalhe e confirma escalas pendentes.
+Aplicativo **Flutter 3.47.3 / Dart 3.13.x** de gestão de escalas de trabalho, com **MVVM**, **Design System** isolado, **MockServer Node puro**, autenticação Bearer e perfis **colaborador / administrador**. Não há backend produtivo, persistência externa, multi-tenancy nem `Slice B`; o servidor versionado é `mock_server/server.js`.
 
-Projeto desenvolvido em fases, seguindo os padrões de arquitetura MVVM e Design System estudados em aula, com MockServer versionado no repositório.
+Aplicação real: `lib/main.dart`, `CucoApp`. Não é o template `carteira_digital`/`Carteira Digital`; o `applicationId` Android ainda se chama `com.example.carteira_digital`, mas o produto e pacote são **CUCO** / `cuco_mobile`.
 
----
+## Principais funcionalidades
 
-## Sumário
+- **Splash** `/splash`, recuperação de sessão `SessionBootstrap` (`GET /me`; 401 limpa token; falha de rede mantém token), `AppEntrance` respeita reduzir animações.
+- **Login** `/login` e-mail/senha; validação cliente; `POST /auth/login`; `SessionManager`; bloqueio MockServer 5 tentativas/60 s `423 retryAfter`; sessão persistida em `flutter_secure_storage`; `shared_preferences` só último e-mail; 401 em rota protegida limpa sessão + `Sessão expirada, faça login novamente.`; `kSessionExpiredMessage`.
+- **Recuperar senha** `/forgot-password` `POST /auth/forgot-password`, resposta neutra 202, tela `LinkSentView`, reenvio 45 s; não envia e-mail real.
+- **Colaborador `/main` + `/home` + `/shifts` + `/swaps` + `/profile`** `MainShell` `IndexedStack`, `AppNavigationBar`, `MainTabs` `Início/Escalas/Trocas/Perfil`, `activeTab`, estado por aba preservado; `_protected`.
+  - Home `Olá, {nome}`, `ShiftFormatter.fullDayLabel`, `NextShiftHero`, `Sem próximo turno.`, `Registrar saída` só `isOnShift`, `QuickActions`, `StatStrip`, `ShiftTimelineTile`, `NotificationBell`, `SkeletonView`, `StateView`, `CucoToast`; filtros; `HomeViewModel`.
+  - Escalas `ShiftsView`, `ShiftFilterBar`, `ShiftListCard`, agrupamento por semana; `ShiftService.listShifts`; fallback filtro local se API falha; status `confirmed/pending/cancelled`.
+  - Calendário `/calendar` `CalendarView`, `ShiftCalendar`, `ShiftListCard`, `StateView`, `ShiftStatus`; não é aba inferior.
+  - Notificações `/notifications` `NotificationsView`, `NotificationTile`, `PATCH /notifications/read`, `Marcar lidas`, `notificationRevision`, `swapRevision`, `app_events`; sino.
+  - Detalhe `/shift-detail` `ShiftDetailView`, `ShiftStatusChip`, `AppButton.secondary`, confirmar pendente `POST /shifts/:id/confirm`, `ShiftService.confirm`; `Trocar`, `Ponto`; `_protected`; **não há regra de 48 h**; `ShiftDetailFactory.previewShift` só fallback offline de UI sem sessão produtiva; `_protected` bloqueia em app real.
+  - Ponto `/attendance` `AttendanceView`, `AttendanceClock`, `AttendanceService`, `GET /attendance/today`, `POST /attendance/clock` `entry/break/exit`, relógio servidor, `CucoToast`.
+  - Trocas `/swaps` `SwapsView`, `SwapCard`, `showSwapRequestSheet`, `SwapService`, `GET/POST /swaps`, `DELETE /swaps/:id`, `Ativas/Histórico`, cancelar só próprias `awaiting`, `SwapStatus`, `CucoToast`, `StateView`.
+  - Perfil `ProfileView`, `ProfileIdentity(roleLabel:'Colaborador')`, `SettingsCard`, `PreferenceService`, `PATCH /me/preferences`, `Sair da conta`, `showCucoSignOutSheet`, `Sair`, `POST /auth/logout`, navega login mesmo se servidor falhar; `ProfileFactory` usa `session.user`; `user-1`/Ana fallback só `ProfileFactory.currentUser` não usado em produção; `Colaboradora` não é rótulo atual (cargo servidor pode ser `Colaboradora`, `ProfileView` usa `Colaborador`).
+- **Administrador `/admin`** `AdminArea` + `_protectedAdmin` exige `appSession` + `user.role == 'admin'`; nome/e-mail/cliente não promovem; `_labels` `Início/Funcionários/Trocas/Perfil`; `IndexedStack`; `NotificationBell`; `NotificationsFactory.make()` abre `NotificationsView`; `AdminEmployeesViewModel`.
+  - Home admin `AdminDashboard`, `AppScaffold` title `CUCO`, `Olá, {nome}` + `ShiftFormatter.fullDayLabel`, `admin_summary_hero` dark `NextShiftHero`-style, `CucoWordmark`, `_AdminSummaryHero`, `_AdminQuickActions` `Funcionários/Trocas/Perfil`, `_AdminStatStrip` `Funcionários/Escalas confirmadas/Horas no mês/Solicitações de troca`, `Próximas escalas da equipe`, `ShiftTimelineTile`, `take(3)`, `StateView`, `_viewModel.upcomingShifts`, `ShiftPresentation.toViewData`, `_select`, `onOpenEmployees/onOpenSwaps/onOpenProfile/onOpenShifts`. **Resumo calculado no app**, sem endpoint `/admin/dashboard`, sem dado inventado; `dashboard_loading`, `dashboard_partial`, `Resumo parcial.`, `Sem próximo turno` não aparece admin; `admin_dashboard` não lista funcionários; `admin_stat_strip`.
+  - Funcionários `AdminEmployeesView`, `AdminEmployeeDetail`, `AdminService`, `GET /admin/employees`, `GET /admin/employees/:id`, só `role == collaborator`, admin `user-3` excluído, `_employees`, `_employeeDetails`, `_dashboard`, `_swaps`, `_dashboardPartial`, `_loadDashboard`; lista `ListView.builder`, `Card`, `InkWell`, `AppRadius.lgAll`, `AppSpacing.md`, `AppAvatar`, `Gap.sm`, `StateView`, `admin_summary...`, `employee_list`, `employee_detail`, `admin_back_to_list`, `Voltar à lista`, `Flexible`, sem `SizedBox(height:280)`, `ShiftListCard`, `ShiftPresentation`, `SwapCard`, `AdminSwapStatus`, `Ponto`, `Entrada/Pausa/Saída/Trabalhado/Local`, `Sem ponto.`, `Sem escalas.`, `Sem trocas.`, `Horas no mês`, `ShiftFormatter.hours`, `Cargo`.
+  - **Não há UI admin de criar/editar/excluir escalas nem `PATCH /admin/*`; não há admin `Escalas` como aba; não há ponto admin de registrar;** `AdminEmployeeDetail` read-only; `AdminService` só list/employee.
+  - Trocas admin `AdminSwapsView`, `SwapCard`, `AdminSwapStatus`, read-only, sem FAB/solicitar/cancelar, `awaiting/accepted/rejected`, `Aguardando/Aceita`, unknown `_ => status`, `SwapStatus`, `SwapCard.onCancel` null; `_viewModel.swaps`; `StateView`.
+  - Notificações admin usa `NotificationService`, `NotificationSnapshot`, `NoticeData`, `admin_notifications`, `_unreadCount`, `notificationsLoader`, `unreadCountLoader`, `NotificationsFactory`, `NotificationsViewModel`, `Marcar lidas`; sem sheet `admin_notifications_panel`.
+  - Perfil admin `AdminProfileView`, `ProfileIdentity(roleLabel:'Administrador')`, `AppButton.secondary`, `SettingsCard`, `PreferenceService`, `/me/preferences`, `admin_sign_out`, `Sair da conta`, `showCucoSignOutSheet`, `onSignOut`, `_coordinator.goToLogin`, token `widget.session.token`, **mesmo `showCucoSignOutSheet`**, mesma posição/estilo; `admin_profile`; sem `isLoading`.
+- **Permissões**: servidor MockServer recheca `role`; `_protected` colaborador + `_protectedAdmin`; `POST/PATCH/DELETE` escalas só próprias; `DELETE /swaps` só próprias + `forbidden`; admin `forbidden` + `not_found`; nenhuma permissão nova. `cargo`/`Colaboradora`/`Colaborador`/`Administrador` ≠ `role`.
 
-- [Arquitetura](#arquitetura)
-- [Estrutura de pastas](#estrutura-de-pastas)
-- [Como rodar](#como-rodar)
-  - [1. MockServer](#1-mockserver)
-  - [2. Sample App do Design System](#2-sample-app-do-design-system)
-  - [3. App principal](#3-app-principal)
-- [Credenciais de teste](#credenciais-de-teste)
-- [Validação](#validação)
-- [Documentação](#documentação)
-- [Checklist de entrega](#checklist-de-entrega)
+## Tecnologias
 
----
+Flutter 3.47.3 CI / Dart `^3.13.1`, Material 3, `http`, `flutter_secure_storage`, `shared_preferences`, `cupertino_icons`, `flutter_lints`, `flutter_test`, `integration_test`, pacote local `cuco_design_system`, MockServer `node:http` **sem dependências externas**, `node:test`, CI `.github/workflows/flutter.yml`. Sem Playwright, `bandit`, `pip-audit`, `npm audit`, `mypy`, `ruff`, `mockito`, `provider`, `riverpod`, `bloc`, `get_it`, `intl`, `freezed`, external fonts. Português do Brasil UI. Responder docs PT-BR.
 
-## Arquitetura
+## Arquitetura MVVM
 
-**MVVM com injeção de dependências via construtor**, sem pacotes externos de gerenciamento de estado:
+`View` (`*_view.dart`) renderiza + eventos; `ViewModel` `ChangeNotifier` estado + validação + ações; `Model` `lib/data/models` imutável `final`, `fromJson/toJson`, `copyWith` onde existe; `Service` `lib/data/services` HTTP + parse + `ApiException`, interfaces `abstract interface class`; `ApiClient` JSON/timeout 10s/Bearer/`onUnauthorized`/`ApiException`, `_publicAuthPaths`, `_request`, `dispose`, `withToken`, `network_error`, `invalid_json`, `_uri`, `_headers`; `Coordinator` navegação `AppNavigator.key`, `pushNamed`, `pushNamedAndRemoveUntil`, `pop`, `activeTab`, `notifyListeners`, `goToLogin`, `open...`, sem regra negócio; `Factory` `abstract final class`, `make`, DI; app-specific `AppSession`, `appSession`, `sessionNotice`, `SessionManager`, `SessionStorage`, `SecureSessionStorage`, `InMemorySessionStorage`, `PreferencesStorage`, `SharedPreferencesStorage`, `InMemoryPreferencesStorage`, `SessionBootstrap`; `CucoApp`.
 
-| Camada | Responsabilidade |
-|---|---|
-| `View` (`*_view.dart`) | Renderiza o estado da ViewModel usando componentes do Design System e encaminha eventos |
-| `ViewModel` (`*_view_model.dart`) | `ChangeNotifier` com estado (`isLoading`, `errorMessage`, dados), validações e ações |
-| `Model` (`lib/data/models/`) | DTOs imutáveis com `fromJson`/`toJson` fiéis ao contrato da API |
-| `Service` (`lib/data/services/`) | Comunicação HTTP com o MockServer e mapeamento de status codes |
-| `Coordinator` | Navegação entre cenas, fora da View |
-| `Factory` | Monta a cena com suas dependências injetadas |
+Camadas adicionais: `lib/core`, `lib/shared`, `lib/scenes`, `lib/data`, `mock_server`, `packages/design_system`. `ShiftPresentation.toViewData` `ShiftViewData`. `ShiftFormatter`. `AdminDashboardSummary`. `AdminEmployee`. `PreferencesData`. `AuthResponse`. `User`. `NoticeData`. `NotificationSnapshot`. `SwapData`. `AttendanceData`. `ShiftPage`. `ShiftSummary`. `ShiftStatus`. `ShiftFilter`. `ShiftViewData`. `ShiftPresentation`. `AppNavigationBar`. `MainShell`. `AdminArea`. `_protected`. `_protectedAdmin`. `app_events`. `app_navigator`. `session_manager`. `shift_formatter`. `shift_presentation`. `main_tab_coordinator`.
 
-O fluxo completo e os diagramas estão em [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md).
+Serviços reais: `AuthService`/`HttpAuthService`, `ShiftService`/`HttpShiftService`, `AdminService`/`HttpAdminService`, `AttendanceService`, `NotificationService`, `PasswordRecoveryService`, `PreferenceService`, `SwapService`, `SessionStorage`, `PreferencesStorage`. `ShiftService.create/update/confirm/remove`, `HttpShiftService`, `SwapService`, `PreferenceService` existem mesmo quando não há UI/botão. Nenhuma regra negócio em View.
 
-### Cenas
+Factories reais: `SplashFactory`, `LoginFactory`, `ServerLoginFactory`, `ForgotPasswordFactory`, `HomeFactory`, `ShiftsFactory`, `CalendarFactory`, `NotificationsFactory`, `ShiftDetailFactory`, `AttendanceFactory`, `SwapsFactory`, `ProfileFactory`. **AdminArea não tem AdminFactory**; é construído diretamente em rota `/admin`. `ProfileFactory.currentUser`; `UserPreview.fake` offline; `ShiftDetailFactory.previewShift`; `DefaultServerLogin`; `preview-token`; `mock-jwt-user-N`. Coordinators `DefaultSplashCoordinator`, `DefaultLoginCoordinator`, `DefaultForgotPasswordCoordinator`, `DefaultHomeCoordinator`, `DefaultShiftsCoordinator`, `DefaultCalendarCoordinator`, `DefaultNotificationsCoordinator`, `DefaultShiftDetailCoordinator`, `DefaultAttendanceCoordinator`, `DefaultSwapsCoordinator`, `DefaultProfileCoordinator`, `ProfileCoordinator`, `MainTabCoordinator`. Detalhes `docs/04-arquitetura-mvvm.md`.
 
-| Cena | Arquivos | O que faz |
-|---|---|---|
-| Splash | `lib/scenes/splash/` | **Logo oficial completa** flutuando + progresso; com sessão, abre o Início |
-| Login | `lib/scenes/login/` | **Logo oficial completa**, campos com rótulo, bloqueio após 5 tentativas |
-| Recuperar senha | `lib/scenes/forgot_password/` | Envio real de link + tela "Verifique seu e-mail" com reenvio em 45 s |
-| Início | `lib/scenes/home/` | Próximo turno, atalhos, stat bar, sino real e 4 abas em casca persistente |
-| Calendário | `lib/scenes/calendar/` | Visão mensal com marcadores vindos da API; toque abre o detalhe |
-| Escalas | `lib/scenes/shifts/` | Lista da API com filtros aplicados e agrupamento por semana |
-| Notificações | `lib/scenes/notifications/` | Avisos da API, "marcar lidas" sincronizado com o sino |
-| Detalhe | `lib/scenes/shift_detail/` | Ticket do turno, confirmação real, Trocar e Ponto |
-| Ponto | `lib/scenes/attendance/` | Entrada, pausa e saída registradas no servidor |
-| Trocas | `lib/scenes/swaps/` | Consulta, solicitação e cancelamento reais em folha inferior |
-| Perfil | `lib/scenes/profile/` | Preferências persistidas no servidor e saída confirmada |
+Fluxo: usuário → View evento → ViewModel valida/`notifyListeners` → Service → `ApiClient` → MockServer → JSON → Model → ViewModel → View; erro `ApiException` → `errorMessage`/`StateView`; navegação VM→Coordinator→AppNavigator; temas `AppTheme`. Admin usa `PreferenceService` diretamente na View admin para `SettingsCard`, como perfil colaborador usa `PreferenceService` na VM `ProfileViewModel`; **exceção documentada**.
 
----
-
-## Estrutura de pastas
+## Estrutura
 
 ```
-.
-├── AGENTS.md                    # diretrizes de engenharia
-├── docs/
-│   ├── 01-tema-e-prototipo.md
-│   ├── 02-design-system.md
-│   ├── 03-api-contracts.md
-│   ├── 04-arquitetura-mvvm.md
-│   ├── ANALISE-ECC-PROTOTIPO.md
-│   ├── DESIGN-SYSTEM.md
-│   ├── PADROES-PROJETO.md
-│   ├── WIREFRAMES.md
-│   ├── wireframes.html
-│   └── wireframes-v6.html
-├── .opencode/
-│   ├── agents/                  # tech-lead, design-system-dev, flutter-mvvm-dev, qa-reviewer, tech-writer
-│   └── skills/                  # phased-delivery, flutter-design-system, flutter-mvvm-architecture, api-and-mock-server, perfect-docs
+cuco_mobile/
+├── AGENTS.md
+├── README.md
+├── pubspec.yaml
+├── analysis_options.yaml
 ├── lib/
 │   ├── main.dart
-│   ├── core/config/             # base URL via --dart-define
-│   ├── core/network/            # ApiClient + ApiException
-│   ├── data/models/             # User, AuthResponse, Shift, ShiftPage, ShiftSummary
-│   ├── data/services/           # AuthService, ShiftService
-│   ├── scenes/                  # splash, login, home, shift_detail, profile (MVVM)
-│   └── shared/                  # sessão, navigator, formatadores
-├── test/                        # ViewModels, models, services e testes de widget
-├── mock_server/                 # servidor Node sem dependências
-└── packages/design_system/
-│   ├── assets/brand/            # arte oficial CUCO (logo, wordmark e pássaro)
-│   ├── lib/src/tokens/          # cores, tipografia, espaçamento, raios, durações
-│   ├── lib/src/theme/           # AppTheme + AppSemanticColors
-│   ├── lib/src/components/      # componentes base + componentes CUCO
-│   ├── test/                    # testes de widget
-│   └── example/                 # Sample App (galeria interativa)
+│   ├── core/{config,network,bootstrap}
+│   ├── data/{models,services}
+│   ├── scenes/{splash,login,forgot_password,home,calendar,shifts,shift_detail,attendance,swaps,notifications,profile,admin}
+│   └── shared/
+├── test/{core,models,scenes,services,shared,viewmodels} + fakes.dart + fakes_prototype.dart
+├── integration_test/app_test.dart
+├── mock_server/{server.js,package.json,README.md,test}
+├── packages/design_system/
+│   ├── lib/cuco_design_system.dart
+│   ├── lib/carteira_design_system.dart # alias legado
+│   ├── lib/src/{tokens,theme,components}
+│   ├── assets/brand
+│   ├── test
+│   └── example
+├── docs/
+└── .opencode/{agents,skills}
 ```
 
----
+## Design System
 
-## Como rodar
+`packages/design_system`, `cuco_design_system`, `package:cuco_design_system/cuco_design_system.dart`, `path: packages/design_system`. Barrel exports all public tokens/theme/components. `carteira_design_system.dart` legacy alias `export 'cuco_design_system.dart';`. No second DS. Tokens `AppColors`, `AppColorPalette`, `AppSemanticColors`, `AppSpacing`, `AppRadius`, `AppTypography`, `AppDurations`, `AppShadow`, `AppTheme`, `AppTypography.tabularFigures`. App `_AdminSummaryHero`, `_AdminQuickActions`, `_AdminStatStrip`, `AppNavigationBar`, scene-specific `Card`/`InkWell` etc are app code, not exported DS. Reuse `AppScaffold`, `AppButton`, `AppButton.secondary`, `AppButton.text`, `AppTextField`, `PasswordField`, `AppAvatar`, `ProfileIdentity`, `SettingsCard`, `Gap`, `SectionHeader`, `StateView`, `SkeletonView`, `CucoToast`, `NextShiftHero`, `ShiftTimelineTile`, `ShiftListCard`, `ShiftFilterBar`, `ShiftStatusChip`, `ShiftViewData`, `ShiftSummaryCard`, `ShiftCard`, `ShiftCalendar`, `StatStrip`, `QuickActions`, `NotificationBell`, `NotificationTile`, `SwapCard`, `SwapRequestSheet`, `showSwapRequestSheet`, `AttendanceClock`, `showCucoConfirmSheet`, `showCucoSignOutSheet`, `CucoLogoImage`, `CucoLogo`, `CucoLockup`, `CucoLockupFloat`, `CucoWordmark`, `CucoMarkImage`, `CucoMarkPainter`, `CucoSplash`, `CucoFlyingBird`, `AuthBackdrop`, `AuthHeadline`, `AppEntrance`, legacy `MoneyText/CategoryBar/BalanceCard/TransactionTile`, `AppButtonLikeCancel`. No invented components. Docs `docs/DESIGN-SYSTEM.md`, `docs/02-design-system.md`. Gallery `packages/design_system/example`.
 
-### 1. MockServer
+## Pré-requisitos
 
-Requer Node.js 18+ (testado com Node 22). **Sem `npm install`** — não há dependências externas.
+- Flutter SDK stable `3.47.3` (CI), Dart `>=3.13.1`, `flutter pub get`.
+- Node.js `>=18` (`mock_server/package.json`; docs antigas citam Node 22 testado, CI app não roda MockServer; no `npm install`, no dependências).
+- Chrome/web-server, Android/iOS/desktop conforme targets; plataformas geradas. No push real backend. HTTP local `usesCleartextTraffic`.
+- PowerShell examples no README/MockServer.
+
+## Instalação
 
 ```sh
-cd mock_server
-npm start
-```
-
-Saída esperada:
-
-```
-CUCO MockServer rodando em http://localhost:3000
-Delay simulado: 300ms
-Login: ana@cuco.com.br / cuco123
-```
-
-Health check: `http://localhost:3000/health`.
-
-### 2. Sample App do Design System
-
-```sh
-cd packages/design_system/example
+cd cuco_mobile
 flutter pub get
-flutter run
+cd mock_server && npm start   # não precisa npm install
+cd ../packages/design_system && flutter pub get # opcional para galeria/teste isolado
 ```
 
-A galeria exibe: Tokens, Botões, Campos, Listas, Estados, Marca (logo + cuco voando), Escalas e **Reforma** (próximo turno, stat strip, timeline e backdrop de login), com alternância de tema claro/escuro.
+## Configuração
 
-### 3. App principal
+`AppConfig.baseUrl`, `String.fromEnvironment('API_BASE_URL')`, `AppConfig.requestTimeout=10s`, `appName=CUCO`.
+Defaults `AppConfig.baseUrlFor`: web/desktop/iOS localhost `http://localhost:3000/api/v1`; Android `http://10.0.2.2:3000/api/v1`; override `--dart-define=API_BASE_URL=...`; device físico IP LAN; `PORT`/`DELAY_MS` MockServer. **Não colocar secrets**; `mock-jwt-user-N`/`cuco123` só MockServer demo, não produção. Nenhum `.env` exigido. `MaterialApp` `AppTheme.light`, `darkTheme: AppTheme.dark()`, **`ThemeMode.light` forçado**, `debugShowCheckedModeBanner=false`. Dark existe no DS/testes, app não força `ThemeMode.system`. Push `main` protegido/PR CI verde, conventional commits `feat/fix/refactor/test/chore/docs`; **nesta tarefa sem push**; não apagar sem autorização. `Slice B` não autorizada.
 
-```sh
-flutter pub get
-flutter run
-```
+## Execução
 
-O padrão é escolhido automaticamente pela plataforma (`AppConfig.baseUrl`):
-
-- **Web:** `http://localhost:3000/api/v1`
-- **Desktop (Windows/Linux/macOS):** `http://localhost:3000/api/v1`
-- **Emulador Android:** `http://10.0.2.2:3000/api/v1`
-- **iOS simulator:** `http://localhost:3000/api/v1`
-- **Dispositivo físico/android ou outra máquina:** use o IP da máquina na rede via `--dart-define=API_BASE_URL=...`
-
-No Android, `android/app/src/main/AndroidManifest.xml` declara `INTERNET` e `usesCleartextTraffic="true"` para permitir HTTP local no emulador.
-
-Para Web, se quiser explicitar:
+App:
 
 ```sh
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+flutter run -d <id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
+flutter run -d web-server --web-port=8080 --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
 
-> O MockServer **precisa estar rodando** (`cd mock_server && npm start`). Se ele estiver parado, o login falha com `net::ERR_CONNECTION_TIMED_OUT` no navegador ou `network_error` no app.
+MockServer: `cd mock_server && npm start` ou `node server.js`; `PORT=4000`, `DELAY_MS=0`; health `http://localhost:3000/health`; `/api/v1`. Em ambientes onde `-d chrome` falha `AppConnectionException`, usar `-d web-server` + Chrome. **Não afirmar validação pixel-perfect** sem inspeção real; `git diff --check`, testes não substituem screenshot. `Shell.NotFoundError` em `npm start` não significa MockServer down; use `node server.js`. (PowerShell `npm start --package-lock=false` só quando aplicável; não alterar lock.)
 
-> Antes: o padrão era sempre `10.0.2.2`, que é inalcançável no navegador — era essa a causa do `ERR_CONNECTION_TIMED_OUT`. Agora o Web usa `localhost`.
+## Perfis de acesso
 
-**Fluxo de demonstração (v4):** splash (logo completa flutuando) → login → Início (atalhos) → Calendário → Minhas escalas → Notificações → Detalhe → Ponto / Trocar → Trocas → Perfil → sair com confirmação.
+MockServer users in-memory: `user-1 Ana Ribeiro ana@cuco.com.br collaborator Colaboradora mock-jwt-user-1`, `user-2 Gabriel Silveira gabriel@cuco.com.br collaborator Colaborador mock-jwt-user-2`, `user-3 Marcos Moraes marcos@cuco.com.br admin Administrador mock-jwt-user-3`, senha `cuco123`. Login roteia `role=='admin'` `/admin`, else `/main`. `user-3` não colaborador/listado. **Mesma identidade visual** (`AppTheme`, `AppScaffold`, `AppNavigationBar`, `AppButton`, `Card`, `ShiftTimelineTile`, `SwapCard`, `NotificationTile`, `ProfileIdentity`, `SettingsCard`, `showCucoSignOutSheet`, `StateView`, `AppSpacing`, `AppRadius`, `AppTypography`, `AppColors`, `CucoWordmark`, `AppEntrance`, `Gap`), dados/funcionalidades diferentes; admin não ganha collaborator functions. `AppNavigationBar` admin labels `Início/Funcionários/Trocas/Perfil`; collaborator `Início/Escalas/Trocas/Perfil`. `showCollaborator` **não existe**; `ShiftViewData.collaboratorName` populado mas `ShiftTimelineTile` não mostra nome; `admin_dashboard` não lista funcionários; conflito com pedido de colaboradores resolvido preservando teste/regra existente. `admin_dashboard` `_AdminStatStrip` tem **4** métricas; `StatStrip` DS tem 3. `Funcionários` admin (funcionários), `Escalas` collaborator. `AdminArea` não usa `_protected` para admin; `_protectedAdmin`.
 
----
+Perfis compartilham `AppSession`, `session.user`, `SessionManager`, `showCucoSignOutSheet`, `PreferenceService`; `Gabriel`/`Ana` dados dinâmicos seed próprios; Gabriel não `if`. `Colaborador` perfil; `Colaboradora` server `cargo` Ana; `Administrador`. `role=collaborator` vs `role=admin`; `manager` não admin. `Sair da conta`, não `Sair`/`Confirmar` no botão principal (`Sair` confirma sheet); `Profile` signOut `POST auth/logout`, admin `onSignOut`; preferências admin `SettingsCard`. `Notificações` `Marcar lidas`, não `Marcar como lida`. `Ponto`. `Registrar saída`. `Voltar à lista`.
 
-## Credenciais de teste
+## Testes
 
-| E-mail | Senha |
-|---|---|
-| `ana@cuco.com.br` | `cuco123` |
-
-Token Bearer (para chamadas manuais): `mock-jwt-user-1`.
-
----
-
-## Validação
-
-Rode antes de abrir o PR:
-
-```sh
-# App
-flutter analyze
-flutter test
-
-# Design System
-cd packages/design_system && flutter analyze && flutter test
-
-# Sample App
-cd packages/design_system/example && flutter analyze
-```
-
-Estado atual: **`flutter analyze` sem issues** e **95 testes do app + 56 testes do Design System passando**, mais **1 E2E** (`integration_test/app_test.dart`). Cobertura: splash, viewport pequeno (320×480), constraint 1×1, arte da marca, sublinhado em fundo navy, casca de abas persistente (barra estática), serviços HTTP do protótipo, ViewModels com dados reais, persistência de sessão, expiração por 401 e estados v6. Token JWT fica **somente** no `flutter_secure_storage`; `shared_preferences` guarda apenas o último e-mail. Animações de entrada (`AppEntrance`) respeitam `reduzir animações`; a nav bar nunca anima.
-
-### Teste E2E (fluxo crítico)
-
-```sh
-cd mock_server && npm start
-flutter test integration_test/app_test.dart -d flutter-tester \
-  --dart-define=API_BASE_URL=http://localhost:3000/api/v1
-```
-
-O E2E usa storages em memória (injeção em `main()`) e o MockServer real: Login → Home → Registrar ponto. Web e desktop exigem recursos de plataforma não disponíveis neste ambiente; `flutter-tester` é o alvo suportado.
-
-### Teste manual da persistência de sessão (professor)
-
-O E2E **não** exercita o plugin `flutter_secure_storage` (usa storages em memória). Para validar o plugin de verdade, faça o passo a passo abaixo.
-
-**Preparação (uma vez):**
-
-```sh
-cd mock_server && npm start          # deixe esta janela aberta
-```
-
-**Chrome (Web):**
-
-1. Na raiz do projeto:
-   ```sh
-   flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
-   ```
-2. Entre com `ana@cuco.com.br` / `cuco123`. Confirme que a Home abre.
-3. Pressione **F5** (ou Ctrl+R). Resultado esperado: a app abre **direto na Home**, sem splash e sem pedir login.
-4. Abra DevTools (F12) → **Application → Storage → Local Storage → http://localhost:8080**. O token fica em uma chave `flutter.SecureStorage...` cifrada. **Não** deve existir nenhuma chave com o JWT em claro (nem em `shared_preferences`/`Local Storage`).
-5. No app, va em **Perfil → Sair da conta → Confirmar**. Pressione **F5**. Resultado esperado: tela de login.
-6. (Opcional) Para simular token expirado: altere `mock_server/server.js` temporariamente para devolver 401 em `GET /me`, reinicie o servidor e dê F5. Resultado esperado: login com o aviso **"Sessão expirada, faça login novamente."**
-
-**Emulador Android:**
-
-1. Inicie um emulador e confirme com `adb devices`.
-2. Descubra o ID (`adb devices`) e rode:
-   ```sh
-   flutter run -d <id> --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
-   ```
-3. Entre com as mesmas credenciais.
-4. Force o encerramento e reabra:
-   ```sh
-   adb shell am force-stop com.example.carteira_digital
-   adb shell monkey -p com.example.carteira_digital -c android.intent.category.LAUNCHER 1
-   ```
-   Resultado esperado: Home direto, sem login.
-5. No Perfil, saia da conta, force o encerramento novamente e reabra: deve aparecer o login.
-6. Para inspecionar o storage seguro (Android 11+ com depuração):
-   ```sh
-   adb shell run-as com.example.carteira_digital ls -R files | grep -i secure
-   ```
-   O arquivo existe e não contém o token em texto plano.
-
-**Bloqueio por 5 tentativas:** faça 5 logins com senha errada no MockServer; o 5º responde `423 too_many_attempts` e a tela mostra o aviso de bloqueio por 60 s.
-
-Ver [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) e [`docs/SPRINT-2-PLANO.md`](docs/SPRINT-2-PLANO.md).
-
-**Identidade v4:** a arte oficial da marca (pássaro + wordmark `cuco`) vem de `packages/design_system/assets/brand/` e aparece na splash e na entrada do app; nas telas internas, apenas o wordmark. A logo é sempre a mesma — as formas não são redesenhadas em `CustomPainter` e a tipografia não depende de fonte instalada. Paleta: navy `#0B1B3D` + laranja `#FF7A00`.
-
----
+`flutter analyze`, `flutter test`, `cd packages/design_system && flutter analyze && flutter test`, `cd mock_server && node --test`, `node --test` `npm start`, `git diff --check`, `flutter test integration_test/app_test.dart -d flutter-tester --dart-define=API_BASE_URL=http://localhost:3000/api/v1`, `flutter test packages/design_system`, sample `flutter analyze`. `flutter test -d chrome` não substitui integration `flutter-tester`. Current known state this task app **153**, DS **58**, Mock **19**; older README counts stale. TDD `test` RED→GREEN→REFACTOR, no remove tests. `test/fakes`, no `mockito`. `AppTheme.light`, `test_helpers.wrap`, `find.byKey`, `keys`. Coverage not gate. CI app+DS analyze/test only. Details `docs/PADROES-PROJETO.md`, `docs/TESTE-MANUAL.md`, `mock_server/README.md`, `AGENTS.md`, `.github/workflows/flutter.yml`.
 
 ## Documentação
 
-| Arquivo | Conteúdo |
-|---|---|
-| [`docs/01-tema-e-prototipo.md`](docs/01-tema-e-prototipo.md) | Tema CUCO, paleta, tipografia e wireframes de todas as telas |
-| [`docs/wireframes.html`](docs/wireframes.html) | **Wireframes v4** (14 telas, estados, marca e tokens) — abra no navegador |
-| [`docs/PLANO-MUDANCA-V4.md`](docs/PLANO-MUDANCA-V4.md) | Plano da mudança de identidade |
-| [`docs/02-design-system.md`](docs/02-design-system.md) | Tokens, tema e catálogo de componentes com props |
-| [`docs/03-api-contracts.md`](docs/03-api-contracts.md) | Todos os endpoints: headers, request, status codes e responses |
-| [`docs/04-arquitetura-mvvm.md`](docs/04-arquitetura-mvvm.md) | Camadas, injeção de dependências e diagramas Mermaid |
-| [`docs/05-direcao-visual.md`](docs/05-direcao-visual.md) | **Legado:** direção visual v3 (paleta antiga) — não usar como referência |
-| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | **Referência atual:** tokens, marca, componentes e acessibilidade |
-| [`docs/PADROES-PROJETO.md`](docs/PADROES-PROJETO.md) | **Referência atual:** MVVM, Factory/Coordinator, DI, testes, segurança e Git |
-| [`docs/WIREFRAMES.md`](docs/WIREFRAMES.md) | **Índice:** v4/v6, 22 telas e mapa tela → arquivo → status |
-| [`docs/wireframes-v6.html`](docs/wireframes-v6.html) | **Wireframes v6** (22 telas/estados, padrões de experiência) |
-| [`docs/ANALISE-ECC-PROTOTIPO.md`](docs/ANALISE-ECC-PROTOTIPO.md) | Análise ECC, auditoria do protótipo e plano do Sprint 1 |
-| [`docs/SPRINT-2-PLANO.md`](docs/SPRINT-2-PLANO.md) | Plano do Sprint 2: sessão persistida, E2E e estados v6 |
-| `.opencode/skills/frontend-design/SKILL.md` | Skill de design visual aplicada na reforma |
+- `AGENTS.md`
+- `docs/04-arquitetura-mvvm.md` MVVM real
+- `docs/PADROES-PROJETO.md` padrões + Git + testes + segurança
+- `docs/DESIGN-SYSTEM.md`, `docs/02-design-system.md`, `packages/design_system/README.md`, `packages/design_system/example`
+- `docs/03-api-contracts.md` + `mock_server/README.md` + `docs/propostas/ADMIN-MVP-CONTRATO.md` histórico/admin
+- `docs/TESTE-MANUAL.md`, `integration_test`, `docs/propostas/SPRINT-3-PLANO.md`
+- `docs/01-tema-e-prototipo.md`, `docs/05-direcao-visual.md` legado v3, `docs/PLANO-MUDANCA-V4.md`, `docs/SPRINT-2-PLANO.md`, `docs/ANALISE-ECC-PROTOTIPO.md`, `docs/WIREFRAMES.md`, `docs/wireframes*.html`, `docs/propostas` históricos; **não usar como referência atual**; `docs/DESIGN-SYSTEM.md` + `docs/04` + `docs/03` + `docs/PADROES` + este README são atuais. `.opencode/agents`, `.opencode/skills`. `docs/TESTE-MANUAL` snapshots podem ter contagens datadas; `docs/propostas/ADMIN-MVP-CONTRATO` antigo `no admin` não vale hoje. `docs/03` `/admin` atual. `docs/PADROES` não referencia `CONTRIBUTING.md` inexistente. `docs/05` paleta v3 não usar. `docs/02` `EmptyDivider` não existe. `docs/03` `/notifications/read` não `read-all`. `docs/TESTE-MANUAL` `PATCH /notifications/read`. `docs/03` `ShiftSummary totalHours/weekHours` não `horasNoMes`; admin `horasNoMes`. `docs/03` `Shift` `role` não; `Shift` `collaboratorId`. `docs/03` `AdminEmployee` `name/nome/email/role/cargo/dadosDemonstracao/escalas/schedules/horasNoMes/ponto/trocas`. `docs/DESIGN-SYSTEM` `showCucoConfirmSheet`/`showCucoSignOutSheet`. `docs/DESIGN-SYSTEM` `AppSemanticColors`. `docs/PADROES` security reflete `appSession` + secure storage, sem CSP/cookies falsos. `docs/PADROES` `AGENTS` `no contradiction`. `docs/PADROES` teste `docs/TESTE`. `docs/04` no ```` ``` ```` extra. `docs/PADROES` `Flutter 3.47.3`. `docs/03` `mock_server` no `package-lock`. `docs/03` `npm audit` no. `docs/PADROES` `no Playwright`. `docs/PADROES` `no CONTRIBUTING`. `docs/DESIGN-SYSTEM` `CucoLogo` legacy `CustomPainter`, `CucoLockup` `CucoLogoImage`, `CucoToast` não auto 4s, `AppTheme` `showDragHandle`, `Cuco...`. `docs/03` `admin` correction. `docs/PADROES` `AppNavigationBar` app-specific. `docs/PADROES` `_Admin*` app-specific. `docs/DESIGN-SYSTEM` `SettingsCard` no LGPD/ajuda. `docs/DESIGN-SYSTEM` `AttendanceClock` `locationLabel`,`breakLabel`. `docs/DESIGN-SYSTEM` `SwapCard` `onTap`. `docs/DESIGN-SYSTEM` `ShiftCalendar`. `docs/DESIGN-SYSTEM` `CucoLogoImage`. `docs/PADROES` `MainShell`. `docs/PADROES` `AppNavigator`. `docs/PADROES` `AppNavigationBar`. `docs/PADROES` `ShiftStatus` DS vs domain `ShiftStatus`. `docs/PADROES` `ShiftViewData`. `docs/PADROES` `AppTheme.dark` available. `docs/PADROES` `themeMode.light`. `docs/PADROES` `CSP` not claiming. `docs/PADROES` `MockServer` no contract change. `docs/PADROES` `npm test` no mock `test` script! Mock tests `node --test` `npm start`. `docs/PADROES` `test/unit` no. `docs/PADROES` `tests/e2e` no. `docs/PADROES` `CONTRIBUTING`. `docs/PADROES` `Dart snake_case`. `docs/PADROES` `camelCase Dart`. `docs/PADROES` `PT-BR domain`. `docs/PADROES` `commit`. `docs/PADROES` `no push`. `docs/PADROES` `no amend`. `docs/PADROES` `no indiscriminate git add`. `docs/PADROES` `git diff --cached`. `docs/PADROES` `conventional`. `docs/PADROES` `main`. `docs/PADROES` `CI`. `docs/PADROES` `80%`. `docs/PADROES` `no removing tests`. `docs/PADROES` `TDD`. `docs/PADROES` `docs`. `docs/PADROES` `MockServer`. `docs/PADROES` `seed`. `docs/PADROES` `historical`.
 
----
+## Final
 
-## Checklist de entrega
-
-- [x] Fase 1 — tema, protótipo, tokens, componentes, Sample App e contratos de API
-- [x] Fase 2 — MockServer funcional + telas MVVM (Login, Home, Detalhe, Perfil)
-- [x] Fase 3 — testes unitários e de widget, auditoria e documentação
-- [x] Reforma visual das 4 telas com `frontend-design`, mantendo MVVM e Design System
-- [x] `flutter analyze`: 0 erros e 0 warnings
-- [x] `flutter test`: 100% dos testes passando
-- [x] MockServer versionado no repositório
+Documentação atualizada contra código real; nenhum contrato alterado; sem push.

@@ -1,223 +1,98 @@
-# Design System — CUCO
+# Design System — CUCO (`cuco_design_system`)
 
-Documentação de referência do pacote `cuco_design_system`. Esta é a **fonte da verdade** para tokens, tema, componentes e regras de marca usadas pelo app e pela galeria.
+**Referência atual.** Pacote local `packages/design_system`, nome `cuco_design_system`, `path: packages/design_system`, **`package:cuco_design_system/cuco_design_system.dart`**. `lib/carteira_design_system.dart` é **alias legado** `export 'cuco_design_system.dart';`. Nenhum segundo Design System, sem `AppColors`/`AppTheme` duplicado no app. `docs/02-design-system.md` v4 + este doc + `packages/design_system/README.md`. `docs/05-direcao-visual.md` **legado v3**, `docs/PLANO-MUDANCA-V4.md` histórico. `docs/PADROES-PROJETO.md`. `docs/TESTE...`.
 
-> ** pública:** `packages/design_system/` é um pacote Flutter local (`path: packages/design_system`), sem dependências externas além do próprio SDK. O app consome tudo pelo barrel `package:cuco_design_system/cuco_design_system.dart`.
+## Estrutura
 
----
-
-## 1. Princípios
-
-| Princípio | Como se aplica |
-|---|---|
-| **Semântica antes de decoração** | Cores de domínio passam por `context.semanticColors`; nunca por literais de cor. |
-| **Dados formatados na borda** | O design system recebe `String` já formatada (data, hora, status). Ele não conhece domínio. |
-| **Acessibilidade por padrão** | Contraste AA, alvos ≥ 44 dp, `Semantics` quando necessário e respeito a `MediaQuery.disableAnimationsOf`. |
-| **Imutabilidade** | Widgets recebem dados e devolvem nova árvore; ViewModels usam `copyWith`. |
-| **Arte única da marca** | Logo e wordmark vêm de PNGs oficiais. Não redesenhar com `CustomPainter` fora do legado. |
-
-```mermaid
-graph LR
-  A[Tokens] --> B[ThemeData / AppSemanticColors]
-  B --> C[Componentes base]
-  A --> C
-  C --> D[Componentes CUCO]
-  D --> E[Scenes MVVM do app]
-  E --> F[Galeria example/]
+```text
+packages/design_system/
+├── lib/cuco_design_system.dart          # barrel público
+├── lib/carteira_design_system.dart      # alias legado
+├── lib/src/tokens/   app_colors app_spacing app_radius app_typography app_durations app_shadows
+├── lib/src/theme/    app_theme app_semantic_colors
+├── lib/src/components/ ...              # 1 arquivo por componente
+├── assets/brand/                        # PNG oficiais
+├── test/ components + theme + test_helpers
+└── example/                             # galeria
 ```
 
----
+**Independente de domínio:** `Shift`, `AttendanceService`, `SwapService`, `MockServer`, `AdminEmployee`, `BuildContext`-em-VM não; ViewModel formata; `ShiftViewData`. `ShiftStatus` DS ≠ `ShiftStatus` domain. `AdminSwapStatus` app. `AppNavigationBar` **não** DS; app `lib/shared`. `_AdminSummaryHero`, `_AdminQuickActions`, `_AdminStatStrip`, `_AdminAction`, `_Metric...`, scene widgets app. `AdminDashboard` app. `AppScaffold` DS.
 
-## 2. Identidade de marca
+## Tokens
 
-### 2.1 Arte oficial
+### `AppColors` (`app_colors.dart`, `AppColorPalette`)
+Light `AppColors.light`, dark `AppColors.dark`. Campos `primary/onPrimary/primaryContainer/onPrimaryContainer`, `accent/onAccent/accentContainer/onAccentContainer`, `background/surface/surfaceVariant/onSurface/onSurfaceMuted/outline/outlineStrong`, `confirmed/pending/cancelled/warning/error/onError`; aliases `income/expense/transfer`. **Não usar `AppColors.light` em tema dark para novas telas; `Theme.of(context).colorScheme` + `context.semanticColors`.** Known `NextShiftHero`, `CucoToast`, `CucoLogo`, `AppTheme` internals, admin `_AdminSummaryHero` use `AppColors.light.primary`/`accent` (same hero language); app `AppNavigationBar` no longer `AppColors.light`; `AppNavigationBar` uses `theme` + `AppSemanticColors`.
 
-Os assets ficam em `packages/design_system/assets/brand/` e são declarados no `pubspec.yaml` do pacote. Referência: `CucoBrandAssets`.
+Light `#0B1B3D`, `#FFFFFF`, `#E8EEFB`, `#0B1B3D`, `#FF7A00`, `#0B1B3D`, `#FFF1E6`, `#8A4306`, `#F4F6FA`, `#FFFFFF`, `#EEF1F6`, `#141B2E`, `#5B6475`, `#DCE1E8`, `#B8C1CF`, `#1F7A52`, `#FF7A00`, `#B42E2E`, `#8A4306`, `#B42E2E`, `#FFFFFF`.
+Dark `#8FA8E6`, `#0B1B3D`, `#16264D`, `#DCE6FF`, `#FF9A3D`, `#0B1B3D`, `#4A2A0D`, `#FFD8B0`, `#0F1421`, `#171E2E`, `#222B3E`, `#EFF2F8`, `#A4AEC0`, `#37425A`, `#5A6780`, `#6DD0A2`, `#FFA451`, `#E88383`, `#FFB877`, `#E88383`, `#2A0F0B`. `primary` in `NextShiftHero` uses `AppColors.light.primary` light navy; app forces `ThemeMode.light`; `darkTheme` available for DS/gallery. `onAccent` navy.
 
-| Asset | Uso | Variantes |
-|---|---|---|
-| `cuco_logo_on_dark.png` | Lockup completo sobre navy | fundo escuro |
-| `cuco_logo_on_light.png` | Lockup completo sobre superfícies claras | fundo claro |
-| `cuco_wordmark_on_dark.png` / `cuco_wordmark_on_light.png` | Nome sozinho, espaços compactos | escuro / claro |
-| `cuco_mark_on_dark.png` / `cuco_mark_on_light.png` | Pássaro sozinho, ícones | escuro / claro |
+### `AppSemanticColors` (`app_semantic_colors.dart`)
+`ThemeExtension`, `AppSemanticColors.fromPalette`, `confirmed`, `pending`, `cancelled`, `warning`, `muted`, aliases `income/expense/transfer`, `copyWith`, `lerp`, `SemanticColorsContext.semanticColors`, **assert `AppTheme.light()/dark()`**. `pending` = orange not separate `pending` label color. `context.semanticColors` **colors only**, not text styles. Use `Theme.of(context).textTheme`. App `AppNavigationBar` fallback `Theme.extension<AppSemanticColors>()?.muted ?? onSurfaceVariant`, no crash; standalone `AdminEmployeeDetail` tests wrapped `AppTheme.light`.
+
+### `AppSpacing` (`app_spacing.dart`, 4pt grid)
+`xxs2`, `xs4`, `sm8`, `md12`, `lg16`, `xl24`, `xxl32`, `xxxl48`, `screen16`. No new spacing. Known `_AdminSummaryHero`, `_AdminQuickActions`, `_AdminStatStrip`, `QuickActions height68`, `NextShiftHero`, `CucoToast`, `ShiftTimelineTile`, `AppNavigationBar`, `Cuco...`, app `SizedBox` exceptions not DS tokens. `AppSpacing.xxl*2` nav. `Gap`.
+
+### `AppRadius` (`app_radius.dart`)
+`sm6`, `md10`, `lg16`, `xl28`, `pill999`; `smAll/mdAll/lgAll/xlAll/pillAll`. `CardTheme` `lgAll`, buttons `mdAll`, FAB `lgAll`, sheet `AppRadius.xl` top28, `Shift...`, `_AdminSummaryHero` `xlAll`, `InkWell`, `Divider`. `AppTheme.bottomSheetTheme` `top lg`. `showCucoConfirmSheet` `Radius.circular(28)`, `AppRadius.mdAll`. `CucoToast` `mdAll`. `AppNavigationBar`. No hardcoded radius in new DS.
+
+### `AppTypography` (`app_typography.dart`)
+Platform font, no external fonts. `TextTheme` `displayLarge 40/700 h1.1 -0.5`, `headlineMedium 26/700 h1.2`, `titleLarge22/600 h1.25`, `titleMedium16/600 h1.3`, `titleSmall14/600 h1.3`, `bodyLarge16/400 h1.45`, `bodyMedium14`, `bodySmall13 h1.4`, `labelLarge15/600 h1.2`, `labelSmall11/600 h1.2 ls0.8`, `tabularFigures` `FontFeature.tabularFigures()`. App `AppTheme` applies `AppTypography.textTheme.apply(bodyColor/displayColor)`. `AppBarTheme.titleLarge`, `labelSmall`, `bodySmall`, `bodyMedium`, `titleSmall`, `headlineMedium`. Use `Theme.of(context).textTheme`, `AppTypography` for components. **No invented 21/22/14 sizes; removed `fontSize:21` `ProfileIdentity`; admin title `headlineMedium`; `_AdminSummaryHero` uses real AppTypography; `AppNavigationBar` `labelSmall`; known exceptions `QuickActions fontSize11`, `NextShiftHero CucoWordmark fontSize13`, `CucoWordmark`, `CucoLogo`, `CucoToast`, `CucoSplash`, `AppTheme` `navigationBar fontSize12`, not new.** `AppTypography.labelSmall` not `TextStyle` solto. `docs/02` says `CucoWordmark`.
+
+### `AppDurations`, `AppShadow`
+`AppDurations.fast120`, `normal220`, `slow400`; `AppShadow.soft` navy `Color(0x1A0B1B3D) blur18 offset(0,6)`, one elevated surface. `AppTheme` `InkSparkle`, `AppEntrance`. `CucoToast` own shadow, `Cuco...`.
+
+## `AppTheme`
+`AppTheme.light()`, `AppTheme.dark()`, Material3, `ColorScheme`, `AppTypography`, `AppSemanticColors`, `scaffoldBackgroundColor`, `canvasColor`, `dividerColor`, `AppBar`, `Card`, `Input`, `FilledButton`, `OutlinedButton`, `TextButton`, `FAB`, `SnackBar`, `ListTile`, `Switch`, `Dialog`, `BottomSheet`, `NavigationBar`, `divider`. **App `CucoApp` `theme AppTheme.light`, `darkTheme AppTheme.dark`, `themeMode ThemeMode.light`.** Gallery can toggle. `context.semanticColors`. `AppScaffold`.
 
 ```dart
-// Lockup completo (splash e entrada do app)
-const CucoLogoImage(width: 260, onDark: true)
-
-// Nome somente (telas internas)
-const CucoWordmark(fontSize: 13, onDark: true)
-
-// Pássaro somente
-const CucoMarkImage(height: 40, onDark: true)
+MaterialApp(theme: AppTheme.light(), darkTheme: AppTheme.dark(), themeMode: ThemeMode.light, home: ...);
 ```
 
-Regras de uso:
+`CucoApp` uses `navigatorKey`, `routes`, `initialRoute`, `debugShowCheckedModeBanner=false`. `appSession`. `docs/04`.
 
-- Manter a proporção original (lockup `4,376:1`, wordmark `3,4826:1`, pássaro `1,5087:1`).
-- Não repetir o nome CUCO em texto ao lado da logo.
-- `CucoLogo` e `CucoFlyingBird` são **LEGADO v3**, mantidos apenas para os testes da aula e a galeria.
+## Componentes DS reais
 
-### 2.2 Paleta
+Barrel `cuco_design_system.dart`. Names verified. Not invent `Admin*`, `_Admin*`, `AppNavigationBar`, `EmptyDivider`, `ConfirmSheet`, `AdminQuickActions`, `showCollaborator`.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `primary` | `#0B1B3D` | Logo, botões, texto principal |
-| `accent` | `#FF7A00` | Formas e destaques (texto sempre navy sobre ele) |
-| `warning` | `#8A4306` | Texto de atenção sobre branco |
-| `confirmed` | `#1F7A52` | Status confirmada |
-| `cancelled` | `#B42E2E` | Status cancelada |
-| `muted` | `#5B6475` | Texto auxiliar |
-| `background` | `#F4F6FA` | Fundo das telas |
-| `surface` | branco | Cards, sheets, nav bar |
-| `outline` / `outlineStrong` | `#DCE1E8` / `#B8C1CF` | Bordas |
+### Base / scaffold / feedback
+`AppScaffold`, `AppButton`, `AppButtonVariant`, `AppButton.secondary`, `AppButton.text`, `AppButtonLikeCancel`, `AppTextField`, `PasswordField`, `AppAvatar`, `ProfileIdentity`, `SettingsCard`, `Gap`, `SectionHeader`, `StateView.loading`, `StateView.empty`, `StateView.error`, `SkeletonView`, `CucoToast`, `AppEntrance`, `showCucoConfirmSheet`, `showCucoSignOutSheet`. `AppScaffold(title,body,actions,leading,bottom,padded,showAppBar,floatingActionButton)`, `AppButton(label,onPressed,variant,isLoading,icon,expanded,key)`, `AppTextField(label,controller,hint,errorText,prefixIcon,suffix)`, `PasswordField`, `ProfileIdentity(name,email,roleLabel,avatarKey,avatarSize)`, `SettingsCard(reminder,swapAlert,onReminderChanged,onSwapAlertChanged)`, `StateView`, `Gap.xxs...`. **No `EmptyDivider`.** `SettingsCard` only two switches; **no LGPD/ajuda**. `showCucoConfirmSheet` cancel `Cancelar`, `danger`, `showDragHandle:false`, own handle; `showCucoSignOutSheet` `Sair da conta?`, `Sair`, `Cancelar`, message, danger.
 
-Contraste verificado: principal ≈ 16:1, muted ≈ 6:1, confirmed ≈ 5,3:1, cancelled ≈ 6,2:1, navy sobre laranja ≈ 6,5:1 — todos acima de 4,5:1 (AA).
+### Marca
+`CucoLogoImage`, `CucoLogo`, `CucoMarkPainter`, `CucoLockup`, `CucoLockupFloat`, `CucoWordmark`, `CucoMarkImage`, `CucoSplash`, `CucoFlyingBird`, `CucoBrandAssets`. `CucoLogoImage` PNG official. `CucoWordmark` image. `CucoMarkImage`. `CucoLockup` `CucoLogoImage` + `CucoLogoImage`... `CucoLockupFloat`. **`CucoLogo` LEGACY v3 `CustomPainter` `CucoMarkPainter`, not official PNG**, bird+clock; not new screens. `CucoSplash`. `CucoFlyingBird`. `CucoWordmark(fontSize,onDark,color)`. `CucoLogoImage(width,onDark)`. `CucoMarkImage(height,onDark)`. `CucoSplash(progress,isFloating,message)`. No invented `AuthHeadline` in barrel? `AuthBackdrop` + `AuthHeadline` read `auth_backdrop.dart`; `docs/02` lists; app login `AuthBackdrop`. Include `AuthBackdrop`, `AuthHeadline`.
 
-### 2.3 Tipografia
+### Escalas / turno
+`ShiftStatusChip`, `ShiftViewData`, `ShiftStatus`, `ShiftFilter`, `ShiftFilterBar`, `ShiftListCard`, `ShiftTimelineTile`, `ShiftSummaryCard`, `ShiftCard`, `ShiftCalendar`, `NextShiftHero`, `QuickActions`, `StatStrip`. `ShiftViewData(id,title,sector,dateLabel,timeLabel,statusLabel,status,collaboratorName,notes,copyWith)`. `ShiftStatus.confirmed/pending/cancelled`. `ShiftStatusChip(status,label,compact,onDark)`. `ShiftListCard`. `ShiftTimelineTile(shift,onTap,isLast)` **no `showCollaborator`**. `ShiftCalendar`. `NextShiftHero`. `QuickActions`. `StatStrip` **3 metrics** `total/confirmed/hours`, not admin 4. Admin `_AdminStatStrip` app. `ShiftSummaryCard` legacy. `ShiftCard` legacy. `ShiftFilter`. `ShiftFilterBar`. `ShiftViewData`. `ShiftPresentation` **app not DS**. `ShiftFormatter` app.
 
-`AppTypography` define a escala sem fontes externas:
+### Notificações / trocas / ponto / nav
+`NotificationBell`, `NotificationTile`, `SwapCard`, `SwapStatus`, `SwapRequestSheet`, `showSwapRequestSheet`, `AttendanceClock`. `NotificationBell(unreadCount,onTap)`, `NotificationTile(icon,title,subtitle,unread,onTap)`, `SwapCard(title,statusLabel,subtitle,status,onTap,onCancel,key)`, `SwapStatus.awaiting/approved/rejected`, `AppButtonLikeCancel`, `showSwapRequestSheet(candidates)`, `AttendanceClock(clockLabel,entryLabel,workedLabel,locationLabel,breakLabel,onPause,onExit,key)`. **Admin `SwapCard.onCancel` null read-only; collaborator `onCancel`.** `AttendanceService` app. `NotificationsView` app uses DS.
 
-| Token | Tamanho / peso | Uso |
-|---|---|---|
-| `displayLarge` | 40 / 700 | Dia do próximo turno |
-| `headlineMedium` | 26 / 700 | Título da tela / saudação |
-| `titleLarge` | 22 / 600 | Título de card |
-| `titleMedium` | 16 / 600 | Título de lista |
-| `titleSmall` | 14 / 600 | Rótulo forte |
-| `bodyLarge` / `bodyMedium` / `bodySmall` | 16 / 14 / 13, peso 400 | Corpo |
-| `labelLarge` / `labelSmall` | 15 / 11, peso 600 | Ações e metadados |
+### Legado
+`MoneyText`, `CategoryBar`, `BalanceCard`, `TransactionTile`, `ShiftSummaryCard`, `ShiftCard`, `CucoLogo`, `CucoFlyingBird`, `carteira_design_system`, `docs/02 legacy`, `docs/05`. Not remove; not use in new screens. `AppButtonLikeCancel` real but `SwapCard` uses. `CucoLockupFloat`. `AppShadow`. `Auth`. `Skeleton`.
 
-`AppTypography.tabularFigures` deve ser usado em horas e valores monetários.
+## Estados + acessibilidade
 
----
+`StateView.loading/message`, `StateView.empty`, `StateView.error(message,onRetry,actionLabel)`, `SkeletonView`, `AppEntrance`, `CucoToast`, `showCuco...`. `StateView` `Semantics`. Loading `Carregando...`, empty `Nenhuma...`, error `Tentar novamente`. App uses `StateView` + `StateView.error`. Admin `dashboard_loading`, `dashboard_partial`, `admin...`, `Sem escalas.`, `Sem ponto.`, `Sem trocas.`, `Nenhum funcionário.`, `Nenhuma escala...`, `Nenhuma notificação`, `Sem trocas.`, `Sem próximo turno.`, `Sem próximo turno` admin no, `Sem próximo turno.` collaborator. `AppButton` `onPressed null`, `isLoading`, `Semantics(enabled)`. `AppAvatar`. `NotificationBell`. `CucoToast.liveRegion`. `AppEntrance` reduce motion `MediaQuery.disableAnimationsOf`, `AppDurations`. `AppNavigationBar` `Semantics`. `Shift...`. `Semantics`. `tooltip`. `semanticLabel`. `find.byKey`. **No hardcoded `Semantics` removal.** `AppSemanticColors` assert. `focus` not disable. `contrast` `AppTheme` but known exceptions; don't claim universal `≥4.5` for all; `AppTheme` + tests. `AppButton` min `AppTheme` 48 + `AppButton` `Semantics`, known app `QuickActions height68`, `AppNavigationBar`, `AppButtonLikeCancel height44`, `SectionHeader TextButton`, target `≥44`. `Cuco...`. `reduce motion`.
 
-## 3. Tokens estruturais
-
-| Classe | Valores |
-|---|---|
-| `AppSpacing` | `xxs 2`, `xs 4`, `sm 8`, `md 12`, `lg 16`, `xl 24`, `xxl 32`, `xxxl 48`, `screen 16` |
-| `AppRadius` | `sm 6`, `md 10`, `lg 16`, `xl 28`, `pill 999` + `*All` prontos |
-| `AppDurations` | `fast 120 ms`, `normal 220 ms`, `slow 400 ms` |
-| `AppShadow` | `soft` — elevação única, discreta |
-
-Regra visual: **uma** superfície elevada por tela. O hero da Home usa `AppShadow.soft`; listas usam divisórias, não cards idênticos empilhados.
-
----
-
-## 4. Tema
-
-`AppTheme.light()` e `AppTheme.dark()` constroem `ThemeData` completo: `ColorScheme`, `TextTheme`, botões, campos, cards, snackbars, navigation bar e a extensão `AppSemanticColors`.
-
-```dart
-MaterialApp(
-  theme: AppTheme.light(),
-  darkTheme: AppTheme.dark(),
-  themeMode: ThemeMode.light, // identidade v4 é clara
-  home: const MinhaTela(),
-)
-```
-
-`context.semanticColors` expõe `confirmed`, `pending`, `cancelled`, `warning`, `muted`. Os aliases `income` / `expense` / `transfer` existem apenas para componentes legados.
-
-> **Atenção:** telas que pintam fundo navy diretamente precisam de um `Material` ancestral. Sem ele, `Text` cai em `DefaultTextStyle.fallback()` e recebe sublinhado amarelo duplo. `CucoSplash` e `AuthBackdrop` já corrigem isso; existe teste de regressão em `test/components/cuco_navy_surface_test.dart`.
-
----
-
-## 5. Catálogo de componentes
-
-### 5.1 Base
-
-| Componente | Props principais | Estados |
-|---|---|---|
-| `AppButton` | `label`, `onPressed`, `variant`, `isLoading`, `icon`, `expanded` | primary / secondary / text, loading, desabilitado |
-| `AppTextField` | `label`, `controller`, `hint`, `errorText`, `prefixIcon`, `suffix` | normal, erro, desabilitado |
-| `PasswordField` | `showStrength`, `errorText`, `onChanged` | mostrar/ocultar, força |
-| `AppScaffold` | `body`, `title`, `actions`, `leading`, `bottom`, `padded`, `showAppBar` | com/sem app bar |
-| `AppEntrance` | `child`, `index` | fade + 8 dp uma vez; desligado com reduce motion; nunca envolve a nav bar |
-| `StateView` | `.loading()`, `.empty()`, `.error()` | carregando, vazio, erro com retry |
-| `Gap` | `size` | `xxs`…`xxxl` |
-| `SectionHeader` | `title`, `actionLabel`, `onAction` | com/sem ação |
-| `AppAvatar` | `name`, `imageUrl`, `size` | imagem ou iniciais |
-
-### 5.2 Marca
-
-| Componente | Finalidade |
-|---|---|
-| `CucoLogoImage` | Lockup oficial (bird + wordmark) a partir do PNG |
-| `CucoWordmark` | Nome oficial sozinho |
-| `CucoMarkImage` | Pássaro oficial sozinho |
-| `CucoLockup` | Compatibilidade: delega a `CucoLogoImage` |
-| `CucoLockupFloat` | Mesmo lockup com flutuação; desliga com reduce motion |
-| `CucoSplash` | Fundo navy, lockup, mensagem e barra de progresso |
-
-### 5.3 Escalas e domínio
-
-| Componente | Finalidade |
-|---|---|
-| `ShiftStatusChip` | Status com contraste AA; variante `onDark` para o hero navy |
-| `ShiftViewData` | DTO de apresentação imutável (`copyWith`) |
-| `ShiftFilterBar` | Filtros Todas / Confirmadas / Pendentes / Canceladas |
-| `ShiftListCard` | Card de lista com status |
-| `ShiftTimelineTile` | Timeline vertical com marcador por status |
-| `ShiftSummaryCard`, `ShiftCard` | Legado da aula |
-| `ShiftCalendar` | Calendário mensal com marcadores por dia |
-
-### 5.4 Interação e feedback
-
-| Componente | Finalidade |
-|---|---|
-| `NextShiftHero` | Destaque do próximo turno (superfície elevada única) |
-| `QuickActions` | Atalhos Trocar / Calendário / Ponto |
-| `StatStrip` | Três métricas em linha, sem card |
-| `NotificationBell` | Sino com contador e `Semantics` |
-| `SwapCard`, `SwapRequestSheet` | Troca e solicitação (bottom sheet com `showDragHandle: false`) |
-| `AttendanceClock` | Relógio de ponto com rótulos de local/pausa |
-| `ConfirmSheet` | Confirmação de ação destrutiva |
-| `CucoToast` | Feedback temporário (4 s, não bloqueia) |
-| `SkeletonView`, `StateView` | Carregamento e estados vazios/erro |
-
-### 5.5 Legado (v3)
-
-`CucoLogo` (pássaro com relógio), `CucoFlyingBird`, `MoneyText`, `CategoryBar`, `BalanceCard`, `TransactionTile` — mantidos para os testes da aula e a galeria. **Não usar em telas novas.**
-
----
-
-## 6. Acessibilidade
-
-- **Contraste:** todos os pares de texto ≥ 4,5:1; chips de status usam tokens próprios.
-- **Alvos:** ações ≥ 44 dp; `SectionHeader` usa `TextButton` com `Semantics`.
-- **Movimento:** `CucoLockupFloat` e a splash respeitam `MediaQuery.disableAnimationsOf`.
-- **Leitores de tela:** ícones com tooltip/aria, imagens com `semanticLabel`, botões com `Semantics(button: true)`.
-- **Foco:** não desativar o indicador de foco globalmente (o sublinhado corrigido não era foco).
-
----
-
-## 7. Como usar
+## Como usar
 
 ```dart
 import 'package:cuco_design_system/cuco_design_system.dart';
 
 class MinhaTela extends StatelessWidget {
   const MinhaTela({super.key});
-
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: 'Exemplo',
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.screen),
+      title: 'Perfil',
+      body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Título',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: context.semanticColors.muted,
-                  ),
-            ),
-            const Gap.md(),
-            AppButton(label: 'Confirmar', onPressed: () {}),
+            ProfileIdentity(name: 'Ana Ribeiro', email: 'ana@cuco.com.br', roleLabel: 'Colaborador', avatarKey: const Key('profile_avatar')),
+            const Gap.xl(),
+            SettingsCard(reminder: true, swapAlert: true, onReminderChanged: (_) {}, onSwapAlertChanged: (_) {}),
+            const Gap.lg(),
+            AppButton.secondary(key: const Key('profile_sign_out'), label: 'Sair da conta', icon: Icons.logout, onPressed: () {}),
           ],
         ),
       ),
@@ -226,26 +101,27 @@ class MinhaTela extends StatelessWidget {
 }
 ```
 
-> `context.semanticColors` serve para **cores**, não para estilos de texto. Para texto use `Theme.of(context).textTheme`.
+Shift:
 
----
-
-## 8. Galeria e testes
-
-```sh
-cd packages/design_system
-flutter test          # 54 testes de widget/token/tema
-cd example
-flutter run -d chrome # galeria interativa
+```dart
+ShiftTimelineTile(
+  shift: ShiftPresentation.toViewData(shift), // app conversion; DS accepts ShiftViewData
+  onTap: () => viewModel.openShift(shift.id),
+  isLast: true,
+);
 ```
 
-A galeria (`example/lib/pages/`) organiza: tokens, botões, campos, listas, estados, marca, escalas, reforma visual e padrões de movimento.
+In app code `ShiftPresentation.toViewData(shift)`, `ShiftFormatter`, `ShiftStatus`, `ShiftViewData`. No `Shift` DS. `ShiftPresentation` not DS. `_Admin...`.
 
-### Checklist para novo componente
+## Regras novas componentes
 
-1. Criar em `lib/src/components/<nome>.dart` com `const` constructor e `key`.
-2. Exportar no barrel `cuco_design_system.dart`.
-3. Usar apenas tokens (`AppColors`, `AppSpacing`, `AppRadius`, `AppDurations`).
-4. Respeitar reduce motion e alvos de toque.
-5. Escrever teste de widget em `test/components/<nome>_test.dart`.
-6. Adicionar à galeria e a esta tabela.
+1. Verificar se `AppButton`, `AppScaffold`, `StateView`, `SectionHeader`, `Card`, `Gap`, `Shift*`, `SwapCard`, `ProfileIdentity`, `AppAvatar`, `Notification*`, `showCuco*` já resolve.
+2. Criar em `lib/src/components/<nome>.dart`, `const`, `key`, `final`, `semantic`, immutable, sem domínio/serviço/HTTP, sem `AppColors` hardcode se token, `AppSpacing`, `AppRadius`, `AppTypography`, `AppTheme`, `AppSemanticColors`, reduce motion, target, states.
+3. Exportar `cuco_design_system.dart`; não `src` direto; não alias novo.
+4. Teste widget `test/components/<nome>_test.dart`, `AppTheme.light`, `wrap`, light/dark `misc`, RED→GREEN, coverage. **Gallery example não obrigatório para componente app-specific; DS checklist original diz adicionar galeria+tabela; para novos DS fazer. `ProfileIdentity` adicionado DS + teste, não adicionado gallery nesta etapa.**
+5. Não criar `_Admin*` DS; app.
+6. Não `Slice B`.
+
+## Galeria + testes
+
+`packages/design_system/example`, `flutter pub get`, `flutter run`, `flutter run -d chrome`. `test_helpers.wrap`. `flutter analyze`, `flutter test`. DS test counts current 58; no `npm`. `docs/PADROES`.

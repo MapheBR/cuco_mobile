@@ -1,3 +1,5 @@
+> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. Confirmar no código/testes.
+
 # 01 — Tema, Protótipo e Wireframes v4
 
 > **Identidade minimalista v4.** Documento visual navegável: [`wireframes.html`](wireframes.html) (14 telas, estados, regras de marca e tokens). Plano de mudança: [`PLANO-MUDANCA-V4.md`](PLANO-MUDANCA-V4.md).

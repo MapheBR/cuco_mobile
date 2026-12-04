@@ -1,3 +1,5 @@
+> **Documento histórico; não referência atual.** Estado real `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. Contratos/nomes/funcionalidades confirmar no código/testes. Admin atual não `no admin`; `PATCH /notifications/read`; no `read-all`.
+
 # Análise completa — ECC e protótipo funcional CUCO
 
 **Data:** 28/11/2026 · **Repositório:** `MapheBR/cuco_mobile` · **Estado:** sprint executado; documentação de referência.
@@ -168,6 +170,6 @@ flutter test (design_system)              → 56/56 PASS
 
 **Entregue:** análise ECC, 4 documentos novos, README e contratos atualizados, 9 endpoints novos, 5 serviços HTTP, ViewModels com dados reais, animações consentidas e 11 testes novos.
 
-**Falta:** persistência de sessão, E2E automatizado, regra de 48 h para confirmar escala, estados offline com cache e telas v6 ainda inexistentes ("Link enviado", bloqueio por 5 tentativas).
+**Falta histórico:** (antes) persistência/E2E/48 h/offline/telas v6; **hoje** sessão persistida `flutter_secure_storage`, E2E `integration_test`, `LinkSentView`, bloqueio 5, `CucoToast`, estados `StateView`, **não há regra de 48 h**, offline cache não implementado.
 
 Conforme `AGENTS.md`, **parar aqui**: o próximo sprint só começa com aprovação humana explícita.

@@ -1,422 +1,75 @@
-﻿# 03 — Contratos da API (CUCO)
-
-**Base URL:** `http://localhost:3000/api/v1` (desktop) · `http://10.0.2.2:3000/api/v1` (emulador Android)
-
-O app sobrescreve a base URL por build flag:
-
-```sh
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1
-```
-
-## Convenções
-
-- `Content-Type: application/json` em todas as requisições com corpo.
-- Autenticação via `Authorization: Bearer <token>` (exceto login e health).
-- Todas as respostas de erro seguem o formato:
-
-```json
-{
-  "error": {
-    "code": "invalid_credentials",
-    "message": "E-mail ou senha incorretos."
-  }
-}
-```
-
-- O MockServer aplica ~300ms de delay para que os estados de loading apareçam na UI.
-
----
-
-## 1. Health check
-
-**`GET /health`** — pública, sem autenticação.
-
-**Response 200**
-```json
-{ "status": "ok", "service": "cuco-mock-server", "version": "1.0.0" }
-```
-
----
-
-## 2. Login
-
-**`POST /api/v1/auth/login`** — pública.
-
-### Request
-
-| Campo | Tipo | Obrigatório | Regra |
-|---|---|---|---|
-| `email` | string | sim | formato de e-mail válido |
-| `password` | string | sim | mínimo 6 caracteres |
-
-```json
-{ "email": "ana@cuco.com.br", "password": "cuco123" }
-```
-
-### Response 200
-
-| Campo | Tipo | Descrição |
-|---|---|---|
-| `token` | string | JWT mock (opaco para o app) |
-| `tokenType` | string | sempre `"Bearer"` |
-| `expiresIn` | int | segundos até expirar (3600) |
-| `user` | object | usuário autenticado |
-
-```json
-{
-  "token": "mock-jwt-user-1",
-  "tokenType": "Bearer",
-  "expiresIn": 3600,
-  "user": {
-    "id": "user-1",
-    "name": "Ana Ribeiro",
-    "email": "ana@cuco.com.br",
-    "role": "collaborator"
-  }
-}
-```
-
-### Erros
-
-| Status | `code` | Quando |
-|---|---|---|
-| 422 | `validation_error` | e-mail inválido ou senha curta |
-| 401 | `invalid_credentials` | credenciais não conferem |
-| 423 | `too_many_attempts` | 5 tentativas falhas em menos de 60 s; `retryAfter: 60` |
-
-Após 5 falhas com o mesmo e-mail, o servidor devolve `retryAfter` em segundos; a UI usa esse valor para o contador regressivo e libera o botão ao zerar. A mensagem é genérica e não revela se a conta existe.
-
-```json
-{
-  "error": {
-    "code": "too_many_attempts",
-    "message": "Muitas tentativas. Tente novamente em alguns minutos.",
-    "retryAfter": 60
-  }
-}
-```
-
----
-
-## 3. Logout
-
-**`POST /api/v1/auth/logout`** — requer Bearer.
-
-**Response 204** — sem corpo.
-
----
-
-## 4. Usuário atual
-
-**`GET /api/v1/me`** — requer Bearer.
-
-**Response 200**
-```json
-{
-  "id": "user-1",
-  "name": "Ana Ribeiro",
-  "email": "ana@cuco.com.br",
-  "role": "collaborator"
-}
-```
-
-**Response 401**
-```json
-{ "error": { "code": "unauthorized", "message": "Token ausente ou inválido." } }
-```
-
----
-
-## 5. Listar escalas
-
-**`GET /api/v1/shifts`** — requer Bearer.
-
-### Query params
-
-| Parâmetro | Tipo | Padrão | Descrição |
-|---|---|---|---|
-| `status` | string | `all` | `all`, `confirmed`, `pending`, `cancelled` |
-| `from` | `YYYY-MM-DD` | — | filtro início |
-| `to` | `YYYY-MM-DD` | — | filtro fim |
-| `page` | int | `1` | página (1-based) |
-| `perPage` | int | `20` | itens por página (máx. 50) |
-
-### Response 200
-
-```json
-{
-  "items": [
-    {
-      "id": "shift-001",
-      "title": "Recepção — Turno da manhã",
-      "sector": "Recepção",
-      "date": "2026-11-28",
-      "startTime": "08:00",
-      "endTime": "16:00",
-      "status": "confirmed",
-      "collaboratorId": "user-1",
-      "collaboratorName": "Ana Ribeiro",
-      "notes": "Levar crachá.",
-      "createdAt": "2026-11-20T10:00:00Z"
-    }
-  ],
-  "page": 1,
-  "perPage": 20,
-  "total": 6,
-  "totalPages": 1
-}
-```
-
-> `items` é uma lista; quando não há resultados, vem `[]` (não `null`).
-
----
-
-## 6. Resumo do dashboard
-
-**`GET /api/v1/shifts/summary`** — requer Bearer.
-
-**Response 200**
-
-| Campo | Tipo | Descrição |
-|---|---|---|
-| `total` | int | total de escalas do colaborador |
-| `confirmed` | int | escalas confirmadas |
-| `pending` | int | escalas aguardando confirmação |
-| `cancelled` | int | escalas canceladas |
-| `totalHours` | double | horas somadas de todas as escalas |
-| `weekHours` | double | horas de hoje até +7 dias (janela usada pelo mock) |
-
-```json
-{
-  "total": 6,
-  "confirmed": 3,
-  "pending": 2,
-  "cancelled": 1,
-  "totalHours": 40.0,
-  "weekHours": 20.0
-}
-```
-
----
-
-## 7. Detalhe da escala
-
-**`GET /api/v1/shifts/:id`** — requer Bearer.
-
-**Response 200** — mesmo objeto de `items` acima.
-
-**Response 404**
-```json
-{ "error": { "code": "not_found", "message": "Escala não encontrada." } }
-```
-
----
-
-## 8. Criar escala
-
-**`POST /api/v1/shifts`** — requer Bearer.
-
-### Request — campos obrigatórios: `title`, `sector`, `date`, `startTime`, `endTime`
-
-```json
-{
-  "title": "Coverage — Turno da tarde",
-  "sector": "Suporte",
-  "date": "2026-12-01",
-  "startTime": "13:00",
-  "endTime": "21:00",
-  "status": "pending",
-  "notes": "Confirmar com o gestor."
-}
-```
-
-**Response 201** — objeto da escala criada (`id` gerado pelo servidor, `status` padrão `pending`).
-
-**Response 422**
-```json
-{
-  "error": {
-    "code": "validation_error",
-    "message": "Campos obrigatórios ausentes: title, startTime",
-    "details": ["title", "startTime"]
-  }
-}
-```
-
----
-
-## 9. Atualizar escala
-
-**`PATCH /api/v1/shifts/:id`** — requer Bearer. Corpo parcial com os mesmos campos do item.
-
-**Response 200** — objeto atualizado. **Response 404** — `not_found`. **Response 400** — JSON malformado.
-
-> O MockServer mescla campos sem validar o corpo; não devolve 422 nesta rota. O cliente deve enviar apenas campos conhecidos.
-
----
-
-## 10. Confirmar escala
-
-**`POST /api/v1/shifts/:id/confirm`** — requer Bearer. Sem corpo.
-
-**Response 200** — escala com `status: "confirmed"`.
-
-| Status | `code` | Quando |
-|---|---|---|
-| 404 | `not_found` | id inexistente |
-| 409 | `invalid_state` | escala já confirmada ou cancelada |
-
----
-
-## 11. Excluir escala
-
-**`DELETE /api/v1/shifts/:id`** — requer Bearer.
-
-**Response 204** — sem corpo. **Response 404** — `not_found`.
-
----
-
-## 12. Recuperar senha
-
-**`POST /api/v1/auth/forgot-password`** — pública, sem Bearer.
-
-| Campo | Tipo | Obrigatório | Regra |
-|---|---|---|---|
-| `email` | string | sim | formato de e-mail válido |
-
-```json
-{ "email": "ana@cuco.com.br" }
-```
-
-**Response 202**
-```json
-{ "message": "Se houver uma conta para este e-mail, enviamos um link." }
-```
-**Response 422** — `validation_error` com `details: ["email"]`. A resposta nunca revela se a conta existe.
-
----
-
-## 13. Notificações
-
-**`GET /api/v1/notifications`** — requer Bearer.
-
-**Response 200**
-
-| Campo | Tipo | Descrição |
-|---|---|---|
-| `items` | array | `id`, `title`, `body`, `type` (`shift`/`swap`/`attendance`), `read` |
-| `unreadCount` | int | total de itens não lidos |
-
-```json
-{
-  "items": [
-    {
-      "id": "notice-1",
-      "title": "Escala publicada",
-      "body": "Sua escala de sábado foi publicada.",
-      "type": "shift",
-      "read": false
-    }
-  ],
-  "unreadCount": 1
-}
-```
-
-**`PATCH /api/v1/notifications/read`** — requer Bearer, sem corpo.
-
-**Response 200** — `{ "unreadCount": 0 }`.
-
----
-
-## 14. Trocas
-
-**`GET /api/v1/swaps`** — requer Bearer. **Response 200** — `{ "items": [...] }`, cada item com `id`, `title`, `subtitle`, `status` (`awaiting`/`accepted`/`rejected`), `createdAt`.
-
-**`POST /api/v1/swaps`** — requer Bearer.
-
-| Campo | Tipo | Obrigatório |
-|---|---|---|
-| `title` | string | sim |
-| `subtitle` | string | sim (destinatário) |
-
-```json
-{ "title": "Próximo turno", "subtitle": "Para Carlos Mendes" }
-```
-
-**Response 201** — item criado com `status: "awaiting"`. **Response 422** — `validation_error` com `details` dos campos ausentes.
-
-**`DELETE /api/v1/swaps/:id`** — requer Bearer. **Response 204**. **Response 404** — `not_found`.
-
----
-
-## 15. Registro de ponto
-
-**`GET /api/v1/attendance/today`** — requer Bearer.
-
-**Response 200**
-
-| Campo | Tipo | Descrição |
-|---|---|---|
-| `date` | string | `AAAA-MM-DD` |
-| `entry` | string? | `HH:mm` |
-| `break` | string? | `HH:mm` |
-| `exit` | string? | `HH:mm` |
-| `worked` | string? | `HHhMM` calculado pelo servidor |
-| `location` | string | local confirmado |
-
-**`POST /api/v1/attendance/clock`** — requer Bearer.
-
-| Campo | Tipo | Obrigatório | Regra |
-|---|---|---|---|
-| `action` | string | sim | `entry`, `break` ou `exit` |
-| `time` | string | não | `HH:mm`; se ausente, o servidor usa a hora atual |
-
-```json
-{ "action": "exit", "time": "16:00" }
-```
-
-**Response 200** — estado atualizado. **Response 422** — `validation_error` com `details: ["action"]`.
-
----
-
-## 16. Preferências
-
-**`GET /api/v1/me/preferences`** — requer Bearer. **Response 200** — `{ "reminder": true, "swapAlert": true }`.
-
-**`PATCH /api/v1/me/preferences`** — requer Bearer.
-
-```json
-{ "reminder": false, "swapAlert": true }
-```
-
-**Response 200** — preferências mescladas. **Response 422** — campo não booleano.
-
----
-
-## Matriz de status codes
-
-| Rota | 200 | 201 | 202 | 204 | 400 | 401 | 404 | 409 | 422 | 423 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `GET /health` | ✓ | | | | | | | | | |
-| `POST /auth/login` | ✓ | | | | | ✓ | | | ✓ | ✓ |
-| `POST /auth/logout` | | | | ✓ | | ✓ | | | | |
-| `GET /me` | ✓ | | | | | ✓ | | | | |
-| `POST /auth/forgot-password` | | | ✓ | | | | | | ✓ | |
-| `GET /notifications` | ✓ | | | | | ✓ | | | | |
-| `PATCH /notifications/read` | ✓ | | | | | ✓ | | | | |
-| `GET /swaps` | ✓ | | | | | ✓ | | | | |
-| `POST /swaps` | | ✓ | | | | ✓ | | | ✓ | |
-| `DELETE /swaps/:id` | | | | ✓ | | ✓ | ✓ | | | |
-| `GET /attendance/today` | ✓ | | | | | ✓ | | | | |
-| `POST /attendance/clock` | ✓ | | | | | ✓ | | | ✓ | |
-| `GET /me/preferences` | ✓ | | | | | ✓ | | | | |
-| `PATCH /me/preferences` | ✓ | | | | | ✓ | | | ✓ | |
-| `GET /shifts` | ✓ | | | | | ✓ | | | | |
-| `GET /shifts/summary` | ✓ | | | | | ✓ | | | | |
-| `GET /shifts/:id` | ✓ | | | | | ✓ | ✓ | | | |
-| `POST /shifts` | | ✓ | | | | ✓ | | | ✓ | |
-| `PATCH /shifts/:id` | ✓ | | | | | ✓ | ✓ | | | |
-| `POST /shifts/:id/confirm` | ✓ | | | | | ✓ | ✓ | ✓ | | |
-| `DELETE /shifts/:id` | | | | ✓ | | ✓ | ✓ | | | |
-
-> A constante `400` está reservada para JSON malformado em qualquer rota com corpo.
+﻿# 03 — Contratos da API CUCO (MockServer real)
+
+**Base URL** `http://localhost:3000/api/v1` web/desktop/iOS; `http://10.0.2.2:3000/api/v1` Android emulador; `PORT` server; `--dart-define=API_BASE_URL=...`. `AppConfig.baseUrl`, `AppConfig.requestTimeout=10s`, `Content-Type/Accept application/json`, `Authorization: Bearer <token>`, CORS `*`, `OPTIONS 204`, `jsonEncode`, `_publicAuthPaths`. **Nenhum contrato alterado; não inventar endpoints; não há `read-all`, `PATCH /admin`, `Slice B`, `/api/v1/users`, `/me/userId`, `PUT /me/preferences`, `POST /notifications/{id}/read`, `POST /swaps/{id}/cancel`, `POST /swaps/{id}/accept`, `POST /swaps/{id}/reject`, `POST /auth/password-recovery`, `GET /notifications/read-all`, `GET /admin/dashboard`, `POST /admin/employees`, `PATCH /admin/employees`, `DELETE /admin/employees`, `POST/PATCH/DELETE /admin/shifts`.**
+
+MockServer `node:http` no deps in-memory, `PORT=3000`, `DELAY_MS=300`, `readJson` max1MB, `400 invalid_json`, `send`, `fail`, `publicUser`, `currentUser`, `authorized`, `forbidden`, `_public...`. `docs/mock_server/README`, `docs/PADROES`, `docs/04`. `docs/propostas/ADMIN-MVP-CONTRATO` historical. `docs/03` actual. `docs/03` `http` local no prod.
+
+## Common
+- Requests with body `Content-Type application/json`, app `ApiClient` also `Accept`, `jsonEncode`, `Uri`, `query`, `GET/POST/PATCH/DELETE`, no `PUT`. Body empty → `{}` server; app no body `''`.
+- **Public** `GET /health`, `POST /api/v1/auth/login`, `POST /api/v1/auth/forgot-password`. Everything `/api/v1/` protected `currentUser` Bearer; `401 unauthorized`. `POST /api/v1/auth/logout` requires auth in MockServer (`docs` old `except login and health` insufficient; `ApiClient._publicAuthPaths` only `/auth/login`,`/auth/forgot-password`, app logout has token).
+- `401` triggers `ApiClient.onUnauthorized` except `_publicAuthPaths`; `_protected`; `SessionManager.clear`; `kSessionExpiredMessage`; **not on login/forgot**. `403 forbidden` admin + `forbidden` shifts/swaps; `404 not_found`; `422 validation_error` + `details`; `423 too_many_attempts` + `error.retryAfter=60`; `400 invalid_json`; `network_error` app; no retry `ApiClient`. `ApiException.fromResponse`.
+- `role` server `collaborator`/`admin`; `_protectedAdmin` role admin; `manager` not admin; no `Slice B`; `sessionUserId`; `userId`/`collaboratorId` body ignored where noted; `publicUser` no `cargo`,`token`,`password`,`dadosDemonstracao`. `dadosDemonstracao`.
+- Mock returns `dadosDemonstracao:true` extra fields; app ignores unknown. `name/nome`, `schedules/escalas`, `dataDemonstracao/dadosDemonstracao`, `json` fallbacks app. Server `user` public no `cargo`.
+
+## 1. Health
+`GET /health` public. `200 {"status":"ok","service":"cuco-mock-server","version":"1.0.0"}`. no `/api/v1/health`.
+
+## 2. Auth
+### `POST /api/v1/auth/login` public
+Request `email`,`password`. Email lowercased server; regex; `password.length>=6`; actual `cuco123`; `422` if invalid (not `400`); `401 invalid_credentials` generic; `423 too_many_attempts` after 5 failed same email in 60s, `retryAfter:60`; success resets; `failedAttempts`. `password` not returned.
+Response 200 `{"token":"mock-jwt-user-1","tokenType":"Bearer","expiresIn":3600,"user":{"id":"user-1","name":"Ana Ribeiro","email":"ana@cuco.com.br","role":"collaborator"}}`. `AuthResponse`, `User`.
+### `POST /api/v1/auth/forgot-password` public
+`email` regex; `422 validation_error details:["email"]`; **always `202 {"message":"Se houver uma conta para este e-mail, enviamos um link."}`** no existence; no email real.
+### `POST /api/v1/auth/logout` protected
+`204`. no body. **local `SessionManager.clear`, admin `goToLogin`, `DefaultProfileCoordinator`, `DefaultHomeCoordinator.goToLogin`, profile navigates even server fails; MockServer doesn't invalidate token server-side.**
+### `GET /api/v1/me` protected
+`200 publicUser` `id/name/email/role`. `401`.
+
+## 3. Shifts
+`Shift` `id,title,sector,date(YYYY-MM-DD),startTime(HH:mm),endTime(HH:mm),status,collaboratorId,collaboratorName,notes,createdAt`. `notes null`. status `confirmed`,`pending`,`cancelled`; `ShiftStatus.fromJson` unknown→`cancelled`; label `Confirmada/Pendente/Cancelada`. `userId` extra server; app uses `collaboratorId`. No `role`. Own data `userId==sessionUserId || collaboratorId==sessionUserId`. `ShiftPage`, `ShiftSummary`. `ShiftService`.
+
+### `GET /api/v1/shifts` protected
+Query `status` optional `all` default no filter, `confirmed`,`pending`,`cancelled`, unknown filters no match; `from`,`to` `YYYY-MM-DD` inclusive; `page` int min1 default1; `perPage` int min1 max50 default20. **App `HttpShiftService` sends only `page`,`perPage`,`status`, not `from/to`, app no `all`.** `ShiftService.listShifts`. `items`, `page`,`perPage`,`total`,`totalPages`, `items:[]`. own.
+Example `id shift-001 title Recepção — Turno da manhã sector Recepção date... startTime08:00 endTime16:00 status confirmed collaboratorId user-1 collaboratorName Ana Ribeiro notes Levar crachá. createdAt...`.
+### `GET /api/v1/shifts/summary` protected
+`total`,`confirmed`,`pending`,`cancelled`,`totalHours`,`weekHours` + `dadosDemonstracao`. own. `totalHours` all owned incl cancelled in Mock; `weekHours` today→+7 not cancelled filter in `summary` (actual `isThisWeek`, no cancelled filter) — **don't invent**; `hoursThisMonth` admin excludes cancelled. `ShiftSummary`. `GET summary route order before :id`. `weekHours`.
+### `GET /api/v1/shifts/:id` protected
+`200 Shift`, `404 not_found`, `403 forbidden`. own.
+### `POST /api/v1/shifts` protected
+Required `title`,`sector`,`date`,`startTime`,`endTime`, non-empty string; missing `422 details`. Optional `notes`, `status` server `confirmed`→confirmed else `pending`; **app `HttpShiftService.create` sends only title/sector/date/startTime/endTime/notes, no `status`**. `201`. `id shift-NNN` `newId`, `collaboratorId/userId/collaboratorName session`, `dadosDemonstracao`, `createdAt`. `422`, `400`, `401`.
+### `PATCH /api/v1/shifts/:id` protected
+Partial, `200`, `404`,`403`,`400`, **no `422`**; merge; strip `id`,`userId`,`collaboratorId`,`collaboratorName`,`role`,`dadosDemonstracao`; force `id`, `userId`,`collaboratorId` session, `collaboratorName` existing, `dadosDemonstracao`; no extra whitelist for `title` etc. app `ShiftService.update`. **No admin shift update.**
+### `POST /api/v1/shifts/:id/confirm` protected
+No body; own; `404`; `409 invalid_state` if not `pending`; `200 status confirmed`. app `ShiftDetailViewModel.confirm`. `POST`, not `PATCH`.
+### `DELETE /api/v1/shifts/:id` protected
+own; `404`; `204`. app `ShiftService.remove`. no UI. no admin.
+`ShiftService.create/update/confirm/remove` `HttpShiftService`; UI currently confirm + swap + ponto, no create/edit/delete UI. `ShiftDetail`. no `48h`.
+
+## 4. Notifications
+`GET /api/v1/notifications` protected. `items` own `id,title,body,type,read` + `createdAt,userId,dadosDemonstracao`, `unreadCount`, `type shift/swap/attendance`. `NoticeData` `unread=json['read']==false`. `unreadCount` fallback app raw.length. `200`.
+`PATCH /api/v1/notifications/read` protected no body; marks all own `read=true`; `{"unreadCount":0,dadosDemonstracao:true}`; `NotificationService.markAllRead`; `notificationRevision`; `Marcar lidas`. **No `PATCH /notifications/read/all`, no `/read-all`, no per-id read, no `POST`.** `notificationRevision`, `swapRevision`.
+
+## 5. Swaps
+`SwapData id,title,subtitle,status,createdAt,userId,dadosDemonstracao`. status `awaiting`,`accepted`,`rejected` (+`SwapStatus` DS awaiting/approved/rejected; `AdminSwapStatus.visual`).
+`GET /api/v1/swaps` own `{"items":[...],dadosDemonstracao}`. `POST` `title`,`subtitle` non-empty; `201 awaiting`, `422 details title/subtitle`, `id swap-Date.now`, own; `DELETE /api/v1/swaps/:id` own `204`,`404`,`403`. **No accept/reject, no `POST /cancel`, no admin cancel.** collaborator `onCancel` own `awaiting`; `SwapService`. `AdminSwapsView` read-only. `notification`, `swapRevision`.
+
+## 6. Attendance / Ponto
+`GET /api/v1/attendance/today` own; `AttendanceData date,entry,break→breakTime,exit,worked,location`; `null`; `worked` `HHhMM` server; fallback location `Recepção`; `userId,dadosDemonstracao`. `POST /api/v1/attendance/clock` `action` `entry`,`break`,`exit`, optional `time HH:mm`, else server current; `422 details:["action"]`, `400`, `200`, `attendanceByUser`. `entry`,`break`,`exit`,`worked`, no `location` update, no attendance GET admin write. `AttendanceService`.
+
+## 7. Preferences
+`GET /api/v1/me/preferences` own `{"reminder":true,"swapAlert":true,userId,dadosDemonstracao}` `preferencesFor`; `PATCH` merge `reminder`,`swapAlert`, booleans `422`, `400`, `200`, `PreferencesData`, `PreferenceService`, `SettingsCard`, collaborator `ProfileViewModel`, admin `AdminProfileView`. no `PUT`, no `/preferences/{id}`.
+
+## 8. Administração
+`role admin` `_protectedAdmin`, server `session.role!=='admin'` **403 forbidden**.
+`GET /api/v1/admin/employees` admin `200 {"items":[AdminSummary...],"total":n,dadosDemonstracao}` **only `role collaborator`, no user-3**, no `user-1/2` hardcoded, `adminSummary`. `403`,`401`. app filters `role collaborator` again `AdminEmployeesViewModel`.
+`GET /api/v1/admin/employees/:id` admin `200 AdminEmployee`, `404 not_found`, `403`. `AdminEmployee` `id,name,nome,email,role,cargo,dadosDemonstracao,escalas,schedules,horasNoMes,ponto,trocas`. `escalas/schedules` all owned not only current month; `horasNoMes` current month non-cancelled; `hoursOf` overnight; `ponto` `AttendanceData` fallback; `trocas` own `SwapData`; `adminEmployee`. `Shift`. **No `GET /admin/dashboard`, no admin write, no `PATCH/POST/DELETE`, no `Slice B`.**
+
+`AdminDashboardSummary` app `employees,confirmedShifts,hoursInMonth,swaps`. `AdminEmployeesViewModel._loadDashboard` calls `GET /admin/employees` + `GET /admin/employees/{id}` for each collaborator, `role`, `horasNoMes`, `confirmed` name `confirmed`, `_employeeDetails`, `_swaps`, `_dashboardPartial`, `_dashboardLoading`, `notifyListeners`, `_select`. Home `AdminDashboard`, `_AdminSummaryHero`, `_AdminQuickActions`, `_AdminStatStrip`, `Próximas escalas da equipe`, `ShiftTimelineTile`, `take(3)`, `upcomingShifts`, `ShiftPresentation.toViewData`, `ShiftViewData`, `ShiftStatus`, `ShiftFormatter`, no `/admin/dashboard`, no invented. Admin `Notifications` uses `GET/PATCH notifications`; admin `PreferenceService` `/me/preferences`. `AdminArea`. `_protectedAdmin`.
+
+## Status matrix actual
+- `GET /health`, `GET /me`, `GET/PATCH me/preferences`, `GET notifications`, `PATCH notifications/read`, `GET/POST swaps`, `DELETE swaps`, `GET/POST attendance`, `GET summary`, `GET shifts`, `GET/POST shifts`, `GET/PATCH shifts`, `POST confirm`, `DELETE shifts`, `GET admin/employees`, `GET admin/employees/:id`, `POST logout`, `POST login`, `POST forgot`, `OPTIONS`.
+- `201 POST shifts`, `POST swaps`; `202 forgot`; `204 logout`, `DELETE`, `OPTIONS`; `200`; `400 invalid_json`; `401`; `403`; `404`; `409 invalid_state`; `422`; `423`. `PATCH shifts` no `422`, `PATCH preferences` `422`, `POST swaps` `422`, `POST attendance` `422`, `POST login` `422/423`, `POST forgot` `422`. no `405` explicit; unmatched `404`.
+`GET /notifications/read` no. `PATCH notifications/read` no per id. `GET/POST /notifications/read-all` no. `PATCH /notifications/read-all` no. `GET /notifications/read` no. `PUT /me/preferences` no. `POST /me/preferences` no. `POST /shifts/:id/cancel` no. `POST /swaps/:id/cancel` no. `GET /admin/dashboard` no. `GET /users` no. `POST /admin/...` no. `PATCH /admin/...` no. `DELETE /admin/...` no. no `PUT`. no `Slice B`.
+
+## Testing real
+`node --test mock_server/test`; `node server.js`; `PORT=0`,`DELAY_MS=0`; real HTTP tests; `mock_server/test/admin_mvp_red`, `swap_seed...`; `docs/mock`. app `fakes` tests. `curl`. `mock-jwt-user-3` admin. no contract changes. no package lock.

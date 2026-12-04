@@ -1,31 +1,25 @@
 # cuco_design_system
 
-Tokens, tema e componentes visuais do app **CUCO**. Puro Flutter, sem dependência do domínio: datas, horas e status chegam já formatados como `String`.
+Pacote local Flutter **`cuco_design_system`** CUCO. Puro, sem dependência de domínio; strings formatadas; `ShiftViewData`; `ShiftStatus`. `package:cuco_design_system/cuco_design_system.dart`. `carteira_design_system.dart` alias legado. Sem deps externas. Flutter>=3.47.0 Dart^3.13.0. `docs/DESIGN-SYSTEM`, `docs/02`.
 
 ```sh
-flutter test                 # testes de widget
-cd example && flutter run    # galeria de componentes (Sample App)
+flutter analyze
+flutter test
+cd example && flutter pub get && flutter run -d chrome
 ```
 
-## Estrutura
+## Tokens/theme
+`AppColors`, `AppColorPalette`, `AppSemanticColors`, `AppSpacing`, `AppRadius`, `AppTypography`, `AppDurations`, `AppShadow`, `AppTheme.light`, `AppTheme.dark`, `AppSemanticColors`, `AppButton`, `Material3`. `AppShadow`.
+Paleta `#0B1B3D`, `#FF7A00`, `#8A4306`, `#1F7A52`, `#B42E2E`, `#5B6475`, `#F4F6FA`, `#FFFFFF`, `#DCE1E8`, `#B8C1CF`. **not `#F58220`.** `context.semanticColors`. App `ThemeMode.light`.
 
-- `lib/src/tokens/` — `AppColors`, `AppSpacing`, `AppRadius`, `AppTypography`, `AppDurations`
-- `lib/src/theme/` — `AppTheme.light()`, `AppTheme.dark()`, `AppSemanticColors`
-- `lib/src/components/` — átomos, moléculas e componentes CUCO
-- `lib/cuco_design_system.dart` — barrel público (o arquivo antigo `carteira_design_system.dart` reexporta por compatibilidade)
+## Componentes
+`AppScaffold`, `AppButton`, `AppButton.secondary`, `AppButton.text`, `AppTextField`, `PasswordField`, `AppAvatar`, `ProfileIdentity`, `SettingsCard`, `Gap`, `SectionHeader`, `StateView`, `SkeletonView`, `CucoToast`, `AppEntrance`, `showCucoConfirmSheet`, `showCucoSignOutSheet`, `AppButtonLikeCancel`.
+`CucoLogoImage`, `CucoLockup`, `CucoLockupFloat`, `CucoWordmark`, `CucoMarkImage`, `CucoSplash`, `CucoMarkPainter`. `CucoLogo`, `CucoFlyingBird` **legacy**, `CucoLogo` not official PNG. no invented.
+`NextShiftHero`, `ShiftTimelineTile`, `StatStrip`, `QuickActions`, `ShiftStatusChip`, `ShiftListCard`, `ShiftSummaryCard`, `ShiftCard`, `ShiftFilterBar`, `ShiftCalendar`, `ShiftFilter`, `NotificationBell`, `NotificationTile`, `SwapCard`, `SwapStatus`, `showSwapRequestSheet`, `AttendanceClock`, `AuthBackdrop`, `AuthHeadline`. `ShiftTimelineTile no showCollaborator`. `StatStrip3`. `Money...` legacy. `AppNavigationBar` app not DS. `_Admin*` app. no `EmptyDivider`. no `ConfirmSheet`.
+`AppScaffold`, `AppButton`, `AppText...`, `Password`, `Avatar`, `Profile`, `Settings`, `State`, `Cuco`, `Shift`, `Swap`, `Notification`, `Attendance`, `Stat`, `Quick`, `AppEntrance`, `show...`.
 
-## Componentes CUCO
+## Accessibility
+`Semantics`, `AppSemanticColors`, `AppTheme`, `AppButton`, `AppAvatar`, `AppEntrance`, `CucoToast`, `reduce motion`, `AppDurations`, `SafeArea`, `target`, `tooltip`, `semanticLabel`, `not remove`.
 
-| Componente | Uso |
-|---|---|
-| `CucoLogo` | Logo vetorial da marca, com ou sem wordmark |
-| `CucoFlyingBird` | Cuco animado da tela de login (flutuação, asas e linhas de velocidade) |
-| `ShiftStatusChip` | Chip de status: confirmada / pendente / cancelada |
-| `ShiftCard` | Card de escala na lista |
-| `ShiftSummaryCard` | Resumo do dashboard (total, confirmadas, horas) |
-| `ShiftFilterBar` | Filtros da lista de escalas |
-| `ShiftViewData` | DTO de apresentação imutável com `copyWith` |
-
-## Paleta
-
-Azul-marinho `#0B1B3D` (primária) e laranja `#F58220` (acento), extraídos da logo. As paletas clara e escura usam os mesmos nomes de campos.
+## Sample
+`example`, `docs`, no `npm`, no `CONTRIBUTING`. `docs/DESIGN`.

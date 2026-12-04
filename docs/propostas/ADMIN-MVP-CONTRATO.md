@@ -1,11 +1,13 @@
 # Contrato proposto — MVP Administrador CUCO
 
-**Status:** **proposta — Fase 1, não implementado.**  
-**Fase:** `FASE 1 MVP administrador`, registro final sem alteração de código/testes/MockServer.  
-**Demo:** **Chrome**. **Push:** não. **Pare e aguarde aprovação antes da Fase 2.**  
-**Repo:** `C:\Users\Suporte Tecnova\Desktop\cuco_mobile`.  
-**MockServer oficial:** `mock_server/server.js`, Node puro, `http://localhost:3000`, API `http://localhost:3000/api/v1`. Não integrar FastAPI.  
-**Reprodução atual (não alterada):** `cd mock_server && npm start` + `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`.  
+> **DOCUMENTO HISTÓRICO / PROPOSTA ANTIGA.** Não representa o estado atual. O admin **já está implementado**: `/admin`, `AdminArea`, `_protectedAdmin role=='admin'`, `GET /api/v1/admin/employees`, `GET /api/v1/admin/employees/{id}`, role enforcement `forbidden`, `AdminDashboard`, `AdminEmployeesView`, `AdminSwapsView`, `AdminProfileView`. **Nenhum contrato novo desta proposta foi aplicado; nada foi alterado no servidor.** Estado atual ver `docs/03-api-contracts.md`, `docs/04-arquitetura-mvvm.md`, `docs/PADROES-PROJETO.md`, `README.md`, `mock_server/server.js`. `docs/propostas` não vence código/testes. `notificationRevision`, `swapRevision`, `PATCH /notifications/read`, `PATCH /me/preferences`, `DELETE /swaps/:id`, `POST /auth/forgot-password`, `GET /attendance/today`, `POST /attendance/clock`, `GET /shifts/summary`, `POST /shifts/{id}/confirm`; no `read-all`, no `PATCH Object.assign`, no `notificationsRevision`, no `no admin UI`, no `no role enforcement`, no `Fase2 needed`, no `Slice B`. `mock-jwt`, `cuco123`, no `manager`. `PATCH` strips.
+
+**Status histórico:** **proposta — Fase 1, não implementado.**
+**Fase:** `FASE 1 MVP administrador`, registro final sem alteração de código/testes/MockServer.
+**Demo:** **Chrome**. **Push:** não. **Pare e aguarde aprovação antes da Fase 2.**
+**Repo:** `C:\Users\Suporte Tecnova\Desktop\cuco_mobile`.
+**MockServer oficial:** `mock_server/server.js`, Node puro, `http://localhost:3000`, API `http://localhost:3000/api/v1`. Não integrar FastAPI.
+**Reprodução atual (não alterada):** `cd mock_server && npm start` + `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`.
 **Nenhuma alteração de código, testes, contrato implementado, nem `mock_server/server.js`.**
 
 ---
@@ -67,7 +69,7 @@ Base `/api/v1`. `send` JSON; `fail` `error.code`,`message`,`details`,`retryAfter
 | `POST` | `/api/v1/shifts/{id}/confirm` | protegido; `pending→confirmed`; `409 invalid_state`. | `:544-558`. |
 | `DELETE` | `/api/v1/shifts/{id}` | protegido; **204**; sem ownership. | `:560-566`. |
 
-**Rotas que não existem hoje e não devem ser tratadas como existentes:** `/api/v1/admin/*`, `/api/v1/users*`, `GET /notifications/read-all`, `POST /notifications/read-all`, `PATCH /notifications/read-all`, `POST /api/v1/swaps/{id}/cancel`, `POST /api/v1/auth/password-recovery`, `PUT /api/v1/me/preferences`, `GET /api/v1/me/preferences/{id}`. `docs` antigas não vencem `server.js` nem `lib/`.
+**Rotas que não existem hoje e não devem ser tratadas como existentes:** `/api/v1/users*`, `GET /notifications/read-all`, `POST /notifications/read-all`, `PATCH /notifications/read-all`, `POST /api/v1/swaps/{id}/cancel`, `POST /api/v1/auth/password-recovery`, `PUT /api/v1/me/preferences`, `GET /api/v1/me/preferences/{id}`. `docs` antigas não vencem `server.js` nem `lib/`.
 
 ### Onde `shifts`, `attendance`, `swaps`, `notifications`, `preferences` estão ligados à Ana
 
@@ -91,7 +93,7 @@ Base `/api/v1`. `send` JSON; `fail` `error.code`,`message`,`details`,`retryAfter
 - `let attendance = { date, entry:'08:00', break:null, exit:null, worked:null, location:'Recepção' }`, **único global**, não por usuário. `mock_server/server.js:67-74`.
 - `GET /api/v1/attendance/today` retorna esse global. `mock_server/server.js:420-422`.
 - `POST /api/v1/attendance/clock` `...attendance`, `[body.action]: time`, `worked`. `mock_server/server.js:424-454`. Não tem `userId`. **Ana** hoje é dona da sessão, mas não há dono no registro.
-- App `AttendanceService.today`, `clock`. `lib/data/services/attendance_service.dart:37-46`. `AttendanceData`. `lib/data/services/attendance_service.dart:3-29`. `AttendanceFactory`. `lib/scenes/attendance/attendance_factory.dart:16`. `Home` `attendance.today`, `Registrar saída`, `AttendanceService.clock('exit')`. `lib/scenes/home/home_factory.dart:17-24`, `lib/data/services/attendance_service.dart:40-45`. `ShiftDetail` `openAttendance` `/attendance`. `lib/scenes/shift_detail/shift_detail_coordinator.dart:24-26`. App usa só token. 
+- App `AttendanceService.today`, `clock`. `lib/data/services/attendance_service.dart:37-46`. `AttendanceData`. `lib/data/services/attendance_service.dart:3-29`. `AttendanceFactory`. `lib/scenes/attendance/attendance_factory.dart:16`. `Home` `attendance.today`, `Registrar saída`, `AttendanceService.clock('exit')`. `lib/scenes/home/home_factory.dart:17-24`, `lib/data/services/attendance_service.dart:40-45`. `ShiftDetail` `openAttendance` `/attendance`. `lib/scenes/shift_detail/shift_detail_coordinator.dart:24-26`. App usa só token.
 - `POST /api/v1/attendance` antigo **não** é rota atual; atual é `POST /api/v1/attendance/clock`. `GET /api/v1/attendance/today`. `mock_server/server.js:420-454`. Não quebrar atual.
 
 #### `swaps`
@@ -99,23 +101,23 @@ Base `/api/v1`. `send` JSON; `fail` `error.code`,`message`,`details`,`retryAfter
 - `swaps` iniciais `swap-1`,`swap-2`, `status awaiting|accepted`, `subtitle` texto `Para Carlos Mendes`,`Para Júlia Santos`. `mock_server/server.js:50-65`. **Sem `userId`, `requestedBy`, `targetUserId`, dono.** `subtitle` não é conta vinculada.
 - `swap-1` **awaiting**; `swap-2` **accepted**. `mock_server/server.js:50-65`. `GET /swaps`. `mock_server/server.js:379-381`.
 - `POST /swaps` cria `swap-N`, `awaiting`, sem dono. `mock_server/server.js:401-409`. `DELETE /swaps/{id}`. `mock_server/server.js:412-418`.
-- **Cancelar troca não desfaz `status` da escala.** `DELETE` só remove `swaps`. `mock_server/server.js:412-418`, `:544-558`. 
-- App `SwapService` `SwapData` id/title/subtitle/status; `list`,`create`,`cancel` → `DELETE`. `lib/data/services/swap_service.dart:3-51`. `SwapsFactory`. `lib/scenes/swaps/swaps_factory.dart:16`. App só token. `SwapRequestSheet` candidatos vazios. `C3`. 
+- **Cancelar troca não desfaz `status` da escala.** `DELETE` só remove `swaps`. `mock_server/server.js:412-418`, `:544-558`.
+- App `SwapService` `SwapData` id/title/subtitle/status; `list`,`create`,`cancel` → `DELETE`. `lib/data/services/swap_service.dart:3-51`. `SwapsFactory`. `lib/scenes/swaps/swaps_factory.dart:16`. App só token. `SwapRequestSheet` candidatos vazios. `C3`.
 - `Carlos Mendes`,`Júlia Santos` em notifications/subtitle são dados de demonstração, **não** seed users desta proposta. `mock_server/server.js:35`,`:61`,`:64`. Não criar `user-4/5`. Não inventar `requestedBy` para eles.
 
 #### `notifications`
 
-- `notifications` três itens `notice-1`,`notice-2`,`notice-3`, `title`,`body`,`type shift|swap|attendance`,`read`,`createdAt`, **global**. `mock_server/server.js:22-48`. **Sem `userId`.** 
+- `notifications` três itens `notice-1`,`notice-2`,`notice-3`, `title`,`body`,`type shift|swap|attendance`,`read`,`createdAt`, **global**. `mock_server/server.js:22-48`. **Sem `userId`.**
 - `notice-1` **unread** `Escala publicada` `Sua escala de sábado foi publicada.`; `notice-2` **unread** `Troca solicitada` `Carlos Mendes aceitou cobrir seu turno.`; `notice-3` **read** `Ponto registrado` `Entrada registrada às 08:00.`. `mock_server/server.js:23-47`.
 - `GET /notifications`. `mock_server/server.js:363-368`. `PATCH /notifications/read` marks every `read=true`, `unreadCount:0`. `mock_server/server.js:370-375`. **Não `read-all`.**
-- App `NotificationService`. `lib/data/services/notification_service.dart:3-56`. `NoticeData`. `lib/data/services/notification_service.dart:3-33`. `markAllRead` `PATCH /notifications/read`. `lib/data/services/notification_service.dart:53-55`. `NotificationsViewModel`. `lib/scenes/notifications/notifications_view_model.dart`. `Home` sino `unreadCount`. `lib/scenes/home/home_factory.dart:17-24`, `lib/scenes/home/home_view.dart:43`. `C4`. 
-- `notificationsRevision`. `lib/shared/app_events.dart`. `NotificationService`. `lib/data/services/notification_service.dart`. App usa só token. `NotificationsFactory`. `lib/scenes/notifications/notifications_factory.dart:16`.
+- App `NotificationService`. `lib/data/services/notification_service.dart:3-56`. `NoticeData`. `lib/data/services/notification_service.dart:3-33`. `markAllRead` `PATCH /notifications/read`. `lib/data/services/notification_service.dart:53-55`. `NotificationsViewModel`. `lib/scenes/notifications/notifications_view_model.dart`. `Home` sino `unreadCount`. `lib/scenes/home/home_factory.dart:17-24`, `lib/scenes/home/home_view.dart:43`. `C4`.
+- `notificationRevision`, `swapRevision`. `lib/shared/app_events.dart`. `NotificationService`. `lib/data/services/notification_service.dart`. App usa só token. `NotificationsFactory`. `lib/scenes/notifications/notifications_factory.dart:16`.
 
 #### `preferences`
 
 - `const preferences = { reminder:true, swapAlert:true }`, **único global**, sem `userId`. `mock_server/server.js:76`. `GET /me/preferences`. `:343-345`. `PATCH /me/preferences`, só `reminder`,`swapAlert`, `Object.assign`. `:347-361`.
-- `PreferenceService`. `lib/data/services/preference_service.dart:1-40`. `PreferencesData reminder`,`swapAlert`. `lib/data/services/preference_service.dart:3-39`. `PreferenceService` só token. `ProfileFactory`. `lib/scenes/profile/profile_factory.dart:23-32`. `ProfileViewModel`. `lib/scenes/profile/profile_view_model.dart`. 
-- **Ana** hoje é usuária da sessão; mas preferências não são guardadas por `userId`. `preferences` não é `shared_preferences` local. `SessionStorage` só token. `lib/data/services/session_storage.dart`. `SessionManager` só `lastEmail`. `lib/shared/session_manager.dart:5-29`. `shared_preferences` só e-mail. 
+- `PreferenceService`. `lib/data/services/preference_service.dart:1-40`. `PreferencesData reminder`,`swapAlert`. `lib/data/services/preference_service.dart:3-39`. `PreferenceService` só token. `ProfileFactory`. `lib/scenes/profile/profile_factory.dart:23-32`. `ProfileViewModel`. `lib/scenes/profile/profile_view_model.dart`.
+- **Ana** hoje é usuária da sessão; mas preferências não são guardadas por `userId`. `preferences` não é `shared_preferences` local. `SessionStorage` só token. `lib/data/services/session_storage.dart`. `SessionManager` só `lastEmail`. `lib/shared/session_manager.dart:5-29`. `shared_preferences` só e-mail.
 - `reminder`,`swapAlert` `true`. `mock_server/server.js:76`. `GET/PATCH`. No admin em Fase1.
 
 ---
@@ -124,42 +126,42 @@ Base `/api/v1`. `send` JSON; `fail` `error.code`,`message`,`details`,`retryAfter
 
 ### `AppSession`
 
-- `AppSession` só `user`,`token`. `lib/shared/app_session.dart:5-10`. `appSession` process-wide `ValueNotifier<AppSession?>`. `lib/shared/app_session.dart:13-14`. Null = not signed in. `kSessionExpiredMessage`. `:16-20`. 
-- `User` id/name/email/role. `lib/data/models/user.dart:1-43`. **role currently `collaborator` or `manager`, not `admin`.** `lib/data/models/user.dart:14-15`. `User.fromJson` `role ?? 'collaborator'`. `:19-25`. `isManager => role == 'manager'`. `:17`. **No `isAdmin`. No server verification. No `cargo`. No `dataDemonstracao`.** 
-- `role` vem de `GET /me`/login no server hoje, mas **nenhuma rota verifica**. Cliente nunca pode forjar role porque server não lê, mas também não há admin. Fase proposta: server-side role. 
+- `AppSession` só `user`,`token`. `lib/shared/app_session.dart:5-10`. `appSession` process-wide `ValueNotifier<AppSession?>`. `lib/shared/app_session.dart:13-14`. Null = not signed in. `kSessionExpiredMessage`. `:16-20`.
+- `User` id/name/email/role. `lib/data/models/user.dart:1-43`. **role currently `collaborator` or `manager`, not `admin`.** `lib/data/models/user.dart:14-15`. `User.fromJson` `role ?? 'collaborator'`. `:19-25`. `isManager => role == 'manager'`. `:17`. **No `isAdmin`. No server verification. No `cargo`. No `dataDemonstracao`.**
+- `role` vem de `GET /me`/login no server hoje, mas **nenhuma rota verifica**. Cliente nunca pode forjar role porque server não lê, mas também não há admin. Fase proposta: server-side role.
 
 ### `ApiClient`
 
-- `ApiClient` `baseUrl`, `token`, `_http`. `lib/core/network/api_client.dart:12-27`. `withToken`. `:29-30`. `_uri`. `:32-40`. `_headers` `Content-Type`, `Accept`, `Authorization: Bearer`. `:42-52`. **No `userId`. No `role`. No `employeeId`. No tenant. No `X-Role`.** 
-- `GET/POST/PATCH/DELETE`. `:54-63`. `_request`. `:65-113`. `_publicAuthPaths` `/auth/login`,`/auth/forgot-password`. `:17-20`. `401` onUnauthorized except public auth. `:99-101`. `onUnauthorized`. `:13-15`. `network_error`. `:82-90`. `ApiException`. `:109-112`. 
-- `AppConfig.baseUrl`. `lib/core/config/app_config.dart`. `API_BASE_URL`. `baseUrlFor`. `requestTimeout`. 
-- Factories always token `appSession.value?.token`, **same `ApiClient` shape for every user**. `HomeFactory`. `lib/scenes/home/home_factory.dart:15-25`. `ShiftsFactory`. `lib/scenes/shifts/shifts_factory.dart:16`. `SwapsFactory`. `lib/scenes/swaps/swaps_factory.dart:16`. `AttendanceFactory`. `lib/scenes/attendance/attendance_factory.dart:16`. `NotificationsFactory`. `lib/scenes/notifications/notifications_factory.dart:16`. `PreferenceService`. `ProfileFactory`. `lib/scenes/profile/profile_factory.dart:23-32`. `ShiftDetailFactory`. `lib/scenes/shift_detail/shift_detail_factory.dart:29-36`. `CalendarFactory`. `lib/scenes/calendar/calendar_factory.dart:16`. `ForgotPasswordFactory`. `lib/scenes/forgot_password/forgot_password_factory.dart:16`. `SessionBootstrap`. `lib/core/bootstrap/session_bootstrap.dart`. `HttpAuthService`. `lib/data/services/auth_service.dart`. 
-- **No admin service, no `GET /admin/employees`.** 
+- `ApiClient` `baseUrl`, `token`, `_http`. `lib/core/network/api_client.dart:12-27`. `withToken`. `:29-30`. `_uri`. `:32-40`. `_headers` `Content-Type`, `Accept`, `Authorization: Bearer`. `:42-52`. **No `userId`. No `role`. No `employeeId`. No tenant. No `X-Role`.**
+- `GET/POST/PATCH/DELETE`. `:54-63`. `_request`. `:65-113`. `_publicAuthPaths` `/auth/login`,`/auth/forgot-password`. `:17-20`. `401` onUnauthorized except public auth. `:99-101`. `onUnauthorized`. `:13-15`. `network_error`. `:82-90`. `ApiException`. `:109-112`.
+- `AppConfig.baseUrl`. `lib/core/config/app_config.dart`. `API_BASE_URL`. `baseUrlFor`. `requestTimeout`.
+- Factories always token `appSession.value?.token`, **same `ApiClient` shape for every user**. `HomeFactory`. `lib/scenes/home/home_factory.dart:15-25`. `ShiftsFactory`. `lib/scenes/shifts/shifts_factory.dart:16`. `SwapsFactory`. `lib/scenes/swaps/swaps_factory.dart:16`. `AttendanceFactory`. `lib/scenes/attendance/attendance_factory.dart:16`. `NotificationsFactory`. `lib/scenes/notifications/notifications_factory.dart:16`. `PreferenceService`. `ProfileFactory`. `lib/scenes/profile/profile_factory.dart:23-32`. `ShiftDetailFactory`. `lib/scenes/shift_detail/shift_detail_factory.dart:29-36`. `CalendarFactory`. `lib/scenes/calendar/calendar_factory.dart:16`. `ForgotPasswordFactory`. `lib/scenes/forgot_password/forgot_password_factory.dart:16`. `SessionBootstrap`. `lib/core/bootstrap/session_bootstrap.dart`. `HttpAuthService`. `lib/data/services/auth_service.dart`.
+- **No admin service, no `GET /admin/employees`.**
 
 ### Roteamento single-user
 
-- `SessionBootstrap.restore` token → `auth.currentUser(token)` → `AppSession(user,token)`. `lib/core/bootstrap/session_bootstrap.dart:16-31`. `GET /me`. `lib/data/services/auth_service.dart:32-37`. `401` clears; network keeps token. `:23-30`. 
-- `main` `restored != null ? '/main' : '/splash'`. `lib/main.dart:59`. `SessionManager.save(AppSession(user,token))`. `lib/scenes/login/login_coordinator.dart:19-23`. `pushReplacementNamed('/main')`. `:22`. 
-- `MaterialApp` routes. `lib/main.dart:72-129`. `_protected` **only checks `appSession.value == null`, not role.** `lib/main.dart:134-138`. No admin route. 
-- Named shell routes `/main`,`/home`,`/shifts`,`/swaps`,`/profile` each build **new `MainShell`**. `lib/main.dart:87-118`. `MainShell` fixed four tabs `Home`,`Shifts`,`Swaps`,`Profile`. `lib/shared/main_shell.dart:11-51`. `MainTabs.home=0`,`shifts=1`,`swaps=2`,`profile=3`. `lib/shared/main_tab_coordinator.dart:4-19`. `activeTab`. `MainShell`. `IndexedStack`. 
-- `ProfileFactory.make(user)` uses `appSession.value` token. `lib/scenes/profile/profile_factory.dart:23-32`. `MainShell` `ProfileFactory.make(user: widget.session.user)`. `lib/shared/main_shell.dart:50`. `ProfileFactory.currentUser` fallback `user-1 Ana`. `lib/scenes/profile/profile_factory.dart:15-21`. 
-- `HomeFactory.make(session)`. `lib/scenes/home/home_factory.dart`. `HomeViewModel user`. `session.user`. `Home`. `Olá`. `lib/scenes/home/home_view_model.dart`, `lib/scenes/home/home_view.dart`. 
-- **`UserPreview.fake`** `id user-preview`, `Ana`, `ana@cuco.com.br`, `collaborator`, `preview-token`. `lib/scenes/login/user_preview.dart:5-10`. `DefaultServerLogin`. `lib/scenes/login/server_login.dart:14-32`. **Offline preview not MockServer seed.** 
-- `DefaultServerLogin` returns `AuthResponse(token preview-token, Bearer, expiresIn 3600, user UserPreview.fake)`. `lib/scenes/login/server_login.dart:19-31`. `LoginFactory` default real `ServerLoginFactory.http`. `lib/scenes/login/login_factory.dart:10-20`. 
-- `ShiftDetailFactory.previewShift` `shift-001`,`user-1`,`Ana`. `lib/scenes/shift_detail/shift_detail_factory.dart:14-27`. `/shift-detail` fallback preview. `lib/main.dart:122-128`. 
-- `ProfileFactory.currentUser`. `lib/scenes/profile/profile_factory.dart:15-21`. 
-- `ShiftsFactory` no user filter. `lib/scenes/shifts/shifts_factory.dart`. `SwapsFactory`. `NotificationsFactory`. `AttendanceFactory`. `PreferenceService`. 
-- `SessionManager.clear`. `appSession=null`, clear storage. `lib/shared/session_manager.dart:25-29`. `DefaultProfileCoordinator.goToLogin`. `lib/scenes/profile/profile_coordinator.dart:16-22`. `ApiClient.onUnauthorized`. `lib/main.dart:48-57`. 
-- `appSession` not trusted for server authorization; **server must recheck**. `role` in `User` not enough. `isManager` `manager` not `admin`. 
+- `SessionBootstrap.restore` token → `auth.currentUser(token)` → `AppSession(user,token)`. `lib/core/bootstrap/session_bootstrap.dart:16-31`. `GET /me`. `lib/data/services/auth_service.dart:32-37`. `401` clears; network keeps token. `:23-30`.
+- `main` `restored != null ? '/main' : '/splash'`. `lib/main.dart:59`. `SessionManager.save(AppSession(user,token))`. `lib/scenes/login/login_coordinator.dart:19-23`. `pushReplacementNamed('/main')`. `:22`.
+- `MaterialApp` routes. `lib/main.dart:72-129`. `_protected` **only checks `appSession.value == null`, not role.** `lib/main.dart:134-138`. No admin route.
+- Named shell routes `/main`,`/home`,`/shifts`,`/swaps`,`/profile` each build **new `MainShell`**. `lib/main.dart:87-118`. `MainShell` fixed four tabs `Home`,`Shifts`,`Swaps`,`Profile`. `lib/shared/main_shell.dart:11-51`. `MainTabs.home=0`,`shifts=1`,`swaps=2`,`profile=3`. `lib/shared/main_tab_coordinator.dart:4-19`. `activeTab`. `MainShell`. `IndexedStack`.
+- `ProfileFactory.make(user)` uses `appSession.value` token. `lib/scenes/profile/profile_factory.dart:23-32`. `MainShell` `ProfileFactory.make(user: widget.session.user)`. `lib/shared/main_shell.dart:50`. `ProfileFactory.currentUser` fallback `user-1 Ana`. `lib/scenes/profile/profile_factory.dart:15-21`.
+- `HomeFactory.make(session)`. `lib/scenes/home/home_factory.dart`. `HomeViewModel user`. `session.user`. `Home`. `Olá`. `lib/scenes/home/home_view_model.dart`, `lib/scenes/home/home_view.dart`.
+- **`UserPreview.fake`** `id user-preview`, `Ana`, `ana@cuco.com.br`, `collaborator`, `preview-token`. `lib/scenes/login/user_preview.dart:5-10`. `DefaultServerLogin`. `lib/scenes/login/server_login.dart:14-32`. **Offline preview not MockServer seed.**
+- `DefaultServerLogin` returns `AuthResponse(token preview-token, Bearer, expiresIn 3600, user UserPreview.fake)`. `lib/scenes/login/server_login.dart:19-31`. `LoginFactory` default real `ServerLoginFactory.http`. `lib/scenes/login/login_factory.dart:10-20`.
+- `ShiftDetailFactory.previewShift` `shift-001`,`user-1`,`Ana`. `lib/scenes/shift_detail/shift_detail_factory.dart:14-27`. `/shift-detail` fallback preview. `lib/main.dart:122-128`.
+- `ProfileFactory.currentUser`. `lib/scenes/profile/profile_factory.dart:15-21`.
+- `ShiftsFactory` no user filter. `lib/scenes/shifts/shifts_factory.dart`. `SwapsFactory`. `NotificationsFactory`. `AttendanceFactory`. `PreferenceService`.
+- `SessionManager.clear`. `appSession=null`, clear storage. `lib/shared/session_manager.dart:25-29`. `DefaultProfileCoordinator.goToLogin`. `lib/scenes/profile/profile_coordinator.dart:16-22`. `ApiClient.onUnauthorized`. `lib/main.dart:48-57`.
+- `appSession` not trusted for server authorization; **server must recheck**. `role` in `User` not enough. `isManager` `manager` not `admin`.
 
 ### Single-user data bindings app
 
-- `Shift.collaboratorId`,`collaboratorName`. `lib/data/models/shift.dart`. `user-1`,`Ana`. `ShiftDetailFactory`. `ShiftService`. 
-- `AttendanceService` no userId; `AttendanceData`. `lib/data/services/attendance_service.dart`. 
-- `SwapData` no `userId`; `SwapService`. `lib/data/services/swap_service.dart`. 
-- `NoticeData` no `userId`; `NotificationService`. `lib/data/services/notification_service.dart`. 
-- `PreferencesData` no `userId`. `lib/data/services/preference_service.dart`. 
-- `GET /me`. `GET /me/preferences`. no other user. 
+- `Shift.collaboratorId`,`collaboratorName`. `lib/data/models/shift.dart`. `user-1`,`Ana`. `ShiftDetailFactory`. `ShiftService`.
+- `AttendanceService` no userId; `AttendanceData`. `lib/data/services/attendance_service.dart`.
+- `SwapData` no `userId`; `SwapService`. `lib/data/services/swap_service.dart`.
+- `NoticeData` no `userId`; `NotificationService`. `lib/data/services/notification_service.dart`.
+- `PreferencesData` no `userId`. `lib/data/services/preference_service.dart`.
+- `GET /me`. `GET /me/preferences`. no other user.
 
 ---
 
@@ -173,117 +175,117 @@ Base `/api/v1`. `send` JSON; `fail` `error.code`,`message`,`details`,`retryAfter
 | `user-2` | `Gabriel Silveira` | `gabriel@cuco.com.br` | `collaborator` | `Colaborador` | `cuco123` | **dados de demonstração** | não | novo usuário proposto. Sem escalas/ponto/trocas/notificações/preferências atuais. Não alterar Ana. |
 | `user-3` | `Marcos Moraes` | `marcos@cuco.com.br` | `admin` | `Administrador` | `cuco123` | **dados de demonstração** | não | admin MVP. `GET /admin/employees` lista só Ana+Gabriel, não Marcos. `role` server-side. |
 
-**Ana `user-1`** já `ana@cuco.com.br`,`Ana Ribeiro`,`role collaborator`. `mock_server/server.js:8-13`. `GET /me`. `profile`. `ProfileFactory`. `user-1`. 
-**Gabriel `user-2`** proposto, `collaborator`, não aparece no app atual. 
-**Marcos `user-3`** proposto, `admin`, `Marcos Moraes`, `marcos@cuco.com.br`, admin. Não aparece como funcionário na lista admin. 
-**`manager` atual** `User.isManager` `manager`. Não confundir `manager` com `admin`. `lib/data/models/user.dart:14-17`. Mock não emite `manager`. 
-**Cargo** `Colaboradora`/`Colaborador`/`Administrador`, separado `role`. 
+**Ana `user-1`** já `ana@cuco.com.br`,`Ana Ribeiro`,`role collaborator`. `mock_server/server.js:8-13`. `GET /me`. `profile`. `ProfileFactory`. `user-1`.
+**Gabriel `user-2`** proposto, `collaborator`, não aparece no app atual.
+**Marcos `user-3`** proposto, `admin`, `Marcos Moraes`, `marcos@cuco.com.br`, admin. Não aparece como funcionário na lista admin.
+**`manager` atual** `User.isManager` `manager`. Não confundir `manager` com `admin`. `lib/data/models/user.dart:14-17`. Mock não emite `manager`.
+**Cargo** `Colaboradora`/`Colaborador`/`Administrador`, separado `role`.
 
 ### Ana como dona dos dados atuais
 
 Todos os dados atuais **não-admin** migram logicamente para `userId='user-1'`, sem quebrar `collaboratorId`. Nada implementado agora.
 
-- **shifts:** `shift-001`…`shift-006`, `collaboratorId='user-1'`, `collaboratorName='Ana Ribeiro'`. `mock_server/server.js:85-164`. Backfill `userId=user-1`. Manter `collaboratorId=user-1` alias. `user-1`. `POST /shifts`. 
-- **attendance:** `attendance` global → `attendanceByUser['user-1']`, `userId='user-1'`, `date`,`entry`,`break`,`exit`,`worked`,`location`. `mock_server/server.js:67-74`,`:420-454`. Ana. 
-- **swaps:** `swap-1`,`swap-2`, `userId='user-1'`. `mock_server/server.js:50-65`. `requestedBy` alias `user-1`. `subtitle` texto permanece. Carlos/Júlia not users. 
-- **notifications:** `notice-1`,`notice-2`,`notice-3`, `userId='user-1'`. `mock_server/server.js:22-48`. `unread` Ana. 
-- **preferences:** `{reminder:true,swapAlert:true}` → `{userId:'user-1',reminder:true,swapAlert:true}`. `mock_server/server.js:76`. `/me/preferences`. 
-- **auth login `POST /auth/login`, `GET /me`, `GET /shifts*`, `POST/PATCH/DELETE shifts`, `attendance`, `swaps`, `notifications`, `preferences`, `logout`, `forgot-password`.** token currently `mock-jwt-user-1`. Ana. 
-- `POST /shifts`. `collaboratorId`. `mock_server/server.js:521-522`. Ana. 
-- `PATCH`. `mock_server/server.js`. 
-- `attendance`. `mock_server/server.js`. 
-- `swaps`. 
-- `notifications`. 
-- `preferences`. 
+- **shifts:** `shift-001`…`shift-006`, `collaboratorId='user-1'`, `collaboratorName='Ana Ribeiro'`. `mock_server/server.js:85-164`. Backfill `userId=user-1`. Manter `collaboratorId=user-1` alias. `user-1`. `POST /shifts`.
+- **attendance:** `attendance` global → `attendanceByUser['user-1']`, `userId='user-1'`, `date`,`entry`,`break`,`exit`,`worked`,`location`. `mock_server/server.js:67-74`,`:420-454`. Ana.
+- **swaps:** `swap-1`,`swap-2`, `userId='user-1'`. `mock_server/server.js:50-65`. `requestedBy` alias `user-1`. `subtitle` texto permanece. Carlos/Júlia not users.
+- **notifications:** `notice-1`,`notice-2`,`notice-3`, `userId='user-1'`. `mock_server/server.js:22-48`. `unread` Ana.
+- **preferences:** `{reminder:true,swapAlert:true}` → `{userId:'user-1',reminder:true,swapAlert:true}`. `mock_server/server.js:76`. `/me/preferences`.
+- **auth login `POST /auth/login`, `GET /me`, `GET /shifts*`, `POST/PATCH/DELETE shifts`, `attendance`, `swaps`, `notifications`, `preferences`, `logout`, `forgot-password`.** token currently `mock-jwt-user-1`. Ana.
+- `POST /shifts`. `collaboratorId`. `mock_server/server.js:521-522`. Ana.
+- `PATCH`. `mock_server/server.js`.
+- `attendance`. `mock_server/server.js`.
+- `swaps`.
+- `notifications`.
+- `preferences`.
 
 ---
 
 ## 4. Modelo de dados proposto — `userId` ownership, sem quebrar endpoints
 
-**Princípio:** **server-derived ownership**. `userId` é sempre da sessão/token no servidor; nunca confiar em `userId`,`employeeId`,`collaboratorId`,`requestedBy`,`role`,`user`,`admin` vindos do cliente. `role` vem do servidor. `userId` em response é informativo; em `PATCH` não pode mudar dono. **No Fase1 código não muda.** 
+**Princípio:** **server-derived ownership**. `userId` é sempre da sessão/token no servidor; nunca confiar em `userId`,`employeeId`,`collaboratorId`,`requestedBy`,`role`,`user`,`admin` vindos do cliente. `role` vem do servidor. `userId` em response é informativo; em `PATCH` não pode mudar dono. **No Fase1 código não muda.**
 
 ### Entidades
 
 #### `User`
 
-`id`, `nome`/`name`, `email`, `role`, `cargo`, `dadosDemonstracao`, `passwordHash` (prod), `createdAt`, `updatedAt`. `role` `collaborator|admin`. `manager` existente no app não implica `admin`. **role servidor.** `User.role` cliente apenas exibição. `lib/data/models/user.dart`. `mock`. `UserPreview`. 
+`id`, `nome`/`name`, `email`, `role`, `cargo`, `dadosDemonstracao`, `passwordHash` (prod), `createdAt`, `updatedAt`. `role` `collaborator|admin`. `manager` existente no app não implica `admin`. **role servidor.** `User.role` cliente apenas exibição. `lib/data/models/user.dart`. `mock`. `UserPreview`.
 
 #### `Shift` / `escala`
 
-Existente `id`,`title`,`sector`,`date`,`startTime`,`endTime`,`status`,`collaboratorId`,`collaboratorName`,`notes`,`createdAt`. `lib/data/models/shift.dart`. `mock`. 
-**Additive:** `userId`. `userId` dono. `collaboratorId` **alias compatível** = `userId`. `collaboratorName`. `userName`. `status`. `horas`. `sector`. `notes`. `createdAt`. 
-- `userId = collaboratorId`. Backfill `userId='user-1'`, `collaboratorId='user-1'`. `shift-001..006`. 
-- `POST /shifts`. `userId` server. ignore body `userId`,`collaboratorId`,`collaboratorName`. 
-- `PATCH`. cannot change `userId`. 
-- `GET /shifts`, `summary`, `detail`, `confirm`, `DELETE`. `userId`. 
-- collaborator filtered `userId=session.userId`. `GET /shifts?status...` applied after ownership. **No `userId` query for collaborator.** 
-- `cancelled`. `hoursOf`. 
-- **Escala dona `userId`.** Ana current. `Shift`. 
+Existente `id`,`title`,`sector`,`date`,`startTime`,`endTime`,`status`,`collaboratorId`,`collaboratorName`,`notes`,`createdAt`. `lib/data/models/shift.dart`. `mock`.
+**Additive:** `userId`. `userId` dono. `collaboratorId` **alias compatível** = `userId`. `collaboratorName`. `userName`. `status`. `horas`. `sector`. `notes`. `createdAt`.
+- `userId = collaboratorId`. Backfill `userId='user-1'`, `collaboratorId='user-1'`. `shift-001..006`.
+- `POST /shifts`. `userId` server. ignore body `userId`,`collaboratorId`,`collaboratorName`.
+- `PATCH`. cannot change `userId`.
+- `GET /shifts`, `summary`, `detail`, `confirm`, `DELETE`. `userId`.
+- collaborator filtered `userId=session.userId`. `GET /shifts?status...` applied after ownership. **No `userId` query for collaborator.**
+- `cancelled`. `hoursOf`.
+- **Escala dona `userId`.** Ana current. `Shift`.
 
 #### `Attendance` / `ponto`
 
-Existente `date`,`entry`,`break`,`exit`,`worked`,`location`. `mock`. app `AttendanceData`. `breakTime` app maps `break`. 
-**Additive:** `userId`, `id`, `entryAt`,`breakAt`,`exitAt`, `worked`, `workedMinutes`, `createdAt`,`updatedAt`. `userId`. `date`. `location`. `entry`,`break`,`exit`. 
-- current global `attendance` → `attendanceByUser`. `userId='user-1'`. Ana. 
-- `GET /attendance/today`. `POST /attendance/clock`. `userId` session. `action`. `time`. `worked`. 
-- **ponto dono.** 
+Existente `date`,`entry`,`break`,`exit`,`worked`,`location`. `mock`. app `AttendanceData`. `breakTime` app maps `break`.
+**Additive:** `userId`, `id`, `entryAt`,`breakAt`,`exitAt`, `worked`, `workedMinutes`, `createdAt`,`updatedAt`. `userId`. `date`. `location`. `entry`,`break`,`exit`.
+- current global `attendance` → `attendanceByUser`. `userId='user-1'`. Ana.
+- `GET /attendance/today`. `POST /attendance/clock`. `userId` session. `action`. `time`. `worked`.
+- **ponto dono.**
 
 #### `Swap` / `troca`
 
-Existente `id`,`title`,`subtitle`,`status`,`createdAt`. `mock`. app `SwapData`. `status awaiting|accepted`, `DELETE`. 
-**Additive:** `userId`, `requestedBy` alias, `targetUserId` optional, `shiftId`, `fromUserId`, `toUserId`, `requestedAt`,`updatedAt`. 
-- `userId` dono. `requestedBy=userId`. current `subtitle` not linked. 
-- `userId='user-1'` current `swap-1`,`swap-2`. Ana. 
-- `POST /swaps`. `userId` session. `DELETE`. owner/admin. `GET`. `userId`. 
-- **Cancelar troca não desfaz escala.** 
-- **troca dona.** 
+Existente `id`,`title`,`subtitle`,`status`,`createdAt`. `mock`. app `SwapData`. `status awaiting|accepted`, `DELETE`.
+**Additive:** `userId`, `requestedBy` alias, `targetUserId` optional, `shiftId`, `fromUserId`, `toUserId`, `requestedAt`,`updatedAt`.
+- `userId` dono. `requestedBy=userId`. current `subtitle` not linked.
+- `userId='user-1'` current `swap-1`,`swap-2`. Ana.
+- `POST /swaps`. `userId` session. `DELETE`. owner/admin. `GET`. `userId`.
+- **Cancelar troca não desfaz escala.**
+- **troca dona.**
 
 #### `Notification`
 
-Existente `id`,`title`,`body`,`type`,`read`,`createdAt`. `mock`. app `NoticeData`. 
-**Additive:** `userId`, `readAt`, `updatedAt`. 
-- `userId` destinatário. `read` per user. `unreadCount` own. `GET /notifications`. `PATCH /notifications/read`. `userId`. 
-- `notice-1..3`. `user-1`. Ana. `notice-2` Carlos text no `user-2`. 
-- **notificação dona.** 
+Existente `id`,`title`,`body`,`type`,`read`,`createdAt`. `mock`. app `NoticeData`.
+**Additive:** `userId`, `readAt`, `updatedAt`.
+- `userId` destinatário. `read` per user. `unreadCount` own. `GET /notifications`. `PATCH /notifications/read`. `userId`.
+- `notice-1..3`. `user-1`. Ana. `notice-2` Carlos text no `user-2`.
+- **notificação dona.**
 
 #### `Preference`
 
-Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`. 
-**Additive:** `userId`, `updatedAt`. `userId` PK. `GET/PATCH /me/preferences`. `reminder`,`swapAlert`. `PATCH` only keys, `userId` not. `reminder`,`swapAlert`. `Preference`. 
-- current global `{reminder:true,swapAlert:true}` → `user-1`. 
-- **preferência dona.** 
+Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
+**Additive:** `userId`, `updatedAt`. `userId` PK. `GET/PATCH /me/preferences`. `reminder`,`swapAlert`. `PATCH` only keys, `userId` not. `reminder`,`swapAlert`. `Preference`.
+- current global `{reminder:true,swapAlert:true}` → `user-1`.
+- **preferência dona.**
 
 ### Ownership não quebra contrato existente
 
-- **Não remover** `collaboratorId`. `userId` additive. 
-- **Não renomear** `name`,`nome` etc. `GET /me`. `User`. 
-- `GET /api/v1/shifts`, `/summary`, `/detail`, `POST`, `PATCH`, `confirm`, `DELETE`, `attendance`, `swaps`, `notifications`, `preferences`, `auth`, `me` stay. 
-- Response fields **additive only**. `401`,`403`,`404`,`422`,`423`,`204`,`201`,`202`,`409`. 
-- `PATCH /notifications/read`. `DELETE /swaps/{id}`. `PATCH /me/preferences`. `POST /auth/forgot-password`. `GET /attendance/today`. `POST /attendance/clock`. `GET /shifts/summary`. 
-- **Admin novos additive** `GET /api/v1/admin/employees`, `GET /api/v1/admin/employees/{id}`. No existing changes. 
-- `Ana` demo unchanged. `user-1`. `mock-jwt-user-1`. `cuco123`. `Chrome`. `MockServer`. `#/main`. Four tabs. `C3`. `C4`. 
+- **Não remover** `collaboratorId`. `userId` additive.
+- **Não renomear** `name`,`nome` etc. `GET /me`. `User`.
+- `GET /api/v1/shifts`, `/summary`, `/detail`, `POST`, `PATCH`, `confirm`, `DELETE`, `attendance`, `swaps`, `notifications`, `preferences`, `auth`, `me` stay.
+- Response fields **additive only**. `401`,`403`,`404`,`422`,`423`,`204`,`201`,`202`,`409`.
+- `PATCH /notifications/read`. `DELETE /swaps/{id}`. `PATCH /me/preferences`. `POST /auth/forgot-password`. `GET /attendance/today`. `POST /attendance/clock`. `GET /shifts/summary`.
+- **Admin novos additive** `GET /api/v1/admin/employees`, `GET /api/v1/admin/employees/{id}`. No existing changes.
+- `Ana` demo unchanged. `user-1`. `mock-jwt-user-1`. `cuco123`. `Chrome`. `MockServer`. `#/main`. Four tabs. `C3`. `C4`.
 
 ### Conceptual migration/backfill (not implemented)
 
-1. `users` seed. `users` `role`,`cargo`,`dadosDemonstracao`. 
-2. `shifts` add `userId nullable`; backfill `userId=collaboratorId`; `user-1`; `collaboratorId=userId`. 
-3. `attendance` add `userId`; backfill `user-1`; unique `(userId,date)`. 
-4. `swaps` add `userId`; `requestedBy=userId`; `user-1`. 
-5. `notifications` add `userId`; `user-1`. 
-6. `preferences` add `userId`; `user-1`. 
-7. indexes `userId`, `userId+date`, `userId+read`, `userId+status`, etc. 
-8. no delete Ana. no push. no test changes. **Conceitual only.** 
+1. `users` seed. `users` `role`,`cargo`,`dadosDemonstracao`.
+2. `shifts` add `userId nullable`; backfill `userId=collaboratorId`; `user-1`; `collaboratorId=userId`.
+3. `attendance` add `userId`; backfill `user-1`; unique `(userId,date)`.
+4. `swaps` add `userId`; `requestedBy=userId`; `user-1`.
+5. `notifications` add `userId`; `user-1`.
+6. `preferences` add `userId`; `user-1`.
+7. indexes `userId`, `userId+date`, `userId+read`, `userId+status`, etc.
+8. no delete Ana. no push. no test changes. **Conceitual only.**
 
 ---
 
 ## 5. Novos endpoints do admin
 
-**Base `/api/v1`.** **Admin only.** **`role='admin'` server-side.** **401** no token; **403 `forbidden`** collaborator. **No `role` from client.** `GET`. **No break existing.** **Chrome prototype.** 
+**Base `/api/v1`.** **Admin only.** **`role='admin'` server-side.** **401** no token; **403 `forbidden`** collaborator. **No `role` from client.** `GET`. **No break existing.** **Chrome prototype.**
 
 ### `GET /api/v1/admin/employees`
 
-**Quem:** somente `role='admin'`, ex `user-3`. `Authorization Bearer <server token>`. 
-**Lista:** **Ana + Gabriel**, `user-1`,`user-2`. `collaborator`. **Não lista Marcos `user-3`**. `total=2`. **`items`.** No `password`, no `passwordHash`, no `token`, no `cuco123`. `cargo`,`role`,`email`,`nome`. 
+**Quem:** somente `role='admin'`, ex `user-3`. `Authorization Bearer <server token>`.
+**Lista:** **Ana + Gabriel**, `user-1`,`user-2`. `collaborator`. **Não lista Marcos `user-3`**. `total=2`. **`items`.** No `password`, no `passwordHash`, no `token`, no `cuco123`. `cargo`,`role`,`email`,`nome`.
 **Resposta `200`:**
 
 ```json
@@ -314,17 +316,17 @@ Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
 }
 ```
 
-**Erros:** `401 unauthorized`; `403 forbidden` collaborator; `403` role forged ignored/not honored; `404 not_found` unknown. **No `user-3` item.** 
+**Erros:** `401 unauthorized`; `403 forbidden` collaborator; `403` role forged ignored/not honored; `404 not_found` unknown. **No `user-3` item.**
 
 ### `GET /api/v1/admin/employees/{id}`
 
-**id** `user-1` Ana, `user-2` Gabriel. `user-3` admin not employee listed → `404 not_found`. collaborator → `403`. 
-**`nome`,`cargo`,`role`,`email`,`id`,`dadosDemonstracao`, `escalas`, `horasNoMes`, `ponto`, `trocas`.** 
+**id** `user-1` Ana, `user-2` Gabriel. `user-3` admin not employee listed → `404 not_found`. collaborator → `403`.
+**`nome`,`cargo`,`role`,`email`,`id`,`dadosDemonstracao`, `escalas`, `horasNoMes`, `ponto`, `trocas`.**
 
-**`escalas`:** `Shift[]`, `userId=id`, additive `collaboratorId`. 
-**`horasNoMes`:** number; sum `hoursOf` scheduled hours for shifts in current calendar month `YYYY-MM`, `userId=id`. **`cancelled` excluded in this admin proposal.** Overnight `+24h`. `hoursOf`. Not payroll. `hoursOf`. `totalHours`. `horasNoMes`. `worked`. 
-**`ponto`:** `AttendanceData|null`, `userId=id`, `date`,`entry`,`break`,`exit`,`worked`,`location`. `GET /attendance/today`. `ponto`. 
-**`trocas`:** `Swap[]`, `userId=id`, `requestedBy=id`, `status`,`title`,`subtitle`. `Swap`. `trocas`. 
+**`escalas`:** `Shift[]`, `userId=id`, additive `collaboratorId`.
+**`horasNoMes`:** number; sum `hoursOf` scheduled hours for shifts in current calendar month `YYYY-MM`, `userId=id`. **`cancelled` excluded in this admin proposal.** Overnight `+24h`. `hoursOf`. Not payroll. `hoursOf`. `totalHours`. `horasNoMes`. `worked`.
+**`ponto`:** `AttendanceData|null`, `userId=id`, `date`,`entry`,`break`,`exit`,`worked`,`location`. `GET /attendance/today`. `ponto`.
+**`trocas`:** `Swap[]`, `userId=id`, `requestedBy=id`, `status`,`title`,`subtitle`. `Swap`. `trocas`.
 
 **Resposta `200` `user-1` Ana:**
 
@@ -378,15 +380,15 @@ Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
 }
 ```
 
-`horasNoMes:40` **example**, not claim current exact. `escalas` current exact six if no changes. `ponto`. `trocas`. `subtitle`. 
-**`GET /admin/employees/{id}` is not `GET /me`.** `GET /me`. 
-**No `GET /admin/employees/user-3`.** `admin` itself not listed. 
+`horasNoMes:40` **example**, not claim current exact. `escalas` current exact six if no changes. `ponto`. `trocas`. `subtitle`.
+**`GET /admin/employees/{id}` is not `GET /me`.** `GET /me`.
+**No `GET /admin/employees/user-3`.** `admin` itself not listed.
 
 ---
 
 ## 6. Autorização
 
-**Colaborador acessa só os próprios dados. Admin acessa lista + detalhes.** `role` vem do servidor, nunca do cliente. 
+**Colaborador acessa só os próprios dados. Admin acessa lista + detalhes.** `role` vem do servidor, nunca do cliente.
 
 | Sujeito | Recurso | Regra |
 |---|---|---|
@@ -401,13 +403,13 @@ Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
 | `admin` | `role` forged? | server role wins. no client role. |
 | `admin` | unknown `{id}` | **404 `not_found`.** no PII. |
 
-**`role` from server:** token→session server-side; `role` loaded from server `users`. Not `User.fromJson`, not `appSession`, not body, not query, not `X-Role`, not `role` field, not `isManager`, not `isAdmin` client. `User.isManager` `manager`. `lib/data/models/user.dart:17`. `lib/core/network/api_client.dart:42-52`. `lib/main.dart:134-138`. `mock_server/server.js:207-210`,`:328-333`. 
-**Collaborator `GET /admin` or `GET /admin/...` `403`,** even if `appSession.value.user.role='admin'` forged client. 
-**Collaborator `GET /admin/employees/{id}` for any id `user-1`,`user-2`,`user-3` `403`.** 
-**403 vs 404:** `403` for forbidden access; `404` unknown. **No cross-employee PII in error.** 
-**Server filters own.** `GET /shifts`. `summary`. `attendance`. `notifications`. `swaps`. `preferences`. `PATCH`. `DELETE`. 
-**Admin `GET /me`** role admin. no admin route trust. 
-**No tenant.** `userId`. 
+**`role` from server:** token→session server-side; `role` loaded from server `users`. Not `User.fromJson`, not `appSession`, not body, not query, not `X-Role`, not `role` field, not `isManager`, not `isAdmin` client. `User.isManager` `manager`. `lib/data/models/user.dart:17`. `lib/core/network/api_client.dart:42-52`. `lib/main.dart:134-138`. `mock_server/server.js:207-210`,`:328-333`.
+**Collaborator `GET /admin` or `GET /admin/...` `403`,** even if `appSession.value.user.role='admin'` forged client.
+**Collaborator `GET /admin/employees/{id}` for any id `user-1`,`user-2`,`user-3` `403`.**
+**403 vs 404:** `403` for forbidden access; `404` unknown. **No cross-employee PII in error.**
+**Server filters own.** `GET /shifts`. `summary`. `attendance`. `notifications`. `swaps`. `preferences`. `PATCH`. `DELETE`.
+**Admin `GET /me`** role admin. no admin route trust.
+**No tenant.** `userId`.
 
 ---
 
@@ -415,19 +417,19 @@ Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
 
 **Fase 1 no app atual (não implementado):**
 
-- **Chrome** `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`. `npm start` `mock_server`. `API_BASE_URL`. 
-- **Ana** login `ana@cuco.com.br/cuco123`, `user-1`, `Olá, Ana`, `role collaborator`, existing four-tab `MainShell` `/main` `Início`,`Escalas`,`Trocas`,`Perfil`. `lib/main.dart`. `MainShell`. `AppSession`. `Profile`. `ProfileFactory`. `user-1`. `role`. 
-- **Ana prototype data:** six shifts `shift-001..006`, `notice-1..3`, `swap-1`,`swap-2`, attendance `08:00`, preferences `reminder`,`swapAlert`. `mock_server/server.js`. **não mudar Fase1.** 
-- **Gabriel/Marcos** not visible in current app; proposal only. `user-2`,`user-3`. no code. 
-- **Marcos admin MVP proposal:** not current Flutter admin screen. `role admin`, `isManager` `manager`, `_protected`, no `/admin`. `User.isManager`. `lib/main.dart`. **nothing appears admin in app Fase1.** 
-- **Admin MVP proposed API** `GET /admin/employees`, `GET /admin/employees/{id}`. Not implemented. no UI. no endpoint. no test. 
-- **`User.role` parsed client-side** `User.fromJson`, `isManager`, `Profile`, `appSession`, but **server must recheck**. `lib/data/models/user.dart`. `ProfileFactory`. `lib/main.dart`. `UserPreview`. `DefaultServerLogin`. 
-- **offline previews not production:** `UserPreview.fake` `user-preview`,`preview-token`, `DefaultServerLogin`, `ProfileFactory.currentUser` `user-1`, `ShiftDetailFactory.previewShift`, `/shift-detail` fallback. `lib/scenes/login/user_preview.dart`, `lib/scenes/login/server_login.dart`, `lib/scenes/profile/profile_factory.dart`, `lib/scenes/shift_detail/shift_detail_factory.dart`, `lib/main.dart`. No real auth. 
-- **MockServer prototype:** `npm start`, memory, `cuco123`, `mock-jwt-user-1`, CORS `*`, delay, no persistence. `mock_server/server.js`. **not FastAPI.** `mock restart resets`. 
-- **Current app data binding** `user-1`, `collaboratorId`, no `userId` filtering, no admin. `Shift`. `SwapData`. `NoticeData`. `PreferencesData`. `AttendanceData`. `AppSession`. `ApiClient`. `MainShell`. 
-- **C3/C4 unchanged:** `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação`, sino `Notificações, N não lidas`, `PATCH /notifications/read`. `SwapRequestSheet`. `NotificationService`. `C4`. 
-- **Logout/401** `/login`, `SessionManager.clear`, `pushNamedAndRemoveUntil`, `ApiClient.onUnauthorized`. `ProfileCoordinator`. `lib/main.dart`. `login`. 
-- **prototype not production:** no real `role` check, no PostgreSQL/RLS, no `admin`, no real JWT, no audit. Fase2 implementation needed. 
+- **Chrome** `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1`. `npm start` `mock_server`. `API_BASE_URL`.
+- **Ana** login `ana@cuco.com.br/cuco123`, `user-1`, `Olá, Ana`, `role collaborator`, existing four-tab `MainShell` `/main` `Início`,`Escalas`,`Trocas`,`Perfil`. `lib/main.dart`. `MainShell`. `AppSession`. `Profile`. `ProfileFactory`. `user-1`. `role`.
+- **Ana prototype data:** six shifts `shift-001..006`, `notice-1..3`, `swap-1`,`swap-2`, attendance `08:00`, preferences `reminder`,`swapAlert`. `mock_server/server.js`. **não mudar Fase1.**
+- **Gabriel/Marcos** not visible in current app; proposal only. `user-2`,`user-3`. no code.
+- **Marcos admin MVP proposal:** not current Flutter admin screen. `role admin`, `isManager` `manager`, `_protected`, no `/admin`. `User.isManager`. `lib/main.dart`. **nothing appears admin in app Fase1.**
+- **Admin MVP proposed API** `GET /admin/employees`, `GET /admin/employees/{id}`. Not implemented. no UI. no endpoint. no test.
+- **`User.role` parsed client-side** `User.fromJson`, `isManager`, `Profile`, `appSession`, but **server must recheck**. `lib/data/models/user.dart`. `ProfileFactory`. `lib/main.dart`. `UserPreview`. `DefaultServerLogin`.
+- **offline previews not production:** `UserPreview.fake` `user-preview`,`preview-token`, `DefaultServerLogin`, `ProfileFactory.currentUser` `user-1`, `ShiftDetailFactory.previewShift`, `/shift-detail` fallback. `lib/scenes/login/user_preview.dart`, `lib/scenes/login/server_login.dart`, `lib/scenes/profile/profile_factory.dart`, `lib/scenes/shift_detail/shift_detail_factory.dart`, `lib/main.dart`. No real auth.
+- **MockServer prototype:** `npm start`, memory, `cuco123`, `mock-jwt-user-1`, CORS `*`, delay, no persistence. `mock_server/server.js`. **not FastAPI.** `mock restart resets`.
+- **Current app data binding** `user-1`, `collaboratorId`, no `userId` filtering, no admin. `Shift`. `SwapData`. `NoticeData`. `PreferencesData`. `AttendanceData`. `AppSession`. `ApiClient`. `MainShell`.
+- **C3/C4 unchanged:** `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação`, sino `Notificações, N não lidas`, `PATCH /notifications/read`. `SwapRequestSheet`. `NotificationService`. `C4`.
+- **Logout/401** `/login`, `SessionManager.clear`, `pushNamedAndRemoveUntil`, `ApiClient.onUnauthorized`. `ProfileCoordinator`. `lib/main.dart`. `login`.
+- **prototype not production:** no real `role` check, no PostgreSQL/RLS, no `admin`, no real JWT, no audit. Fase2 implementation needed.
 
 ---
 
@@ -435,50 +437,50 @@ Existente `reminder`,`swapAlert`. `mock`. app `PreferencesData`.
 
 ### Vazamento entre funcionários
 
-- **current globals:** `attendance`, `notifications`, `preferences`, `swaps`, `shifts`; no `userId`; `GET /shifts`, `summary`, `notifications`, `swaps`, `attendance/today`, `/me/preferences`. `mock_server/server.js`. `GET /shifts/{id}`, `PATCH`, `DELETE`, `POST confirm`, `DELETE swaps`. **No ownership filter.** 
-- **single `token`.** `authorized` only `Bearer mock-jwt-user-1`. `mock_server/server.js:207-210`. Everyone has Ana. `GET /me`. no multiuser token. no tenant. 
-- `collaboratorId`,`collaboratorName`,`subtitle`,`requestedBy`,`userId`,`employeeId`,`role` **must not trust client.** `PATCH /shifts`. `POST /shifts`. `PATCH /me/preferences`. `POST /swaps`. no ownership. 
-- `notifications` `read`, `unreadCount`. `PATCH read`. no per-user. no `userId`. 
-- `preferences`. no `userId`. 
-- `attendance`. no `userId`. 
-- `swap`. no `userId`. `Carlos`,`Júlia` subtitle not owners. 
-- `admin`. no admin. `_protected`. no role. `GET /admin` no. proposed admin must filter `role=admin`, `userId`. no cross-employee. no `user-3`. no PII errors. 
-- `UserPreview`, `ProfileFactory.currentUser`, `ShiftDetailFactory.previewShift`, `DefaultServerLogin`, `user-1`,`user-preview`,`preview-token`, `mock-jwt-user-1`. prototype only. 
-- `AppSession`. `appSession`. `User.fromJson`. `isManager`. client role. **not server trust.** 
-- `MainShell`. no role. `MainTabs`. no admin. 
-- **Mitigation:** server-derived `userId`, `role`, filters, 403, no `userId` body, no role body, admin server, no PII errors, audit. **Fase1 no code.** 
+- **current globals:** `attendance`, `notifications`, `preferences`, `swaps`, `shifts`; no `userId`; `GET /shifts`, `summary`, `notifications`, `swaps`, `attendance/today`, `/me/preferences`. `mock_server/server.js`. `GET /shifts/{id}`, `PATCH`, `DELETE`, `POST confirm`, `DELETE swaps`. **No ownership filter.**
+- **single `token`.** `authorized` only `Bearer mock-jwt-user-1`. `mock_server/server.js:207-210`. Everyone has Ana. `GET /me`. no multiuser token. no tenant.
+- `collaboratorId`,`collaboratorName`,`subtitle`,`requestedBy`,`userId`,`employeeId`,`role` **must not trust client.** `PATCH /shifts`. `POST /shifts`. `PATCH /me/preferences`. `POST /swaps`. no ownership.
+- `notifications` `read`, `unreadCount`. `PATCH read`. no per-user. no `userId`.
+- `preferences`. no `userId`.
+- `attendance`. no `userId`.
+- `swap`. no `userId`. `Carlos`,`Júlia` subtitle not owners.
+- `admin`. no admin. `_protected`. no role. `GET /admin` no. proposed admin must filter `role=admin`, `userId`. no cross-employee. no `user-3`. no PII errors.
+- `UserPreview`, `ProfileFactory.currentUser`, `ShiftDetailFactory.previewShift`, `DefaultServerLogin`, `user-1`,`user-preview`,`preview-token`, `mock-jwt-user-1`. prototype only.
+- `AppSession`. `appSession`. `User.fromJson`. `isManager`. client role. **not server trust.**
+- `MainShell`. no role. `MainTabs`. no admin.
+- **Mitigation:** server-derived `userId`, `role`, filters, 403, no `userId` body, no role body, admin server, no PII errors, audit. **Fase1 no code.**
 
 ### Role forjado pelo cliente
 
-- `role` in `User`, `User.fromJson`, `User.toJson`, `User.copyWith`, `isManager`. `lib/data/models/user.dart`. 
-- `appSession`. `SessionManager.save`. `AppSession`. `profile`. 
-- `ApiClient` no role. **client can add arbitrary JSON/query/header**, but current server ignores; proposed admin must ignore. 
-- `_protected` no role. `/admin` no. `manager` not `admin`. `isManager`. `manager`. 
-- `role ?? collaborator`. `User.fromJson`. 
-- `UserPreview`, `DefaultServerLogin`, `ProfileFactory`, `ShiftDetailFactory`. fake. 
-- `PATCH /shifts`. spread body. **could spread role/userId** today. `PATCH`. no ownership. 
-- `PATCH /me/preferences`. `Object.assign`. currently `reminder`,`swapAlert` only checked, extra keys assigned! `mock_server/server.js:347-361`. proposed `userId` cannot. no role change. 
-- `POST /swaps`. no `userId`. current. `POST /shifts`. `collaboratorId`. no ownership. 
-- `GET /me`. server user. `role`. no admin. 
-- `token`. `authorized`. no signed claims. `mock-jwt-*`. `MockServer`. 
-- **role vem do servidor, nunca do cliente.** `role` response not request. no `X-Role`. no body `admin`. no `role:'admin'`. no client `isAdmin`. no query `role`. **server-side `requireAdmin`.** **Fase1 no code.** 
+- `role` in `User`, `User.fromJson`, `User.toJson`, `User.copyWith`, `isManager`. `lib/data/models/user.dart`.
+- `appSession`. `SessionManager.save`. `AppSession`. `profile`.
+- `ApiClient` no role. **client can add arbitrary JSON/query/header**, but current server ignores; proposed admin must ignore.
+- `_protected` no role. `/admin` no. `manager` not `admin`. `isManager`. `manager`.
+- `role ?? collaborator`. `User.fromJson`.
+- `UserPreview`, `DefaultServerLogin`, `ProfileFactory`, `ShiftDetailFactory`. fake.
+- `PATCH /shifts`. spread body. **could spread role/userId** today. `PATCH`. no ownership.
+- `PATCH /me/preferences`. `Object.assign`. currently `reminder`,`swapAlert` only checked, extra keys assigned! `mock_server/server.js:347-361`. proposed `userId` cannot. no role change.
+- `POST /swaps`. no `userId`. current. `POST /shifts`. `collaboratorId`. no ownership.
+- `GET /me`. server user. `role`. no admin.
+- `token`. `authorized`. no signed claims. `mock-jwt-*`. `MockServer`.
+- **role vem do servidor, nunca do cliente.** `role` response not request. no `X-Role`. no body `admin`. no `role:'admin'`. no client `isAdmin`. no query `role`. **server-side `requireAdmin`.** **Fase1 no code.**
 
 ### Quebra da demo da Ana
 
-- **Ana user-1.** `ana@cuco.com.br`,`Ana Ribeiro`,`cuco123`,`mock-jwt-user-1`,`role collaborator`. `mock_server/server.js`. `profile`. `Olá, Ana`. `Em turno`. 
-- **all current data user-1.** shifts `collaboratorId`, attendance, notifications, preferences, swaps. no break. `userId` additive. 
-- `POST /auth/login`, `GET /me`, `GET /me/preferences`, `PATCH`, `GET /notifications`, `PATCH notifications/read`, `GET/POST/DELETE swaps`, `attendance`, `shifts`, `summary`, `confirm`, `DELETE`, `logout`, `forgot-password`. 
-- **Do not rename** `collaboratorId`, `collaboratorName`, `name`, `role`, `read`, `reminder`, `swapAlert`, `entry`,`break`,`exit`,`worked`, `title`,`subtitle`, `status`, `createdAt`, `unreadCount`. `Shift`. `Notification`. `Preference`. `Attendance`. `Swap`. 
-- **Do not replace** `PATCH notifications/read` with `read-all`; `PATCH me/preferences`; `DELETE swaps/{id}`; `POST auth/forgot-password`; `GET attendance/today`; `POST attendance/clock`; `GET shifts/summary`; `POST shifts/{id}/confirm`. 
-- `C3` `Nenhum colega disponível...`. `C4` sino. `A3` `activeTab=MainTabs.swaps`. `MainShell`. 
-- `Chrome` ordered demo. `npm start`. `flutter run`. `MockServer restart resets`. `login refazer`. `no push`. 
-- **Fase1 no change `server.js`, `lib`, tests.** **admin additive.** **Ana unaffected.** **No hidden changes.** 
-- **Riscos extras:** in-memory restart; no persistence; no concurrency; no audit; no real security; no RLS; no `admin` UI; no `role` enforcement currently; no `GET /me/userId` etc. no `read-all`. no `cancel` route. `PATCH` `Object.assign`. `notifications` current `read-all` naming confusion. `docs` stale. **Fase2 needed.** 
+- **Ana user-1.** `ana@cuco.com.br`,`Ana Ribeiro`,`cuco123`,`mock-jwt-user-1`,`role collaborator`. `mock_server/server.js`. `profile`. `Olá, Ana`. `Em turno`.
+- **all current data user-1.** shifts `collaboratorId`, attendance, notifications, preferences, swaps. no break. `userId` additive.
+- `POST /auth/login`, `GET /me`, `GET /me/preferences`, `PATCH`, `GET /notifications`, `PATCH notifications/read`, `GET/POST/DELETE swaps`, `attendance`, `shifts`, `summary`, `confirm`, `DELETE`, `logout`, `forgot-password`.
+- **Do not rename** `collaboratorId`, `collaboratorName`, `name`, `role`, `read`, `reminder`, `swapAlert`, `entry`,`break`,`exit`,`worked`, `title`,`subtitle`, `status`, `createdAt`, `unreadCount`. `Shift`. `Notification`. `Preference`. `Attendance`. `Swap`.
+- **Do not replace** `PATCH notifications/read` with `read-all`; `PATCH me/preferences`; `DELETE swaps/{id}`; `POST auth/forgot-password`; `GET attendance/today`; `POST attendance/clock`; `GET shifts/summary`; `POST shifts/{id}/confirm`.
+- `C3` `Nenhum colega disponível...`. `C4` sino. `A3` `activeTab=MainTabs.swaps`. `MainShell`.
+- `Chrome` ordered demo. `npm start`. `flutter run`. `MockServer restart resets`. `login refazer`. `no push`.
+- **Fase1 no change `server.js`, `lib`, tests.** **admin additive.** **Ana unaffected.** **No hidden changes.**
+- **Riscos extras:** in-memory restart; no persistence; no concurrency; no audit; no real security; no RLS; no `admin` UI; no `role` enforcement currently; no `GET /me/userId` etc. no `read-all`. no `cancel` route. `PATCH` `Object.assign`. `notifications` current `read-all` naming confusion. `docs` stale. **Fase2 needed.**
 
 ---
 
 ## 9. Decisão proposta
 
-**Propor contrato additive.** Não implementar Fase1. Fase2 só com aprovação. **No code, no tests, no MockServer, no FastAPI.** **No push.** **Chrome.** **Sem quebrar Ana.** **role server.** **403.** **userId.** 
+**Propor contrato additive.** Não implementar Fase1. Fase2 só com aprovação. **No code, no tests, no MockServer, no FastAPI.** **No push.** **Chrome.** **Sem quebrar Ana.** **role server.** **403.** **userId.**
 
 **PARE e aguarde aprovação antes da Fase 2.**

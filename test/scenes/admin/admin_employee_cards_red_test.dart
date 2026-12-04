@@ -64,8 +64,9 @@ void main() {
         matching: find.byType(InkWell),
       );
       expect(cards, findsNWidgets(2));
-      for (final element in cards.evaluate()) {
-        final inkWell = element as InkWell;
+      final cardCount = cards.evaluate().length;
+      for (var i = 0; i < cardCount; i++) {
+        final inkWell = tester.widget<InkWell>(cards.at(i));
         expect(inkWell.borderRadius, AppRadius.lgAll);
       }
     },

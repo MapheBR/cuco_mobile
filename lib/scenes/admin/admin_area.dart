@@ -5,8 +5,10 @@ import '../../core/config/app_config.dart';
 import '../../core/network/api_client.dart';
 import '../../data/services/admin_service.dart';
 import '../../data/services/notification_service.dart';
+import '../../scenes/notifications/notifications_factory.dart';
 import '../../scenes/profile/profile_coordinator.dart';
 import '../../shared/app_navigation_bar.dart';
+import '../../shared/shift_presentation.dart';
 import '../../shared/app_session.dart';
 import 'admin_dashboard.dart';
 import 'admin_employees_view.dart';
@@ -53,7 +55,6 @@ class _AdminAreaState extends State<AdminArea> {
   late final ProfileCoordinator _coordinator;
   int _index = 0;
   int _unreadCount = 0;
-  List<NoticeData> _notifications = <NoticeData>[];
 
   @override
   void initState() {
@@ -76,13 +77,11 @@ class _AdminAreaState extends State<AdminArea> {
       if (!mounted) return;
       setState(() {
         _unreadCount = snapshot.unreadCount;
-        _notifications = snapshot.items;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _unreadCount = 0;
-        _notifications = <NoticeData>[];
       });
     }
   }
@@ -92,7 +91,10 @@ class _AdminAreaState extends State<AdminArea> {
     if (notificationsLoader != null) return notificationsLoader();
     final unreadCountLoader = widget.unreadCountLoader;
     if (unreadCountLoader != null) {
-      return NotificationSnapshot(items: <NoticeData>[], unreadCount: await unreadCountLoader());
+      return NotificationSnapshot(
+        items: <NoticeData>[],
+        unreadCount: await unreadCountLoader(),
+      );
     }
     return NotificationService(client).list();
   }
@@ -106,27 +108,9 @@ class _AdminAreaState extends State<AdminArea> {
   void _select(int index) => setState(() => _index = index);
 
   void _showNotifications() {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: KeyedSubtree(
-          key: const Key('admin_notifications_panel'),
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screen),
-            children: <Widget>[
-              const SectionHeader(title: 'Notificações'),
-              if (_notifications.isEmpty)
-                const StateView.empty(message: 'Nenhuma notificação.')
-              else
-                for (final notification in _notifications)
-                  ListTile(
-                    leading: const Icon(Icons.notifications_none),
-                    title: Text(notification.title),
-                    subtitle: Text(notification.body),
-                  ),
-            ],
-          ),
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsFactory.make(),
       ),
     );
   }
@@ -136,47 +120,75 @@ class _AdminAreaState extends State<AdminArea> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) {
-        return AppScaffold(
+        return Scaffold(
           key: const Key('admin_shell'),
-          title: 'CUCO',
-          padded: false,
-          actions: <Widget>[
-            NotificationBell(
-              key: const Key('admin_notifications'),
-              unreadCount: _unreadCount,
-              onTap: _showNotifications,
-            ),
-          ],
-          bottom: AppNavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: _select,
-            labels: _labels,
-            icons: _icons,
-          ),
           body: IndexedStack(
             index: _index,
             children: <Widget>[
-              SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screen,
-                ),
-                child: AdminDashboard(
-                  summary: _viewModel.dashboard,
-                  loading: _viewModel.dashboardLoading,
-                  partial: _viewModel.dashboardPartial,
+              AppScaffold(
+                title: 'CUCO',
+                padded: false,
+                actions: <Widget>[
+                  NotificationBell(
+                    key: const Key('admin_notifications'),
+                    unreadCount: _unreadCount,
+                    onTap: _showNotifications,
+                  ),
+                ],
+                body: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.lg,
+                    AppSpacing.screen,
+                    AppSpacing.xxl,
+                  ),
+                  child: AdminDashboard(
+                    summary: _viewModel.dashboard,
+                    userName: widget.session.user.name,
+                    loading: _viewModel.dashboardLoading,
+                    partial: _viewModel.dashboardPartial,
+                    upcomingShifts: _viewModel.upcomingShifts
+                        .take(3)
+                        .map(ShiftPresentation.toViewData)
+                        .toList(growable: false),
+                    onOpenEmployees: () => _select(1),
+                    onOpenSwaps: () => _select(2),
+                    onOpenProfile: () => _select(3),
+                    onOpenShifts: () => _select(1),
+                  ),
                 ),
               ),
-              AdminEmployeesView(
-                viewModel: _viewModel,
-                showDashboard: false,
-                loadOnStart: false,
+              AppScaffold(
+                title: 'Funcionários',
+                padded: false,
+                body: AdminEmployeesView(
+                  viewModel: _viewModel,
+                  showDashboard: false,
+                  loadOnStart: false,
+                ),
               ),
-              AdminSwapsView(swaps: _viewModel.swaps),
+              AppScaffold(
+                title: 'Trocas',
+                padded: false,
+                body: AdminSwapsView(swaps: _viewModel.swaps),
+              ),
               AdminProfileView(
                 user: widget.session.user,
+                token: widget.session.token,
                 onSignOut: _coordinator.goToLogin,
               ),
             ],
+          ),
+          bottomNavigationBar: SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: AppNavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: _select,
+              labels: _labels,
+              icons: _icons,
+            ),
           ),
         );
       },

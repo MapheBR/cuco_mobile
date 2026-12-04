@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/admin_employee.dart';
+import '../../data/models/shift.dart';
 import '../../data/services/admin_service.dart';
 import '../../data/services/swap_service.dart';
 
@@ -34,6 +35,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   String? _selectedError;
   AdminDashboardSummary _dashboard = const AdminDashboardSummary();
   List<SwapData> _swaps = <SwapData>[];
+  List<AdminEmployee> _employeeDetails = <AdminEmployee>[];
   bool _dashboardLoading = false;
   bool _dashboardPartial = false;
 
@@ -46,6 +48,19 @@ class AdminEmployeesViewModel extends ChangeNotifier {
   String? get selectedError => _selectedError;
   AdminDashboardSummary get dashboard => _dashboard;
   List<SwapData> get swaps => List<SwapData>.unmodifiable(_swaps);
+
+  /// Próximas escalas da equipe, dos detalhes reais já carregados.
+  List<Shift> get upcomingShifts {
+    final shifts = _employeeDetails
+        .expand((employee) => employee.escalas)
+        .where((shift) => shift.status != ShiftStatus.cancelled)
+        .toList(growable: false)
+      ..sort((a, b) {
+        final byDate = a.date.compareTo(b.date);
+        return byDate != 0 ? byDate : a.startTime.compareTo(b.startTime);
+      });
+    return List<Shift>.unmodifiable(shifts);
+  }
   bool get dashboardLoading => _dashboardLoading;
   bool get dashboardPartial => _dashboardPartial;
 
@@ -82,6 +97,7 @@ class AdminEmployeesViewModel extends ChangeNotifier {
       }
     }
 
+    _employeeDetails = List<AdminEmployee>.unmodifiable(details);
     _swaps = details
         .expand((employee) => employee.trocas)
         .toList(growable: false);

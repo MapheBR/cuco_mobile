@@ -3,6 +3,18 @@ import 'package:flutter/material.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 
+/// Sign-out confirmation shared by collaborator and administrator profiles.
+Future<bool?> showCucoSignOutSheet(BuildContext context) {
+  return showCucoConfirmSheet(
+    context: context,
+    title: 'Sair da conta?',
+    message:
+        'Você precisará entrar de novo para ver suas escalas. Notificações pendentes serão mantidas.',
+    confirmLabel: 'Sair',
+    danger: true,
+  );
+}
+
 /// Generic confirmation bottom sheet (used by "Sair da conta").
 Future<bool?> showCucoConfirmSheet({
   required BuildContext context,

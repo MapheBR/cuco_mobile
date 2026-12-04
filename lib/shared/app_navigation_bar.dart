@@ -37,13 +37,16 @@ class AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppColors.light;
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final muted = theme.extension<AppSemanticColors>()?.muted ??
+        theme.colorScheme.onSurfaceVariant;
     return Semantics(
       container: true,
       child: Container(
         key: const Key('app_navigation'),
         height: AppSpacing.xxl * 2,
-        color: palette.surface,
+        color: theme.colorScheme.surface,
         child: Row(
           children: [
             for (var index = 0; index < _labels.length; index++)
@@ -62,21 +65,16 @@ class AppNavigationBar extends StatelessWidget {
                           Icon(
                             _icons[index],
                             size: AppSpacing.lg + AppSpacing.xs + AppSpacing.xxs,
-                            color: index == selectedIndex
-                                ? palette.primary
-                                : palette.onSurfaceMuted,
+                            color: index == selectedIndex ? primary : muted,
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
                             _labels[index],
-                            style: TextStyle(
-                              fontSize: AppTypography.labelSmall.fontSize,
+                            style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: index == selectedIndex
                                   ? FontWeight.w700
                                   : FontWeight.w500,
-                              color: index == selectedIndex
-                                  ? palette.primary
-                                  : palette.onSurfaceMuted,
+                              color: index == selectedIndex ? primary : muted,
                             ),
                           ),
                         ],

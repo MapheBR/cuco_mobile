@@ -17,4 +17,10 @@ abstract final class AdminSwapStatus {
       _ => semantic.muted,
     };
   }
+
+  static SwapStatus visual(String status) => switch (status) {
+        'accepted' => SwapStatus.approved,
+        'rejected' => SwapStatus.rejected,
+        _ => SwapStatus.awaiting,
+      };
 }

@@ -25,6 +25,7 @@ export 'src/components/notification_tile.dart';
 export 'src/components/money_text.dart';
 export 'src/components/next_shift_hero.dart';
 export 'src/components/password_field.dart';
+export 'src/components/profile_identity.dart';
 export 'src/components/quick_actions.dart';
 export 'src/components/section_header.dart';
 export 'src/components/settings_card.dart';

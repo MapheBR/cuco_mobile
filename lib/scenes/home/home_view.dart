@@ -104,6 +104,25 @@ class _HomeViewState extends State<HomeView> {
                                 onTap: () => vm.openShift(vm.nextShift!.id),
                               ),
                       ),
+                    )
+                  else
+                    AppEntrance(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: Semantics(
+                          container: true,
+                          label: 'Sem próximo turno.',
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Text(
+                                'Sem próximo turno.',
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   if (vm.exitMessage != null)
                     Padding(

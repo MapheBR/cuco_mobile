@@ -147,20 +147,20 @@ class _ShiftDetailViewState extends State<ShiftDetailView> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: AppButton.secondary(
                         key: const Key('shift_detail_swap'),
+                        label: 'Trocar',
+                        icon: Icons.swap_horiz,
                         onPressed: vm.openSwap,
-                        icon: const Icon(Icons.swap_horiz, size: 18),
-                        label: const Text('Trocar'),
                       ),
                     ),
                     const Gap.sm(),
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: AppButton.secondary(
                         key: const Key('shift_detail_attendance'),
+                        label: 'Ponto',
+                        icon: Icons.schedule,
                         onPressed: vm.openAttendance,
-                        icon: const Icon(Icons.schedule, size: 18),
-                        label: const Text('Ponto'),
                       ),
                     ),
                   ],

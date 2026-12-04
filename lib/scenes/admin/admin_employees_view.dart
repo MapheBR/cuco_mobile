@@ -2,8 +2,8 @@ import 'package:cuco_design_system/cuco_design_system.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/admin_employee.dart';
-import '../../data/models/shift.dart';
 import '../../shared/shift_formatter.dart';
+import '../../shared/shift_presentation.dart';
 import 'admin_dashboard.dart';
 import 'admin_employees_view_model.dart';
 import 'admin_swap_status.dart';
@@ -38,88 +38,110 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
       listenable: widget.viewModel,
       builder: (context, _) {
         final vm = widget.viewModel;
-        return Scaffold(
-          body: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (widget.showDashboard &&
-                    !vm.loading &&
-                    vm.error == null &&
-                    vm.selected == null &&
-                    !vm.selectedLoading &&
-                    vm.selectedError == null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screen,
-                    ),
-                    child: AdminDashboard(
-                      summary: vm.dashboard,
-                      loading: vm.dashboardLoading,
-                      partial: vm.dashboardPartial,
-                    ),
+        final hasDetail =
+            vm.selected != null || vm.selectedLoading || vm.selectedError != null;
+        if (hasDetail) {
+          return SizedBox.expand(child: _buildDetail(vm));
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (widget.showDashboard &&
+                !vm.loading &&
+                vm.error == null &&
+                vm.selected == null &&
+                !vm.selectedLoading &&
+                vm.selectedError == null)
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.screen,
                   ),
-                Expanded(child: _buildList(vm)),
-                if (vm.selected != null || vm.selectedLoading || vm.selectedError != null)
-                  SizedBox(height: 280, child: _buildDetail(vm)),
-              ],
-            ),
-          ),
+                  child: AdminDashboard(
+                    summary: vm.dashboard,
+                    loading: vm.dashboardLoading,
+                    partial: vm.dashboardPartial,
+                  ),
+                ),
+              ),
+            Flexible(child: _buildList(vm)),
+          ],
         );
       },
     );
   }
 
   Widget _buildList(AdminEmployeesViewModel vm) {
-    if (vm.loading) return const StateView.loading(message: 'Carregando funcionários...');
+    if (vm.loading) {
+      return const StateView.loading(message: 'Carregando funcionários...');
+    }
     if (vm.error != null) {
-      return StateView.error(message: vm.error!, onRetry: vm.retry, actionLabel: 'Tentar novamente');
+      return StateView.error(
+        message: vm.error!,
+        onRetry: vm.retry,
+        actionLabel: 'Tentar novamente',
+      );
     }
     if (vm.isEmpty) return const StateView.empty(message: 'Nenhum funcionário.');
-    final employees = vm.selected == null
-        ? vm.employees
-        : vm.employees
-            .where((employee) => employee.id != vm.selected!.id)
-            .toList(growable: false);
+    final employees = vm.employees;
     return KeyedSubtree(
       key: const Key('employee_list'),
       child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.md,
+          AppSpacing.screen,
+          AppSpacing.xxl,
+        ),
         itemCount: employees.length,
         itemBuilder: (context, index) {
           final employee = employees[index];
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Card(
-                child: InkWell(
-                  borderRadius: AppRadius.lgAll,
-                  onTap: () => vm.selectEmployee(employee.id),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const Icon(Icons.person_outline),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(employee.name),
-                              if (employee.cargo.isNotEmpty)
-                                Text(employee.cargo),
-                              Text(employee.email),
-                            ],
-                          ),
+          final theme = Theme.of(context);
+          final muted = context.semanticColors.muted;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index == employees.length - 1 ? 0 : AppSpacing.sm,
+            ),
+            child: Card(
+              child: InkWell(
+                borderRadius: AppRadius.lgAll,
+                onTap: () => vm.selectEmployee(employee.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      AppAvatar(name: employee.name, size: AppSpacing.xl + AppSpacing.sm),
+                      const Gap.sm(),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              employee.name,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            if (employee.cargo.isNotEmpty)
+                              Text(
+                                employee.cargo,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: muted,
+                                ),
+                              ),
+                            Text(
+                              employee.email,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              if (index != employees.length - 1)
-                const SizedBox(height: AppSpacing.sm),
-            ],
+            ),
           );
         },
       ),
@@ -127,25 +149,36 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
   }
 
   Widget _buildDetail(AdminEmployeesViewModel vm) {
-    if (vm.selectedLoading) return const StateView.loading(message: 'Carregando funcionário...');
-    if (vm.selectedError != null) {
-      return StateView.error(message: vm.selectedError!, onRetry: vm.retryDetail, actionLabel: 'Tentar novamente');
+    final Widget body;
+    if (vm.selectedLoading) {
+      body = const StateView.loading(message: 'Carregando funcionário...');
+    } else if (vm.selectedError != null) {
+      body = StateView.error(
+        message: vm.selectedError!,
+        onRetry: vm.retryDetail,
+        actionLabel: 'Tentar novamente',
+      );
+    } else if (vm.selected == null) {
+      body = const SizedBox.shrink();
+    } else {
+      body = AdminEmployeeDetail(employee: vm.selected!);
     }
-    final employee = vm.selected;
-    if (employee == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const Key('admin_back_to_list'),
-            onPressed: vm.clearSelection,
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Voltar à lista'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+            child: AppButton.text(
+              key: const Key('admin_back_to_list'),
+              label: 'Voltar à lista',
+              icon: Icons.arrow_back,
+              onPressed: vm.clearSelection,
+            ),
           ),
         ),
-        Expanded(child: AdminEmployeeDetail(employee: employee)),
+        Expanded(child: body),
       ],
     );
   }
@@ -159,43 +192,74 @@ class AdminEmployeeDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = context.semanticColors.muted;
     return SingleChildScrollView(
       key: const Key('employee_detail'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.xxl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(employee.name, style: Theme.of(context).textTheme.titleMedium),
-          const Text('Cargo'),
-          Text(employee.cargo),
-          Text(employee.email),
-          const SizedBox(height: 8),
-          Text('Escalas', style: Theme.of(context).textTheme.titleSmall),
-          if (employee.escalas.isEmpty) const Text('Sem escalas.'),
-          for (final shift in employee.escalas) _ShiftRow(shift: shift),
-          Text('Horas no mês', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            employee.name,
+            style: theme.textTheme.headlineMedium,
+          ),
+          const Gap.sm(),
+          Text(
+            'Cargo',
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+          Text(employee.cargo, style: theme.textTheme.titleSmall),
+          const Gap.xxs(),
+          Text(
+            employee.email,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+          const SectionHeader(title: 'Escalas'),
+          if (employee.escalas.isEmpty)
+            const StateView.empty(message: 'Sem escalas.'),
+          for (final shift in employee.escalas)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: ShiftListCard(shift: ShiftPresentation.toViewData(shift)),
+            ),
+          const SectionHeader(title: 'Horas no mês'),
           Text('${ShiftFormatter.hours(employee.horasNoMes)} no mês'),
-          Text('Ponto', style: Theme.of(context).textTheme.titleSmall),
+          const SectionHeader(title: 'Ponto'),
           if (employee.ponto == null)
-            const Text('Sem ponto.')
+            const StateView.empty(message: 'Sem ponto.')
           else ...<Widget>[
-            Text(employee.ponto!.date),
+            Text(
+              employee.ponto!.date,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
             _PointRow(label: 'Entrada', value: employee.ponto!.entry ?? '—'),
             _PointRow(label: 'Pausa', value: employee.ponto!.breakTime ?? '—'),
             _PointRow(label: 'Saída', value: employee.ponto!.exit ?? '—'),
-            _PointRow(label: 'Trabalhado', value: employee.ponto!.worked ?? '—'),
+            _PointRow(
+              label: 'Trabalhado',
+              value: employee.ponto!.worked ?? '—',
+            ),
             _PointRow(label: 'Local', value: employee.ponto!.location),
           ],
-          Text('Trocas', style: Theme.of(context).textTheme.titleSmall),
-          if (employee.trocas.isEmpty) const Text('Sem trocas.'),
-          for (final swap in employee.trocas) ...<Widget>[
-            Text(swap.title),
-            Text(swap.subtitle),
-            Text(
-              AdminSwapStatus.label(swap.status),
-              style: TextStyle(color: AdminSwapStatus.color(context, swap.status)),
+          const SectionHeader(title: 'Trocas'),
+          if (employee.trocas.isEmpty)
+            const StateView.empty(message: 'Sem trocas.'),
+          for (final swap in employee.trocas)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: SwapCard(
+                title: swap.title,
+                subtitle: swap.subtitle,
+                statusLabel: AdminSwapStatus.label(swap.status),
+                status: AdminSwapStatus.visual(swap.status),
+              ),
             ),
-          ],
         ],
       ),
     );
@@ -210,36 +274,30 @@ class _PointRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(label),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(value)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ShiftRow extends StatelessWidget {
-  const _ShiftRow({required this.shift});
-
-  final Shift shift;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(shift.title),
-          Text(shift.sector),
-          Text(ShiftFormatter.dateLabel(shift.date)),
-          Text(ShiftFormatter.timeRange(shift.startTime, shift.endTime)),
-          Text(shift.status.label),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.semanticColors.muted,
+              ),
+            ),
+          ),
+          const Gap.sm(),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
         ],
       ),
     );

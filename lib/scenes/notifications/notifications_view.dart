@@ -35,9 +35,9 @@ class _NotificationsViewState extends State<NotificationsView> {
             onPressed: vm.back,
           ),
           actions: [
-            TextButton(
+            AppButton.text(
+              label: 'Marcar lidas',
               onPressed: vm.unreadCount == 0 ? null : vm.markAllRead,
-              child: const Text('Marcar lidas'),
             ),
           ],
           body: vm.errorMessage != null

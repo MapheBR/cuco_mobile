@@ -15,13 +15,7 @@ class ProfileView extends StatefulWidget {
 
 class _ProfileViewState extends State<ProfileView> {
   Future<void> _confirmSignOut() async {
-    final confirmed = await showCucoConfirmSheet(
-      context: context,
-      title: 'Sair da conta?',
-      message: 'Você precisará entrar de novo para ver suas escalas. Notificações pendentes serão mantidas.',
-      confirmLabel: 'Sair',
-      danger: true,
-    );
+    final confirmed = await showCucoSignOutSheet(context);
     if (confirmed == true && mounted) widget.viewModel.signOut();
   }
 
@@ -37,7 +31,6 @@ class _ProfileViewState extends State<ProfileView> {
       animation: widget.viewModel,
       builder: (context, _) {
         final vm = widget.viewModel;
-        final theme = Theme.of(context);
 
         return AppScaffold(
           title: 'Perfil',
@@ -45,27 +38,11 @@ class _ProfileViewState extends State<ProfileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Gap.lg(),
-                Center(
-                  child: AppAvatar(
-                    key: const Key('profile_avatar'),
-                    name: vm.user.name,
-                    size: 76,
-                  ),
-                ),
-                const Gap.md(),
-                Text(
-                  vm.user.name,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium?.copyWith(fontSize: 21),
-                ),
-                const Gap.xxs(),
-                Text(
-                  '${vm.user.email}\nColaboradora',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: context.semanticColors.muted,
-                  ),
+                ProfileIdentity(
+                  name: vm.user.name,
+                  email: vm.user.email,
+                  roleLabel: 'Colaborador',
+                  avatarKey: const Key('profile_avatar'),
                 ),
                 const Gap.xl(),
                 SettingsCard(

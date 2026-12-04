@@ -83,22 +83,43 @@ class _AdminEmployeesViewState extends State<AdminEmployeesView> {
             .toList(growable: false);
     return KeyedSubtree(
       key: const Key('employee_list'),
-      child: ListView.separated(
+      child: ListView.builder(
         itemCount: employees.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final employee = employees[index];
-          return ListTile(
-            leading: const Icon(Icons.person_outline),
-            title: Text(employee.name),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                if (employee.cargo.isNotEmpty) Text(employee.cargo),
-                Text(employee.email),
-              ],
-            ),
-            onTap: () => vm.selectEmployee(employee.id),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Card(
+                child: InkWell(
+                  borderRadius: AppRadius.lgAll,
+                  onTap: () => vm.selectEmployee(employee.id),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Icon(Icons.person_outline),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(employee.name),
+                              if (employee.cargo.isNotEmpty)
+                                Text(employee.cargo),
+                              Text(employee.email),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (index != employees.length - 1)
+                const SizedBox(height: AppSpacing.sm),
+            ],
           );
         },
       ),

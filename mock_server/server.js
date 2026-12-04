@@ -78,6 +78,27 @@ const notifications = [
     userId: 'user-1',
     dadosDemonstracao: true,
   },
+  // Gabriel (user-2): notificações próprias, mesma forma.
+  {
+    id: 'notice-g1',
+    title: 'Escala publicada',
+    body: 'Sua escala de expedição foi publicada.',
+    type: 'shift',
+    read: false,
+    createdAt: dateOffset(-1),
+    userId: 'user-2',
+    dadosDemonstracao: true,
+  },
+  {
+    id: 'notice-g2',
+    title: 'Troca solicitada',
+    body: 'Um colega quer cobrir seu turno da noite.',
+    type: 'swap',
+    read: false,
+    createdAt: dateOffset(0),
+    userId: 'user-2',
+    dadosDemonstracao: true,
+  },
 ];
 
 let swaps = [
@@ -99,6 +120,15 @@ let swaps = [
     userId: 'user-1',
     dadosDemonstracao: true,
   },
+  {
+    id: 'swap-g1',
+    title: 'Noite de expedição',
+    status: 'awaiting',
+    subtitle: 'Troca no almoxarifado com colega',
+    createdAt: dateOffset(-1),
+    userId: 'user-2',
+    dadosDemonstracao: true,
+  },
 ];
 
 let attendanceByUser = {
@@ -111,6 +141,16 @@ let attendanceByUser = {
     exit: null,
     worked: null,
     location: 'Recepção',
+  },
+  'user-2': {
+    userId: 'user-2',
+    dadosDemonstracao: true,
+    date: dateOffset(0),
+    entry: '07:00',
+    break: null,
+    exit: null,
+    worked: null,
+    location: 'Expedição',
   },
 };
 
@@ -224,6 +264,52 @@ let shifts = [
     userId: user.id,
     dadosDemonstracao: true,
     notes: 'Cancelada pelo gestor.',
+    createdAt: new Date().toISOString(),
+  },
+  // Gabriel (user-2): registros próprios, mesma forma, conteúdo diferente.
+  {
+    id: 'shift-g01',
+    title: 'Expedição — Turno da manhã',
+    sector: 'Expedição',
+    date: dateOffset(0),
+    startTime: '07:00',
+    endTime: '15:00',
+    status: 'confirmed',
+    collaboratorId: 'user-2',
+    collaboratorName: 'Gabriel Silveira',
+    userId: 'user-2',
+    dadosDemonstracao: true,
+    notes: 'Conferir volumes na doca.',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'shift-g02',
+    title: 'Almoxarifado — Turno da tarde',
+    sector: 'Almoxarifado',
+    date: dateOffset(1),
+    startTime: '12:00',
+    endTime: '20:00',
+    status: 'pending',
+    collaboratorId: 'user-2',
+    collaboratorName: 'Gabriel Silveira',
+    userId: 'user-2',
+    dadosDemonstracao: true,
+    notes: 'Confirmar disponibilidade.',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'shift-g03',
+    title: 'Expedição — Turno da noite',
+    sector: 'Expedição',
+    date: dateOffset(-3),
+    startTime: '20:00',
+    endTime: '04:00',
+    status: 'confirmed',
+    collaboratorId: 'user-2',
+    collaboratorName: 'Gabriel Silveira',
+    userId: 'user-2',
+    dadosDemonstracao: true,
+    notes: null,
     createdAt: new Date().toISOString(),
   },
 ];

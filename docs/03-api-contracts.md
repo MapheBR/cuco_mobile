@@ -1,8 +1,8 @@
-﻿# 03 — Contratos da API CUCO (MockServer real)
+# 03 — Contratos da API CUCO (MockServer real)
 
 **Base URL** `http://localhost:3000/api/v1` web/desktop/iOS; `http://10.0.2.2:3000/api/v1` Android emulador; `PORT` server; `--dart-define=API_BASE_URL=...`. `AppConfig.baseUrl`, `AppConfig.requestTimeout=10s`, `Content-Type/Accept application/json`, `Authorization: Bearer <token>`, CORS `*`, `OPTIONS 204`, `jsonEncode`, `_publicAuthPaths`. **Nenhum contrato alterado; não inventar endpoints; não há `read-all`, `PATCH /admin`, `Slice B`, `/api/v1/users`, `/me/userId`, `PUT /me/preferences`, `POST /notifications/{id}/read`, `POST /swaps/{id}/cancel`, `POST /swaps/{id}/accept`, `POST /swaps/{id}/reject`, `POST /auth/password-recovery`, `GET /notifications/read-all`, `GET /admin/dashboard`, `POST /admin/employees`, `PATCH /admin/employees`, `DELETE /admin/employees`, `POST/PATCH/DELETE /admin/shifts`.**
 
-MockServer `node:http` no deps in-memory, `PORT=3000`, `DELAY_MS=300`, `readJson` max1MB, `400 invalid_json`, `send`, `fail`, `publicUser`, `currentUser`, `authorized`, `forbidden`, `_public...`. `docs/mock_server/README`, `docs/PADROES`, `docs/04`. `docs/propostas/ADMIN-MVP-CONTRATO` historical. `docs/03` actual. `docs/03` `http` local no prod.
+MockServer `node:http` no deps in-memory, `PORT=3000`, `DELAY_MS=300`, `readJson` max1MB, `400 invalid_json`, `send`, `fail`, `publicUser`, `currentUser`, `authorized`, `forbidden`, `_public...`. `mock_server/README.md`, `docs/PADROES`, `docs/04`. `docs/propostas/ADMIN-MVP-CONTRATO` historical. `docs/03` actual. `docs/03` `http` local no prod.
 
 ## Common
 - Requests with body `Content-Type application/json`, app `ApiClient` also `Accept`, `jsonEncode`, `Uri`, `query`, `GET/POST/PATCH/DELETE`, no `PUT`. Body empty → `{}` server; app no body `''`.
@@ -72,4 +72,4 @@ own; `404`; `204`. app `ShiftService.remove`. no UI. no admin.
 `GET /notifications/read` no. `PATCH notifications/read` no per id. `GET/POST /notifications/read-all` no. `PATCH /notifications/read-all` no. `GET /notifications/read` no. `PUT /me/preferences` no. `POST /me/preferences` no. `POST /shifts/:id/cancel` no. `POST /swaps/:id/cancel` no. `GET /admin/dashboard` no. `GET /users` no. `POST /admin/...` no. `PATCH /admin/...` no. `DELETE /admin/...` no. no `PUT`. no `Slice B`.
 
 ## Testing real
-`node --test mock_server/test`; `node server.js`; `PORT=0`,`DELAY_MS=0`; real HTTP tests; `mock_server/test/admin_mvp_red`, `swap_seed...`; `docs/mock`. app `fakes` tests. `curl`. `mock-jwt-user-3` admin. no contract changes. no package lock.
+`node --test mock_server/test`; `node server.js`; `PORT=0`,`DELAY_MS=0`; real HTTP tests; `mock_server/test/admin_mvp_red`, `swap_seed...`; `mock_server/README.md`. app `fakes` tests. `curl`. `mock-jwt-user-3` admin. no contract changes. no package lock.

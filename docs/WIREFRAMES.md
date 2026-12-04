@@ -1,4 +1,4 @@
-> **Wireframes históricos; não são referência atual.** Estado real `docs/DESIGN-SYSTEM`, `docs/03`, `docs/04`, `docs/PADROES`, `README`. `CucoToast` sem 4 s; `showCucoSignOutSheet`; admin atual `docs/04`.
+> **Wireframes históricos; não são referência atual.** Estado real `docs/DESIGN-SYSTEM.md`, `docs/03`, `docs/04`, `docs/PADROES`, `README`. `CucoToast` sem 4 s; `showCucoSignOutSheet`; admin atual `docs/04`.
 
 # Wireframes — CUCO
 

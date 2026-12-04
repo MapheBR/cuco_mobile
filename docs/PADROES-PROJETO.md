@@ -1,6 +1,6 @@
 # Padrões do projeto — CUCO
 
-Referência real, não idealizada. Aplica app Flutter, `packages/design_system`, `mock_server`, testes, docs. **`CONTRIBUTING.md` não existe neste repo; referências antigas foram removidas.** `AGENTS.md` + este doc + `README` + `docs/04` + `docs/03` + `docs/DESIGN-SYSTEM`. `Slice B` não. `docs/PADROES...`.
+Referência real, não idealizada. Aplica app Flutter, `packages/design_system`, `mock_server`, testes, docs. **`CONTRIBUTING.md` atual:** guia contribuição; + `AGENTS.md`. `AGENTS.md` + este doc + `README` + `docs/04` + `docs/03` + `docs/DESIGN-SYSTEM.md`. `Slice B` não. `docs/PADROES...`.
 
 ## Stack real
 
@@ -89,7 +89,7 @@ No secrets hardcoded, no production `mock-jwt`, no `cuco123` production, no `.en
 `Ana user-1`, `Gabriel user-2`, `Marcos user-3`; `cargo Colaboradora/Colaborador/Administrador`; `password cuco123`; `token mock-jwt-user-1/2/3`; `dadosDemonstracao`. Ana `shift-001..006`, notices `notice-1..3`, swaps `swap-1/2`, attendance `Recepção`, prefs. Gabriel own `shift-g01..g03`, `notice-g1/g2`, `swap-g1`, attendance `Expedição`, prefs, not copying. Admin `user-3` not collaborator/listed; admin `ponto` fallback + `preferencesByUser`, `_swaps` reads; `admin` own `userId` no shifts. `notifications` admin user3? Seed notices only user1/user2; admin `GET notifications` user3 empty unless created; no invented. `attendanceByUser` no user3 seed + fallback. `preferencesByUser` user3. `docs/03`.
 
 ## Docs
-No duplicates; update current. Historical clearly. `docs/03`, `docs/04`, `docs/02`, `docs/DESIGN`, `README`, `mock README`, `TESTE`, `AGENTS`, `docs/PADROES`. `docs/propostas/ADMIN...` historical. `docs/05` legacy. `docs/WIREFRAMES` not current. no `Contributing`. `docs/TESTE` snapshots. `docs/PADROES` `no read-all`.
+No duplicates; update current. Historical clearly. `docs/03`, `docs/04`, `docs/02`, `docs/DESIGN-SYSTEM.md`, `README`, `mock README`, `TESTE`, `AGENTS`, `docs/PADROES`. `docs/propostas/ADMIN...` historical. `docs/05` legacy. `docs/WIREFRAMES` not current. `CONTRIBUTING`. `docs/TESTE-MANUAL.md` snapshots. `docs/PADROES` `no read-all`.
 
 ## Git
 Conventional commits `feat/fix/refactor/test/chore/docs`. No `git add .`, no secrets/temp/package lock unless needed. Stage explicit. `git diff --cached` before each. No amend. No revert. No push. Main protected PR CI; `origin main`. Current no push. Final checks.
@@ -103,5 +103,5 @@ Conventional commits `feat/fix/refactor/test/chore/docs`. No `git add .`, no sec
 - `Colaboradora` server `cargo` vs `Colaborador` profile.
 - `AdminEmployeesView` `Flexible` + scroll; `admin_list...`.
 - `_Admin...` not exported.
-- `docs/TESTE` known old `flutter run -d chrome` `AppConnectionException` in harness not app.
+- `docs/TESTE-MANUAL.md` known old `flutter run -d chrome` `AppConnectionException` in harness not app.
 - Preexisting infra `Shell.NotFoundError`, `AppConnectionException`, Flutter Web `_viewInsets`, N+1 `_loadDashboard`, no cancellation admin loading, no `mounted` everywhere, `CucoToast` no timer, `showDragHandle`, `docs historical`, `manager`, `fallback`, `tests counts`, `npm start`, no real security. Not silently fixed.

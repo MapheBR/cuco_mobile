@@ -1,4 +1,4 @@
-> **PROPOSTA NAO IMPLEMENTADA.** Este documento registra apenas o plano proposto; os itens nao foram executados e nao fazem parte da entrega. **Documento histórico; não referência atual.** Estado real ver `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `docs/TESTE-MANUAL`, `mock_server/README`. Confirmar no código/testes.
+> **PROPOSTA NAO IMPLEMENTADA.** Este documento registra apenas o plano proposto; os itens nao foram executados e nao fazem parte da entrega. **Documento histórico; não referência atual.** Estado real ver `README`, `docs/DESIGN-SYSTEM.md`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `docs/TESTE-MANUAL`, `mock_server/README`. Confirmar no código/testes.
 
 # Sprint 3 do Protótipo — Plano proposto
 

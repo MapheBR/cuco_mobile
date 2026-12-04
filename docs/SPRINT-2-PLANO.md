@@ -1,4 +1,4 @@
-> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `docs/TESTE-MANUAL`, `mock_server/README`. Confirmar no código/testes.
+> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM.md`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `docs/TESTE-MANUAL`, `mock_server/README`. Confirmar no código/testes.
 
 # Sprint 2 do Protótipo — Plano proposto
 

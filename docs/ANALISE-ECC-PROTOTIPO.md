@@ -1,4 +1,4 @@
-> **Documento histórico; não referência atual.** Estado real `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. Contratos/nomes/funcionalidades confirmar no código/testes. Admin atual não `no admin`; `PATCH /notifications/read`; no `read-all`.
+> **Documento histórico; não referência atual.** Estado real `README`, `docs/DESIGN-SYSTEM.md`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. Contratos/nomes/funcionalidades confirmar no código/testes. Admin atual não `no admin`; `PATCH /notifications/read`; no `read-all`.
 
 # Análise completa — ECC e protótipo funcional CUCO
 

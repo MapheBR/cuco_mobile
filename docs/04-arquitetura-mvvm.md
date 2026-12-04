@@ -135,7 +135,7 @@ Admin `AdminArea` `AppScaffold title CUCO`, `NotificationBell`, `NotificationsFa
 
 ## Convenções
 
-`snake_case` files/identifiers, `PascalCase` classes, `camelCase` Dart members, `const`, `final`, `typedef`, `@override`, `abstract interface class`, `abstract final class`, `extends ChangeNotifier`, `StatelessWidget`/`StatefulWidget`, `copyWith`, `List.unmodifiable`, `toList(growable:false)`, `whereType`, no mutation. Domain PT-BR. `docs/02`, `docs/DESIGN-SYSTEM`, `docs/PADROES`, `docs/03`. `_` private. `AppSpacing`, `AppRadius`, `AppTypography`, `AppColors`, `AppSemanticColors`, no hardcoded visual values when token exists; known exceptions `QuickActions` `height68/fontSize11`, `_Admin...`, `NextShiftHero`, `CucoToast`, legacy, `AppTheme`, `CucoLogo`, not new DS. `AppNavigationBar`.
+`snake_case` files/identifiers, `PascalCase` classes, `camelCase` Dart members, `const`, `final`, `typedef`, `@override`, `abstract interface class`, `abstract final class`, `extends ChangeNotifier`, `StatelessWidget`/`StatefulWidget`, `copyWith`, `List.unmodifiable`, `toList(growable:false)`, `whereType`, no mutation. Domain PT-BR. `docs/02`, `docs/DESIGN-SYSTEM.md`, `docs/PADROES`, `docs/03`. `_` private. `AppSpacing`, `AppRadius`, `AppTypography`, `AppColors`, `AppSemanticColors`, no hardcoded visual values when token exists; known exceptions `QuickActions` `height68/fontSize11`, `_Admin...`, `NextShiftHero`, `CucoToast`, legacy, `AppTheme`, `CucoLogo`, not new DS. `AppNavigationBar`.
 
 ## Testes
 

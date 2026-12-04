@@ -1,6 +1,6 @@
 # cuco_design_system
 
-Pacote local Flutter **`cuco_design_system`** CUCO. Puro, sem dependência de domínio; strings formatadas; `ShiftViewData`; `ShiftStatus`. `package:cuco_design_system/cuco_design_system.dart`. `carteira_design_system.dart` alias legado. Sem deps externas. Flutter>=3.47.0 Dart^3.13.0. `docs/DESIGN-SYSTEM`, `docs/02`.
+Pacote local Flutter **`cuco_design_system`** CUCO. Puro, sem dependência de domínio; strings formatadas; `ShiftViewData`; `ShiftStatus`. `package:cuco_design_system/cuco_design_system.dart`. `carteira_design_system.dart` alias legado. Sem deps externas. Flutter>=3.47.0 Dart^3.13.0. `docs/DESIGN-SYSTEM.md`, `docs/02`.
 
 ```sh
 flutter analyze
@@ -22,4 +22,4 @@ Paleta `#0B1B3D`, `#FF7A00`, `#8A4306`, `#1F7A52`, `#B42E2E`, `#5B6475`, `#F4F6F
 `Semantics`, `AppSemanticColors`, `AppTheme`, `AppButton`, `AppAvatar`, `AppEntrance`, `CucoToast`, `reduce motion`, `AppDurations`, `SafeArea`, `target`, `tooltip`, `semanticLabel`, `not remove`.
 
 ## Sample
-`example`, `docs`, no `npm`, no `CONTRIBUTING`. `docs/DESIGN`.
+`example`, `docs`, no `npm`; root `CONTRIBUTING`. `docs/DESIGN-SYSTEM.md`.

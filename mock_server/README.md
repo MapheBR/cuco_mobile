@@ -52,7 +52,7 @@ No user4. `_id`,`_userId`,`_collaboratorId`,`_collaboratorName`,`_role`,`_dadosD
 node --check server.js
 node --test
 ```
-`node:test`, real server `PORT=0`, `DELAY_MS=0`, `fetch`, `admin_mvp_red`, `swap_seed`, no `npm`. `npm start`. no secrets. `docs/TESTE`. no server changes for docs.
+`node:test`, real server `PORT=0`, `DELAY_MS=0`, `fetch`, `admin_mvp_red`, `swap_seed`, no `npm`. `npm start`. no secrets. `docs/TESTE-MANUAL.md`. no server changes for docs.
 
 ## `docs/03`
-Full. no `read-all`. no `CONTRIBUTING`.
+Full. no `read-all`. root `CONTRIBUTING`.

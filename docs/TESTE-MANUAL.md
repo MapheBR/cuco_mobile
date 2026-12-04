@@ -1,4 +1,8 @@
-# Teste manual — CUCO (roteiro do professor)
+# Teste manual — CUCO
+
+> **Procedimento atual:** `Roteiro de demo Chrome` + comandos `README`/`CONTRIBUTING` + `docs/03-api-contracts.md`. **`cuco123`, `mock-jwt-user-*`, `MockServer` in-memory; sem FastAPI/endpoint novo.** `/admin` `AdminArea`, `_protectedAdmin`, `AdminDashboard`, `AppButton`, `showCucoSignOutSheet`, `PATCH /notifications/read`, `PATCH /me/preferences`, `POST /api/v1/attendance/clock`, `PATCH /api/v1/notifications/read`, `POST /api/v1/auth/forgot-password`, `DELETE /api/v1/swaps/:id`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`. **Sem `read-all`, `POST /cancel`, `password-recovery`, `requestReset`, `Object.assign`, `PUT`, `PATCH /admin`.**
+>
+> **Registros históricos:** seções `Ensaio final`, `Regressão pós-MVP admin`, `Fase 5.2`, logs `OK` datados, contagens `117/124/16`, `Fase`, `Slice`, `Skill` etc preservadas como histórico; **não são gate atual**. Estado atual `README`, `docs/04`, `docs/03`, `docs/PADROES`, `docs/DESIGN-SYSTEM.md`, `mock_server/README`, `CONTRIBUTING`.
 
 **Executado em:** 02/12/2026 — Fase 5 (fechamento para apresentação) · **Ambiente:** Windows 10 Home, Flutter 3.47.3 / Dart 3.13.3, Chrome 158, MockServer Node puro na porta 3000.
 
@@ -31,7 +35,7 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 5. **Trocas (sheet):** tab **Trocas** → FAB **Solicitar troca** → sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` **desabilitado**; nenhum candidato fictício.
 6. **Notificações (marcar lidas, conferir sino):** dispensar sheet; **sino** `Notificações, N não lidas` → **Marcar lidas** → `Marcar lidas` desabilitado; voltar → sino `Notificações, 0 não lidas`.
 7. **Perfil:** tab **Perfil** → `Ana Ribeiro`, `ana@cuco.com.br`, `Colaborador`, `Lembrar escala na véspera`, `Aviso de troca recebida`. (Pode alternar `Lembrar escala na véspera`.)
-8. **Logout:** **Sair da conta** → `#/login`. `ProfileCoordinator.goToLogin` faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
+8. **Logout:** **Sair da conta** → `#/login`. `DefaultProfileCoordinator.goToLogin` (`ProfileCoordinator.goToLogin`) faz `pushNamedAndRemoveUntil('/login', (_) => false)`. `401` em rota autenticada também limpa sessão e volta ao login com `kSessionExpiredMessage`.
 
 ### Atalhos que NÃO devem ser usados nesta demo
 
@@ -57,14 +61,14 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 - **Passo executado:** com sessão ativa, fechar **todas** as abas do Chrome e encerrar processos `chrome.exe`, abrir nova aba em `http://localhost:8080/#/main`. (Manual completo executado na Fase 4.1; na Fase 5 reverificado automaticamente em `test/core/session_bootstrap_test.dart` + `test/services/session_storage_test.dart`, `All tests passed!`.)
 - **Esperado:** abrir direto na Home, sem splash e sem login.
 - **Observado:** nova aba abriu em `#/main` com `Olá, Ana`, sino, hero e escalas — nenhum formulário de login. `SessionBootstrap.restore()` valida token em `/me`; `401` limpa storage; falha de rede não apaga token; token válido restaura `appSession`.
-- **Onde o token é armazenado no Web:** `flutter_secure_storage`; o token fica **armazenado de forma cifrada no localStorage** do navegador; `shared_preferences` guarda apenas o último e-mail. `flutter_secure_storage_web` usa `window.localStorage`.
+- **Onde o token é armazenado:** `SecureSessionStorage(const FlutterSecureStorage())`, `SessionManager.storage`; **`shared_preferences` guarda apenas o último e-mail** (`SharedPreferencesStorage.lastEmailKey`); nenhum token em logs; `SessionBootstrap` `GET /me`; `SessionManager.clear`. Não afirmar `window.localStorage`/cifra de localStorage específica sem verificar versão/plataforma `flutter_secure_storage`.
 - **Resultado:** **OK** (manual completo na Fase 4.1; automatizado na Fase 5)
 
 ## 3. Recuperar senha / "Link enviado"
 
 - **Passo executado:** logout → **Esqueci minha senha** → `ana@cuco.com.br` → **Enviar link**.
 - **Esperado:** mensagem neutra e tela própria com reenvio regressivo.
-- **Observado:** `Verifique seu e-mail`, `Se houver uma conta para ana@cuco.com.br, o link chega em alguns minutos.`, `Reenviar em 0:44` desabilitado, `Voltar ao login`. Título `Recuperar senha` **uma única vez**. `PasswordRecoveryService.requestReset` chama `POST /api/v1/auth/password-recovery` e devolve mensagem neutra.
+- **Observado:** `Verifique seu e-mail`, `Se houver uma conta para ana@cuco.com.br, o link chega em alguns minutos.`, `Reenviar em 0:45` desabilitado, `Reenviar link`, `Voltar ao login`. Título `Recuperar senha` **uma única vez**. `PasswordRecoveryService.request` chama `POST /api/v1/auth/forgot-password`, resposta neutra 202; `LinkSentView`, `resendIn=45`, `mark_email_read_outlined`, `OutlinedButton`, `AppButton`, não há `requestReset`, `password-recovery`, `auth/password-recovery`, envio e-mail real.
 - **Resultado:** **OK**
 
 ## 4. Home
@@ -92,7 +96,7 @@ Credenciais: `ana@cuco.com.br` / `cuco123`.
 
 - **Passo executado:** tab **Trocas** → FAB **Solicitar troca**. Caminho **Detalhe da escala → Trocar** também verificado (A3).
 - **Esperado:** nenhum candidato fictício como disponível.
-- **Observado:** sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` desabilitado. Nenhum nome de colega como candidato. `SwapRequestSheet` recebe `candidates` vazio; **C3** resolvido sem endpoint novo. `DefaultShiftDetailCoordinator.openSwap()` → `activeTab.value = MainTabs.swaps`, `canPop` permanece `false`, um único `MainShell`. `SwapService.create` `POST /api/v1/swaps`, `cancel` `POST /api/v1/swaps/{id}/cancel`; cancelar troca **não** desfaz `status` da escala; `GET /api/v1/swaps` lista `requestedBy`.
+- **Observado:** sheet `Solicitar troca`, `Escolha quem pode cobrir seu turno.`, `Nenhum colega disponível para cobrir seu turno.`, `Enviar solicitação` desabilitado. Nenhum nome de colega como candidato. `SwapRequestSheet` recebe `candidates` vazio; **C3** resolvido sem endpoint novo. `DefaultShiftDetailCoordinator.openSwap()` → `activeTab.value = MainTabs.swaps`, `canPop` permanece `false`, um único `MainShell`. `SwapService.create` `POST /api/v1/swaps`, `cancel` `DELETE /api/v1/swaps/:id`, `204`; **no `POST /cancel`**, no `requestedBy`; cancelar troca **não** desfaz `status` da escala; `GET /api/v1/swaps` own `userId`,`title`,`subtitle`,`status`,`createdAt`,`dadosDemonstracao`.
 - **Resultado:** **OK**
 
 ## 8. Notificações
@@ -159,7 +163,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 | 5 | Trocas (sheet) | **OK** | tab **Trocas**; FAB **Solicitar troca**; `Solicitar troca`; `Escolha quem pode cobrir seu turno.`; `Nenhum colega disponível para cobrir seu turno.`; `Enviar solicitação` desabilitado; nenhum candidato fictício; `candidates` vazio; `activeTab=MainTabs.swaps`; um `MainShell`. |
 | 6 | Notificações (marcar lidas, conferir sino) | **OK** | dispensar sheet; sino `Notificações, 2 não lidas`; **Marcar lidas**; `PATCH /api/v1/notifications/read`; `Marcar lidas` desabilitado; voltar; `Notificações, 0 não lidas`. |
 | 7 | Perfil | **OK** | tab **Perfil**; `Ana Ribeiro`; `ana@cuco.com.br`; `Colaborador`; `Lembrar escala na véspera` `checked=true`; `Aviso de troca recebida` `checked=true`; pode alternar `Lembrar escala na véspera` `checked=true→false`. |
-| 8 | Logout | **OK** | **Sair da conta**; `Sair da conta?`; **Sair**; `#/login`; `ProfileCoordinator.goToLogin` `pushNamedAndRemoveUntil('/login', (_) => false)`; sessão/storage limpos. |
+| 8 | Logout | **OK** | **Sair da conta**; `Sair da conta?`; **Sair**; `#/login`; `DefaultProfileCoordinator.goToLogin` `pushNamedAndRemoveUntil('/login', (_) => false)`; sessão/storage limpos. |
 
 **Falhas funcionais no ensaio final:** nenhuma. **OK só com observação registrada.** **Ressalva:** `flutter test integration_test -d chrome` não é suportado para integration test nesta versão; integration test verde com `flutter-tester`. **A1** melhoria fora da demo Chrome. **Push:** não.
 
@@ -177,7 +181,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 - `flutter test` app: `EXIT=0`, **117/117 All tests passed!**
 - `flutter test integration_test -d flutter-tester --dart-define=API_BASE_URL=http://localhost:3000/api/v1`: `EXIT=0`, **1/1 All tests passed!** `login -> home -> registrar ponto`, `Saída registrada`.
 - `cd mock_server && node --test`: `EXIT=0`, **16/16**; no app change.
-- `GET /api/v1/auth/login` `ana@cuco.com.br/cuco123` → `mock-jwt-user-1`, `user-1`.
+- `POST /api/v1/auth/login` `ana@cuco.com.br/cuco123` → `mock-jwt-user-1`, `user-1`.
 - **Ana só próprios:** `GET /api/v1/shifts?perPage=50` token `mock-jwt-user-1` → `shiftCount=6`, ids `shift-001,shift-002,shift-003,shift-004,shift-005,shift-006`, `userId=user-1`,`collaboratorId=user-1`, `noUser2InShifts=true`. `GET /api/v1/notifications` → `notice-1`,`notice-2`,`notice-3`, `unreadCount=0` (após **Marcar lidas**), `noUser2InNotifications=true`. No `user-2`/`Gabriel` in own data. `user-1` only.
 
 ### Ordem fixa + 8 passos observados

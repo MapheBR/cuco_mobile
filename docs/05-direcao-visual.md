@@ -1,4 +1,4 @@
-> **LEGADO v3; não referência atual.** `docs/DESIGN-SYSTEM` + `docs/02` v4 + `docs/PADROES`. Paleta v3/`#F58220`, componentes antigos, comandos antigos não vencem código. Ver `README`, `docs/03`, `docs/04`. `docs/05` original permanece abaixo histórico.
+> **LEGADO v3; não referência atual.** `docs/DESIGN-SYSTEM.md` + `docs/02` v4 + `docs/PADROES`. Paleta v3/`#F58220`, componentes antigos, comandos antigos não vencem código. Ver `README`, `docs/03`, `docs/04`. `docs/05` original permanece abaixo histórico.
 
 # 05 — Direção Visual da Reforma (Frontend Design)
 

@@ -1,4 +1,4 @@
-> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. `docs/05` legado. Confirmar no código/testes.
+> **Documento histórico; não referência atual.** Ver `README`, `docs/DESIGN-SYSTEM.md`, `docs/02`, `docs/03`, `docs/04`, `docs/PADROES`, `mock_server/README`. `docs/05` legado. Confirmar no código/testes.
 
 # Plano de Mudança — Identidade Minimalista v4
 
